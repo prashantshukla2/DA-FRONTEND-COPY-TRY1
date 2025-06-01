@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    tools:context=".activity.results.ResultsActivity">
+
+    <include
+        android:id="@+id/toolbar"
+        layout="@layout/common_toolbar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:tabGravity="fill"
+        app:tabIndicatorColor="@color/colorSecondary"
+        app:tabIndicatorGravity="bottom"
+        app:tabMode="auto"
+        app:tabSelectedTextAppearance="@style/tab_text_selected"
+        app:tabSelectedTextColor="@color/colorSecondary"
+        app:tabTextAppearance="@style/tab_text"
+        app:tabTextColor="#939393" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/mainlay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:visibility="visible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/toolbar">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/layWhooo"
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/upgrade_gradient_new_bg"
+            android:elevation="4dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/textView591"
+                style="@style/normaltxt_16sp_Medium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Whoooo!"
+                android:textColor="@color/white"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/textView601"
+                style="@style/normaltxt_20spMedium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:drawableStart="@drawable/throfy_icon"
+                android:drawablePadding="8dp"
+
+                android:textColor="@color/white"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/textView591" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/layAhh"
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/red_gradient_bg"
+            android:elevation="4dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/textView5911"
+                style="@style/normaltxt_16sp_Medium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Ahhhh!"
+                android:textColor="@color/white"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/textView6011"
+                style="@style/normaltxt_20spMedium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:drawableStart="@drawable/cross_icon"
+                android:drawablePadding="8dp"
+                android:text="Better Luck for next time "
+                android:textColor="@color/white"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/textView5911" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/clYourRank"
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/upgrade_gradient_new_bg"
+        android:elevation="4dp"
+        android:visibility="visible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tabLayout">
+
+        <TextView
+            android:id="@+id/textView59"
+            style="@style/normaltxt_16sp_Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Your Rank"
+            android:textColor="@color/white"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/textView60"
+            style="@style/normaltxt_20spMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:drawableStart="@drawable/price_icon"
+            android:drawablePadding="4dp"
+            android:text="0 out of 0 participants"
+            android:textColor="@color/white"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/textView59" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        android:id="@+id/tvResult"
+        style="@style/normaltxt_16sp_Semibold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:text="Result"
+        android:textColor="@color/black"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/clYourRank" />
+
+    <TextView
+        android:id="@+id/tvViewAnalysis"
+        style="@style/normaltxt_12sp_bold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:text="View Analysis"
+        android:textColor="@color/colorSecondary"
+        app:layout_constraintBottom_toBottomOf="@+id/tvResult"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/tvResult" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rcy"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@+id/btnViewLeaderBoard"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvResult" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/correctQuestionsCl"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/common_white_bg_1"
+        android:backgroundTint="#FFF5E8"
+        android:layout_marginRight="10dp"
+        app:layout_constraintEnd_toStartOf="@id/wrongQuestionsCl"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="@id/tvResult"
+        app:layout_constraintTop_toBottomOf="@id/tvResult">
+
+
+        <ImageView
+            android:id="@+id/correctIv"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginVertical="15dp"
+            android:layout_marginLeft="10dp"
+            android:src="@drawable/correct"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/correctQuestionsTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="2 questions"
+            style="@style/normaltxt_12sp_Semibold"
+            app:layout_constraintBottom_toTopOf="@id/correctQuestionsTvv"
+            app:layout_constraintStart_toEndOf="@id/correctIv"
+            app:layout_constraintTop_toTopOf="@id/correctIv" />
+
+        <TextView
+            android:id="@+id/correctQuestionsTvv"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="Correct answers"
+            android:textColor="#939393"
+            style="@style/normaltxt_10sp_semiBold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/correctIv"
+            app:layout_constraintStart_toEndOf="@id/correctIv"
+            app:layout_constraintTop_toBottomOf="@id/correctQuestionsTv" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/wrongQuestionsCl"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/common_white_bg_1"
+        android:backgroundTint="#FFF5E8"
+        android:layout_marginLeft="10dp"
+        android:layout_marginEnd="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toEndOf="@id/correctQuestionsCl"
+        app:layout_constraintTop_toBottomOf="@id/tvResult">
+
+
+        <ImageView
+            android:id="@+id/wrongIv"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_margin="15dp"
+            android:src="@drawable/wrong"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/wrongQuestionsTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="2 questions"
+            android:textColor="@color/black"
+            style="@style/normaltxt_12sp_Semibold"
+            app:layout_constraintBottom_toTopOf="@id/wrongQuestionsTvv"
+            app:layout_constraintStart_toEndOf="@id/wrongIv"
+            app:layout_constraintTop_toTopOf="@id/wrongIv" />
+
+        <TextView
+            android:id="@+id/wrongQuestionsTvv"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="Wrong answers"
+            android:textColor="#939393"
+            style="@style/normaltxt_10sp_semiBold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/wrongIv"
+            app:layout_constraintStart_toEndOf="@id/wrongIv"
+            app:layout_constraintTop_toBottomOf="@id/wrongQuestionsTv" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/unattemptQuestionsCl"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/common_white_bg_1"
+        android:backgroundTint="#FFF5E8"
+        android:layout_marginRight="10dp"
+        app:layout_constraintEnd_toStartOf="@id/completionQuestionsCl"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="@id/tvResult"
+        app:layout_constraintTop_toBottomOf="@id/correctQuestionsCl">
+
+
+        <ImageView
+            android:id="@+id/unattemptIv"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginVertical="15dp"
+            android:layout_marginLeft="10dp"
+            android:src="@drawable/skip"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/unattemptQuestionsTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="2 questions"
+            style="@style/normaltxt_12sp_Semibold"
+            app:layout_constraintBottom_toTopOf="@id/unattemptQuestionsTvv"
+            app:layout_constraintStart_toEndOf="@id/unattemptIv"
+            app:layout_constraintTop_toTopOf="@id/unattemptIv" />
+
+        <TextView
+            android:id="@+id/unattemptQuestionsTvv"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="Unattempt questions"
+            android:textColor="#939393"
+            style="@style/normaltxt_10sp_semiBold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/unattemptIv"
+            app:layout_constraintStart_toEndOf="@id/unattemptIv"
+            app:layout_constraintTop_toBottomOf="@id/unattemptQuestionsTv" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/completionQuestionsCl"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/common_white_bg_1"
+        android:backgroundTint="#FFF5E8"
+        android:layout_marginLeft="10dp"
+        android:layout_marginEnd="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toEndOf="@id/unattemptQuestionsCl"
+        app:layout_constraintTop_toBottomOf="@id/correctQuestionsCl">
+
+
+        <ImageView
+            android:id="@+id/completionIv"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_margin="15dp"
+            android:src="@drawable/correct"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/completionQuestionsTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="2 questions"
+            android:textColor="@color/black"
+            style="@style/normaltxt_12sp_Semibold"
+            app:layout_constraintBottom_toTopOf="@id/completionQuestionsTvv"
+            app:layout_constraintStart_toEndOf="@id/completionIv"
+            app:layout_constraintTop_toTopOf="@id/completionIv" />
+
+        <TextView
+            android:id="@+id/completionQuestionsTvv"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="Attempt question"
+            android:textColor="#939393"
+            style="@style/normaltxt_10sp_semiBold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/completionIv"
+            app:layout_constraintStart_toEndOf="@id/completionIv"
+            app:layout_constraintTop_toBottomOf="@id/completionQuestionsTv" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/scoreCl"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/common_white_bg_1"
+        android:backgroundTint="#FFF5E8"
+        android:layout_marginRight="10dp"
+        app:layout_constraintEnd_toStartOf="@id/negativeCl"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="@id/tvResult"
+        app:layout_constraintTop_toBottomOf="@id/unattemptQuestionsCl">
+
+
+        <ImageView
+            android:id="@+id/ScoreIv"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginVertical="15dp"
+            android:layout_marginLeft="10dp"
+            android:src="@drawable/skip"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/scoreTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="120 out of 200"
+            style="@style/normaltxt_12sp_Semibold"
+            app:layout_constraintBottom_toTopOf="@id/scoreTvv"
+            app:layout_constraintStart_toEndOf="@id/ScoreIv"
+            app:layout_constraintTop_toTopOf="@id/ScoreIv" />
+
+        <TextView
+            android:id="@+id/scoreTvv"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="Score"
+            android:textColor="#939393"
+            style="@style/normaltxt_10sp_semiBold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/ScoreIv"
+            app:layout_constraintStart_toEndOf="@id/ScoreIv"
+            app:layout_constraintTop_toBottomOf="@id/scoreTv" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/negativeCl"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/common_white_bg_1"
+        android:backgroundTint="#FFF5E8"
+        android:layout_marginLeft="10dp"
+        android:layout_marginEnd="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toEndOf="@id/scoreCl"
+        app:layout_constraintTop_toBottomOf="@id/unattemptQuestionsCl">
+
+
+        <ImageView
+            android:id="@+id/negativeIv"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_margin="15dp"
+            android:src="@drawable/correct"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/negativeTv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="20 questions"
+            android:textColor="@color/black"
+            style="@style/normaltxt_12sp_Semibold"
+            app:layout_constraintBottom_toTopOf="@id/negativeTvv"
+            app:layout_constraintStart_toEndOf="@id/negativeIv"
+            app:layout_constraintTop_toTopOf="@id/negativeIv" />
+
+        <TextView
+            android:id="@+id/negativeTvv"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="@font/semi_bold"
+            android:text="Negative marking"
+            android:textColor="#939393"
+            style="@style/normaltxt_10sp_semiBold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/negativeIv"
+            app:layout_constraintStart_toEndOf="@id/negativeIv"
+            app:layout_constraintTop_toBottomOf="@id/negativeTv" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnContinue"
+        style="@style/normaltxt_16sp_Semibold"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginBottom="24dp"
+        android:background="@drawable/common_white_bg_1"
+        android:backgroundTint="@color/colorSecondary"
+        android:text="View Solution"
+        android:textAllCaps="false"
+        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+        android:textColor="@color/white"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnViewLeaderBoard"
+        style="@style/normaltxt_16sp_Semibold"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/white_bg_yellow_stroke"
+        android:text="View Leaderboard"
+        android:textAllCaps="false"
+        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+        android:textColor="@color/colorSecondary"
+        android:visibility="visible"
+        app:layout_constraintBottom_toTopOf="@+id/btnContinue"
+        app:layout_constraintEnd_toEndOf="@+id/btnContinue"
+        app:layout_constraintStart_toStartOf="@+id/btnContinue" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

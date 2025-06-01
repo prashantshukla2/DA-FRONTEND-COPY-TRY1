@@ -1,0 +1,4 @@
+name : app.jks
+store pass: dreamias
+alias : key0
+key pass : dreamias

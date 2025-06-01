@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "com.dream.dream_ias",
+  "variantName": "release",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 16,
+      "versionName": "1.16",
+      "outputFile": "DreamIAS_28-Nov-2024_12-39-24 pm.apk"
+    }
+  ],
+  "elementType": "File"
+}

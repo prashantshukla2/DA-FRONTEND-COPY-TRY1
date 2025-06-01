@@ -1,0 +1,626 @@
+package com.dream.dream_ias.activity.results
+
+import android.annotation.SuppressLint
+import android.content.ContentValues.TAG
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.util.Log
+import android.view.View
+import android.widget.Toast
+import androidx.core.view.isVisible
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.GridLayoutManager
+import com.dream.dream_ias.R
+import com.dream.dream_ias.activity.BaseActivity
+import com.dream.dream_ias.activity.HomeActivity
+import com.dream.dream_ias.activity.leaderBoard.LeaderBoardActivity
+import com.dream.dream_ias.activity.solution.SolutionForContestActivity
+import com.dream.dream_ias.activity.viewAnalysis.ViewAnalysisActivity
+import com.dream.dream_ias.adapter.results.ResultsAdapter
+import com.dream.dream_ias.apiResponse.NewContestResults
+import com.dream.dream_ias.apiResponse.practiceTest.ResultsPracticeRes
+import com.dream.dream_ias.databinding.ActivityResultsBinding
+import com.dream.dream_ias.model.Contest
+import com.dream.dream_ias.model.ResultsModel
+import com.dream.dream_ias.util.*
+import com.dream.dream_ias.util.ErrorUtil.getError
+import com.dream.dream_ias.viewModel.AuthViewModel
+import com.google.android.material.tabs.TabLayout
+
+class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
+    private var list = ArrayList<ResultsModel>()
+    private var listanswer = ArrayList<NewContestResults.ContestResult.Answer>()
+    private var listPracticeAnswer = ArrayList<ResultsPracticeRes.Data.Result.Answer>()
+    private var from: String = ""
+    private var contestId = ""
+    private var testId = ""
+    private val viewModel: AuthViewModel by lazy {
+        ViewModelProvider(this)[AuthViewModel::class.java]
+    }
+    var builder: ScreenAnimation? = null
+
+
+    override fun getLayout(): ActivityResultsBinding {
+        return ActivityResultsBinding.inflate(layoutInflater)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        try {
+            builder = ScreenAnimation.get()
+            startViewGroupAnimation()
+            initView()
+            listener()
+            observer()
+        } catch (e: Exception) {
+            Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
+
+        }
+    }
+
+    private fun initView() {
+        testId = intent.getStringExtra("testId") ?: ""
+        binding.toolbar.tvTittle.text = "Result"
+        from = intent.getStringExtra(FROM) ?: ""
+        println("=======reeee$from  ----"+testId)
+        when (from) {
+            PRACTICE_TEST -> {
+                binding.btnViewLeaderBoard.visibility = View.VISIBLE
+                binding.tvViewAnalysis.visibility = View.GONE
+                practiceResults()
+            }
+            else -> {
+                binding.btnViewLeaderBoard.visibility = View.VISIBLE
+                binding.tvViewAnalysis.visibility = View.VISIBLE
+                contestResults()
+            }
+        }
+
+    }
+
+    private fun contestResults() {
+        val token = App.app.prefManager.loginData?.jwtToken.toString()
+//        viewModel._contestResultsSetList(token, App.app.prefManager.contestId)
+        Log.d(TAG, "contestResults: " + App.app.prefManager.testId)
+        viewModel._getMyContestCompletedContestResult(token, testId)
+    }
+
+    private fun practiceResults() {
+        val token = App.app.prefManager.loginData?.jwtToken.toString()
+        viewModel.resultsPractice(token, testId)
+    }
+
+    @SuppressLint("SetTextI18n")
+    private fun observer() {
+        /*viewModel._contestResultsSetliveData.observe(this) {
+            when (it) {
+                is Resource.Loading -> {
+                    Log.d("TAG", "observer: Loading")
+                    Loaders.show(this)
+                }
+
+                is Resource.Success -> {
+                    Loaders.hide()
+                    if (it.value?.status == Constants.SUCCESS) {
+
+                    } else {
+                        Loaders.hide()
+                        CommonUtil.showSnackBar(
+                            this, it.value?.message.toString(), android.R.color.holo_red_light
+                        )
+                    }
+                }
+
+                is Resource.Failure -> {
+                    Loaders.hide()
+                    ErrorUtil.handlerGeneralError(binding.root, it.throwable)
+                }
+
+                is Resource.Error -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        this,
+                        it.throwable?.getError(this)?.message.toString(),
+                        android.R.color.holo_red_light
+                    )
+                }
+
+                else -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        this, "Something Went Wrong", android.R.color.holo_red_light
+                    )
+                }
+            }
+        }*/
+        viewModel._contestResultsliveData.observe(this) {
+            when (it) {
+                is Resource.Loading -> {
+                    Log.d("TAG", "observer: Loading")
+                    Loaders.show(this)
+                }
+
+                is Resource.Success -> {
+                    Loaders.hide()
+                    try {
+                        if (it.value?.status == Constants.SUCCESS) {
+                            listanswer.clear()
+                            listanswer.addAll(it.value.data?.get(0)?.answers!!)/* list.clear()
+                         list.addAll(it.value.data?.result!!)*/
+                            binding.rcy.layoutManager = GridLayoutManager(this, 2)
+                            binding.rcy.adapter = ResultsAdapter(
+                                this, prepareList(
+                                    it.value.data?.get(0)?.totalcorrectAnswers ?: 0,
+                                    it.value.data?.get(0)?.totalIncorrect ?: 0,
+                                    ((it.value.data?.get(0)?.answers?.size
+                                        ?: 0) - (it.value.data?.get(
+                                        0
+                                    )?.noOfAttempts ?: 0)),
+                                    it.value.data?.get(0)?.answers?.size ?: 0,
+                                    it.value.data?.get(0)?.totalScore ?: 0.0,
+                                    "%.2f".format(it.value.data?.get(0)?.negativeMarking ?: 0.0)
+                                        .toDouble()
+                                )
+                            )
+                            binding.textView601.text =
+                                "You won! : ₹ ${it.value.data?.get(0)?.prize ?: 0}"
+                            binding.textView60.text =
+                                "${it.value.data?.get(0)?.ranking ?: 0} out of ${
+                                    it.value.data?.get(
+                                        0
+                                    )?.totalParticipants ?: 0
+                                } participants"
+                            it.value.data?.let { result ->
+                                if (result[0].isPrizeWinning == true) {
+                                    builder?.add(
+                                        AnimationInfo(
+                                            binding.layWhooo, AnimationType.FROM_BOTTOM
+                                        )
+                                    )
+                                    binding.layWhooo.visibility = View.VISIBLE
+                                } else {
+                                    builder?.add(
+                                        AnimationInfo(
+                                            binding.layAhh, AnimationType.FROM_BOTTOM
+                                        )
+                                    )
+                                    binding.layAhh.visibility = View.VISIBLE
+                                }
+                            }
+
+//                       binding.tabLayout.removeAllTabs()
+//                        it.value.data?.get(0)?.answers?.forEachIndexed { index, answer ->
+//                            val tab = binding.tabLayout.newTab().setText("Answer ${index + 1}") // You can set a custom title or use answer text
+//                            binding.tabLayout.addTab(tab)
+//                        }
+
+
+                            /* adapter = LeaderboardTestFragment.LeaderBoardAdapter()
+                         binding.rcy.adapter = adapter
+                         adapter.set(list)
+                         binding.tvContestantCount.text = "All Contestants (${list.size})"*/
+
+                        } else {
+                            Loaders.hide()
+                            CommonUtil.showSnackBar(
+                                this, it.value?.message.toString(), android.R.color.holo_red_light
+                            )
+                        }
+                    } catch (e: java.lang.Exception) {
+                        Loaders.hide()
+
+                    }
+                }
+
+                is Resource.Failure -> {
+                    Loaders.hide()
+                    ErrorUtil.handlerGeneralError(binding.root, it.throwable)
+                }
+
+                is Resource.Error -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        this,
+                        it.throwable?.getError(this)?.message.toString(),
+                        android.R.color.holo_red_light
+                    )
+                }
+
+                else -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        this, "Something Went Wrong", android.R.color.holo_red_light
+                    )
+                }
+            }
+        }
+
+        viewModel._getMyContestCompletedResultLiveData.observe(this) {
+            when (it) {
+                is Resource.Loading -> {
+                    Log.d("TAG", "observer: Loading")
+                    Loaders.show(this)
+                }
+
+                is Resource.Success -> {
+                    Loaders.hide()
+
+                    try {
+                        listanswer.clear()
+                        it.value?.data?.get(0)?.answers?.let { it1 -> listanswer.addAll(it1) }
+                        Log.e(TAG, "observer: TestList" + listanswer)
+                        Log.e(TAG, "observer: TestList" + it.value?.data?.get(0)?.answers)
+                        binding.correctQuestionsTv.text =
+                            (it.value?.data?.get(0)?.totalcorrectAnswers?.toString()
+                                ?: "0") + " questions"
+                        binding.wrongQuestionsTv.text =
+                            (it.value?.data?.get(0)?.totalIncorrect?.toString()
+                                ?: "0") + " questions"
+                        binding.unattemptQuestionsTv.text =
+                            (it.value?.data?.get(0)?.unAttempts?.toString() ?: "0") + " questions"
+                        binding.completionQuestionsTv.text =
+                            (it.value?.data?.get(0)?.noOfAttempts?.toString() ?: "0") + " questions"
+                        binding.scoreTv.text =
+                            (it.value?.data?.get(0)?.totalScore?.toString() ?: "0")
+                        binding.negativeTv.text =
+                            (it.value?.data?.get(0)?.negativeMarking?.toString()
+                                ?: "0") + " questions"
+
+                        binding.textView60.text =
+                            "${it.value?.data?.get(0)?.ranking ?: 0} out of ${it.value?.data?.get(0)?.participants ?: 0} participants"
+
+                        contestId = it.value?.data?.get(0)?.contestId ?: ""
+
+                    } catch (e: Exception) {
+                        Loaders.hide()
+                    }
+
+                }
+
+                is Resource.Failure -> {
+                    Loaders.hide()
+                    ErrorUtil.handlerGeneralError(binding.root, it.throwable)
+                }
+
+                is Resource.Error -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        this,
+                        it.throwable?.getError(this)?.message.toString(),
+                        android.R.color.holo_red_light
+                    )
+                }
+
+                else -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        this, "Something Went Wrong", android.R.color.holo_red_light
+                    )
+                }
+            }
+        }
+
+
+        viewModel._getMyContestCompletedContestResultLiveData.observe(this) {
+            when (it) {
+                is Resource.Loading -> {
+                    Log.d("TAG", "observer: Loading")
+                    Loaders.show(this)
+                }
+
+                is Resource.Success -> {
+                    Loaders.hide()
+                    if (it.value?.status == Constants.SUCCESS) {
+                        it.value?.data?.let { contests ->
+                            setupTabLayout(contests) // Pass the entire list of contests
+                        }
+                    } else {
+                        Loaders.hide()
+                        CommonUtil.showSnackBar(
+                            this, it.value?.message.toString(), android.R.color.holo_red_light
+                        )
+                    }
+                }
+
+                is Resource.Failure -> {
+                    Loaders.hide()
+                    ErrorUtil.handlerGeneralError(binding.root, it.throwable)
+                }
+
+                is Resource.Error -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        this,
+                        it.throwable?.getError(this)?.message.toString(),
+                        android.R.color.holo_red_light
+                    )
+                }
+
+                else -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        this, "Something Went Wrong", android.R.color.holo_red_light
+                    )
+                }
+            }
+        }
+
+
+        viewModel._resultsPracticeliveData.observe(this) {
+            when (it) {
+                is Resource.Loading -> {
+                    Log.d("TAG", "observer: Loading")
+                    Loaders.show(this)
+                }
+
+                is Resource.Success -> {
+                    Loaders.hide()
+                    if (it.value?.status == Constants.SUCCESS) {
+                        listPracticeAnswer.clear()
+                        listPracticeAnswer.addAll(it.value.data?.result?.get(0)?.answers!!)
+                        println("=======${it.value.data?.result!!}")
+//                        App.app.prefManager.pdfSolution =
+//                            it.value.data?.result?.get(0)?.solutionData?.solution?.pdf ?: ""
+//                        App.app.prefManager.linkVideoSolution =
+//                            it.value.data?.result?.get(0)?.solutionData?.solution?.link ?: ""
+//                        binding.rcy.layoutManager = GridLayoutManager(this, 2)
+//                        binding.rcy.adapter = ResultsAdapter(
+//                            this, prepareList(
+//                                it.value.data?.result?.get(0)?.totalcorrectAnswers ?: 0,
+//                                it.value.data?.result?.get(0)?.totalIncorrect ?: 0,
+//                                ((it.value.data?.result?.get(0)?.answers?.size
+//                                    ?: 0) - (it.value.data?.result?.get(
+//                                    0
+//                                )?.noOfAttempts ?: 0)),
+//                                it.value.data?.result?.get(0)?.answers?.size ?: 0,
+//                                it.value.data?.totalScore ?: 0.0,
+//                                "%.2f".format(it.value.data?.negativeMarking ?: 0.0).toDouble()
+//                            )
+//                        )
+                        // binding.textView601.text = "You won! : ₹ ${it.value.data?.prize ?: 0}"
+
+                        binding.correctQuestionsTv.text =
+                            (it.value?.data?.result!!.get(0)?.totalcorrectAnswers?.toString()
+                                ?: "0") + " questions"
+                        binding.wrongQuestionsTv.text =
+                            (it.value?.data?.result!!.get(0)?.totalIncorrect?.toString()
+                                ?: "0") + " questions"
+                        binding.unattemptQuestionsTv.text =
+                             "0  questions"
+                        binding.completionQuestionsTv.text =
+                            (it.value?.data?.result!!.get(0)?.noOfAttempts.toString() ?: "0") + " questions"
+                        binding.scoreTv.text =
+                            (it.value?.data?.result!!.get(0)?.totalScore?.toString() ?: "0")
+                        binding.negativeTv.text =
+                            (it.value?.data?.negativeMarking?.toString()
+                                ?: "0") + " questions"
+                        binding.textView60.text =
+                            "${it.value.data?.ranking ?: 0} out of ${it.value.data?.totalParticipants ?: 0} participants"
+                    } else {
+                        Loaders.hide()
+                        CommonUtil.showSnackBar(
+                            this, it.value?.message.toString(), android.R.color.holo_red_light
+                        )
+                    }
+                }
+
+                is Resource.Failure -> {
+                    Loaders.hide()
+                    ErrorUtil.handlerGeneralError(binding.root, it.throwable)
+                }
+
+                is Resource.Error -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        this,
+                        it.throwable?.getError(this)?.message.toString(),
+                        android.R.color.holo_red_light
+                    )
+                }
+
+                else -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        this, "Something Went Wrong", android.R.color.holo_red_light
+                    )
+                }
+            }
+        }
+    }
+
+
+    private fun setupTabLayout(tests: List<Contest>) {
+        tests.forEachIndexed { index, contest ->
+            val tab = binding.tabLayout.newTab().setText(contest.testTitle)
+            binding.tabLayout.addTab(tab, index)
+        }
+
+        // Manually select the first tab (position 0)
+        binding.tabLayout.selectTab(binding.tabLayout.getTabAt(0))
+
+        // Trigger the API call for the first tab
+        val token = App.app.prefManager.loginData?.jwtToken.toString()
+        viewModel._getMyContestCompletedResult(token, tests[0].contestId)
+
+        binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab?) {
+                val selectedIndex = tab?.position ?: 0
+                val selectedTestId = tests[selectedIndex].contestId
+                val token = App.app.prefManager.loginData?.jwtToken.toString()
+
+                // Call API with selected testId
+                viewModel._getMyContestCompletedResult(token, selectedTestId)
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab?) {}
+            override fun onTabReselected(tab: TabLayout.Tab?) {}
+        })
+    }
+
+
+    /**
+     * Preparing List for recycler question according to the quiz performance
+     * replace with actual data later on
+     * */
+    private fun prepareList(
+        rightAnswers: Int,
+        wrongAnswers: Int,
+        unattemptedQuestions: Int,
+        totalQuestions: Int,
+        score: Double,
+        negativeMarking: Double
+    ): ArrayList<ResultsModel> {
+        return arrayListOf<ResultsModel>().apply {
+            add(
+                ResultsModel(
+                    R.drawable.right_light_yellow_img, "$rightAnswers Questions", "Correct answer"
+                )
+            )
+
+            add(
+                ResultsModel(
+                    R.drawable.wrong_light_yellow_img, "$wrongAnswers Questions", "Wrong answer"
+                )
+            )
+            add(
+                ResultsModel(
+                    R.drawable.question_light_yellow_img,
+                    "$unattemptedQuestions Questions",
+                    "Unattempt\nquestions"
+                )
+            )
+            add(
+                ResultsModel(
+                    R.drawable.right_light_yellow_img,
+                    "$totalQuestions Questions",
+                    "Completion\nquestions"
+                )
+            )
+            add(
+                ResultsModel(R.drawable.question_light_yellow_img, "$score", "Score")
+            )
+            add(
+                ResultsModel(
+                    R.drawable.right_light_yellow_img, "$negativeMarking Marks", "Negative\nMarking"
+                )
+            )
+
+        }
+    }
+
+    override fun onBackPressed() {
+        super.onBackPressed()
+        startActivity(
+            Intent(this, HomeActivity::class.java)
+                .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        )
+        finish()
+    }
+
+    private fun listener() {
+        binding.toolbar.ivBack.setOnClickListener {
+            if (from == "tests") {
+                startActivity(
+                    Intent(
+                        this, HomeActivity::class.java
+                    ).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK and Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                )
+                finish()
+            } else {
+                startActivity(
+                    Intent(
+                        this, HomeActivity::class.java
+                    ).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK and Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                )
+                finish()
+            }
+        }
+        binding.tvViewAnalysis.setOnClickListener {
+            if (from == "practice") {
+                startActivity(
+                    Intent(this, ViewAnalysisActivity::class.java).putExtra("from", from)
+                        .putExtra("ans_list", listPracticeAnswer)
+                )
+            } else {
+                if (listanswer.size > 0) {
+                    startActivity(
+                        Intent(this, ViewAnalysisActivity::class.java).putExtra("from", from)
+                            .putExtra("ans_list", listanswer)
+                    )
+                } else {
+                    Toast.makeText(this, "answerList is null...", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+        }
+        binding.btnViewLeaderBoard.setOnClickListener {
+            startActivity(
+                Intent(this, LeaderBoardActivity::class.java).putExtra("from", from)
+                    .putExtra("contestId", contestId)
+            )
+        }
+        binding.btnContinue.setOnClickListener {
+            startActivity(
+                Intent(this, SolutionForContestActivity::class.java).putExtra(
+                    "from", from
+                )
+            )
+        }
+    }
+
+    private fun startViewGroupAnimation() {/*val builder = ScreenAnimation.get()*/
+        when (intent.getStringExtra(FROM)) {
+            PRACTICE_TEST -> {
+                binding.btnViewLeaderBoard.visibility = View.GONE
+            }
+
+            else -> {/*if (intent.getBooleanExtra(IS_WON, false)) {
+                    builder.add(AnimationInfo(binding.layWhooo, AnimationType.FROM_BOTTOM))
+                    binding.layWhooo.visibility = View.VISIBLE
+                } else {
+                    builder.add(AnimationInfo(binding.layAhh, AnimationType.FROM_BOTTOM))
+                    binding.layAhh.visibility = View.VISIBLE
+                }*/
+                binding.btnViewLeaderBoard.visibility = View.VISIBLE
+
+            }
+        }
+
+        builder?.add(AnimationInfo(binding.clYourRank, AnimationType.FROM_BOTTOM))
+        builder?.add(AnimationInfo(binding.rcy, AnimationType.FROM_BOTTOM))
+        if (binding.btnViewLeaderBoard.isVisible) builder?.add(
+            AnimationInfo(
+                binding.btnViewLeaderBoard, AnimationType.FROM_BOTTOM
+            )
+        )
+        builder?.add(AnimationInfo(binding.btnContinue, AnimationType.FROM_BOTTOM))
+        ScreenAnimation.get().apply {
+            add(AnimationInfo(binding.tvResult, AnimationType.FROM_LEFT))
+            add(AnimationInfo(binding.tvViewAnalysis, AnimationType.FROM_RIGHT))
+            start()
+        }
+        builder?.start()
+    }
+
+
+    companion object {
+        private const val FROM = "from"
+        private const val PRACTICE_TEST = "practice"
+        private const val CONTEST_TEST = "contest"
+        private const val IS_WON = "isWon"
+        fun getIntent(context: Context, fromPractice: Boolean, isWon: Boolean = false): Intent {
+            val intent = Intent(context, ResultsActivity::class.java)
+            if (fromPractice) {
+                intent.putExtra(FROM, PRACTICE_TEST)
+            } else {
+                intent.putExtra(FROM, CONTEST_TEST)
+                intent.putExtra(IS_WON, isWon)
+            }
+//            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP and Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            return intent
+        }
+    }
+
+
+}
