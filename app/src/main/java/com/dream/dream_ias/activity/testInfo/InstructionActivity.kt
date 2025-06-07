@@ -68,13 +68,17 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                 } else {
                     println("===============vide0Checking${System.currentTimeMillis() + 40 * 1000}")
 //                    finalTime = System.currentTimeMillis().toString()
+                    Log.d("VideoDebug", "InstructionActivity - Sending to VideoTipsActivity:")
+                    Log.d("VideoDebug", "videoAvailabe: ${list[0].liveStreaming}")
+                    Log.d("VideoDebug", "streamLink: ${list[0].liveStreamingLink}")
+
                     startActivity(
                         Intent(this, VideoTipsActivity::class.java)
                             .putExtra("finalTime", finalTime)
                             .putExtra("videoTime", liveStreamTime)
                             .putExtra("startTime", list[0].testData?.conteststartTime.toString())
                             .putExtra("startDate", list[0].testData?.startDate.toString())
-                            .putExtra("videoAvailabe", streamAvailabe)
+                            .putExtra("videoAvailabe", list[0].liveStreaming)
                             .putExtra("streamLink", list[0].liveStreamingLink)
                             .putExtra("contestId", contestId)
                             .putExtra("testId", list[0].testId)
@@ -113,6 +117,11 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                         list.addAll(it.value.data?.result!!)
 
                         if (list.isNotEmpty()) {
+                            Log.d("VideoDebug", "InstructionActivity - liveStreaming: ${list[0].liveStreaming}")
+                            Log.d("VideoDebug", "InstructionActivity - liveStreamingLink: ${list[0].liveStreamingLink}")
+                            Log.d("VideoDebug", "InstructionActivity - liveStreamingTime: ${list[0].liveStreamingTime}")
+
+                            streamAvailabe = list[0].liveStreaming ?: ""
                             if (list[0].liveStreaming.equals("no")) {
 //                                isTestStarted = true
                             }

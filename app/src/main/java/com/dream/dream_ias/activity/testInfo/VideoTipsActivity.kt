@@ -172,7 +172,10 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
 
         //Condition2: If video is availble then needs to collect the video time an decrease from the toatla time
         try {
-            if (streamAvailabe == "yes") {
+            Log.d("VideoDebug", "VideoTipsActivity - streamAvailabe: $streamAvailabe")
+            Log.d("VideoDebug", "VideoTipsActivity - streamingLink: $streamingLink")
+            Log.d("VideoDebug", "VideoTipsActivity - liveStreamingTime: $liveStreamingTime")
+            if (streamAvailabe.equals("yes", ignoreCase = true)) {
                 try {
                     val time1 = liveStreamingTime.split(" ")[0].toInt()
                     val time2 = "110 sec".split(" ")[0].toInt()
@@ -456,9 +459,21 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                super.onPlayerError(error)
-                Log.e("ExoPlayerError", "Error occurred: ${error.message}")
+                Log.e("VideoDebug", "Player error: ${error.message}")
+                // Show user-friendly error message
+                Toast.makeText(this@VideoTipsActivity,
+                    "Unable to play video. Please try again later.",
+                    Toast.LENGTH_SHORT).show()
 
+                // Skip to quiz if video fails
+                startActivity(
+                    Intent(
+                        this@VideoTipsActivity,
+                        QuizMoneyActivity::class.java
+                    ).putExtra("contestId", contestId)
+                        .putExtra("testId", testId)
+                )
+                finish()
             }
         })
 
