@@ -44,8 +44,8 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
             id = arguments?.getString("id").toString()
             println("=======conet$id")
             observer()
-        }catch (e:Exception){
-            Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} "+e.message)
+        } catch (e: Exception) {
+            Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} " + e.message)
         }
     }
 
@@ -108,7 +108,7 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
                 }
             }
         }
-        viewModel._getContestEntryLiveData.observe(this) {
+        viewModel._getContestEntryLiveData.observe(viewLifecycleOwner) {
             when (it) {
                 is Resource.Loading -> {
                     Log.d("TAG", "observer: Loading")
@@ -207,10 +207,10 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
 //                    }*/
 //                }
 
-                if (list[position].totalPrizeAmount?.toInt()==0){
-                    binding.tvTotalAmount.text = "₹ ${list[position].prizeAmount?:0}"
-                }else{
-                    binding.tvTotalAmount.text = "₹ ${list[position].totalPrizeAmount?:0}"
+                if (list[position].totalPrizeAmount?.toInt() == 0) {
+                    binding.tvTotalAmount.text = "₹ ${list[position].prizeAmount ?: 0}"
+                } else {
+                    binding.tvTotalAmount.text = "₹ ${list[position].totalPrizeAmount ?: 0}"
                 }
                 if (get(absoluteAdapterPosition).studentEntrySpotsNo != null) {
                     if (get(absoluteAdapterPosition).spots?.totalNoOfSpots == null) {
@@ -246,7 +246,10 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
                      binding.tvBottomPrice.text =
                          "₹${get(absoluteAdapterPosition)?.dreamCandidateAmount ?: 0}"
                  }*/
-                Log.e(TAG, "onBindViewHolderDreamPrize: "+get(absoluteAdapterPosition).dreamCandidatePrizeAmount )
+                Log.e(
+                    TAG,
+                    "onBindViewHolderDreamPrize: " + get(absoluteAdapterPosition).dreamCandidatePrizeAmount
+                )
 
                 if (get(absoluteAdapterPosition)?.prizeType?.equals("crosscutOff") == true) {
                     if (get(absoluteAdapterPosition).dreamCandidatePrizeAmount.isNullOrEmpty()) {
@@ -292,12 +295,15 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
                                 putExtra(BundleKey.TYPE.name, BundleKey.CONTEST_JOINED.name)
                             else putExtra(BundleKey.TYPE.name, BundleKey.NOT_JOINED.name)
                             putExtra("list", get(absoluteAdapterPosition))*/
-                                putExtra(BundleKey.TYPE.name, BundleKey.NOT_JOINED.name)
+                                if (get(absoluteAdapterPosition)?.hasUserEntered ?: false) {
+                                    putExtra(BundleKey.TYPE.name, BundleKey.JOINED.name)
+                                } else putExtra(BundleKey.TYPE.name, BundleKey.NOT_JOINED.name)
+
                                 putExtra("list", get(absoluteAdapterPosition))
                             }
                         )
-                    }catch (e:Exception){
-                        Log.e(TAG, "Errrorrr: "+e.message )
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Errrorrr: " + e.message)
                     }
 
                 }
@@ -330,8 +336,8 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
         super.onResume()
         try {
             myTestContestList()
-        }catch (e:Exception){
-            Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} "+e.message)
+        } catch (e: Exception) {
+            Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} " + e.message)
         }
     }
 
