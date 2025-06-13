@@ -73,7 +73,11 @@ class AlarmActivity : AppCompatActivity() {
             stopAlarmSound()
             stopVibration()
             handler.postDelayed(timeoutRunnable, timeoutDuration)
-            startActivity(Intent(this, InstructionActivity::class.java).putExtra("contestId" , contestId))
+            startActivity(
+                Intent(this, InstructionActivity::class.java)
+                    .putExtra("contestId" , contestId)
+                    .putExtra("from", "alarm")
+            )
             finish()
         }
     }
