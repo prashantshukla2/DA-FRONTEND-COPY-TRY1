@@ -55,6 +55,7 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
             liveStreamTime = intent.getStringExtra("videoTime") ?: ""
             streamAvailabe = intent.getStringExtra("videoAvailabe") ?: ""
             contestId = intent.getStringExtra("contestId") ?: ""
+            val fromAlarm = intent.getStringExtra("from") == "alarm"
 
 
 //        isTestStarted = isTimeGreaterThanCurrentTime(finalTime)
@@ -78,6 +79,7 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                             .putExtra("streamLink", list[0].liveStreamingLink)
                             .putExtra("contestId", contestId)
                             .putExtra("testId", list[0].testId)
+                            .putExtra("from", if (fromAlarm) "alarm" else "normal")
                     )
                     finish()
                 }
