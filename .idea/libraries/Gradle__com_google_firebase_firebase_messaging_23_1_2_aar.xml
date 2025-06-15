@@ -1,0 +1,14 @@
+<component name="libraryTable">
+  <library name="Gradle: com.google.firebase:firebase-messaging:23.1.2@aar" external-system-id="GRADLE">
+    <ANNOTATIONS>
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/f6289b3ab775747fea6c1f16d657e18c/transformed/jetified-firebase-messaging-23.1.2/annotations.zip!/" />
+    </ANNOTATIONS>
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/f6289b3ab775747fea6c1f16d657e18c/transformed/jetified-firebase-messaging-23.1.2/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f6289b3ab775747fea6c1f16d657e18c/transformed/jetified-firebase-messaging-23.1.2/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/f6289b3ab775747fea6c1f16d657e18c/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

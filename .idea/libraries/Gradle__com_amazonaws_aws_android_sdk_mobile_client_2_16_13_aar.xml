@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="Gradle: com.amazonaws:aws-android-sdk-mobile-client:2.16.13@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/8bb381720566dfd8e8538cd81d2b8f41/transformed/jetified-aws-android-sdk-mobile-client-2.16.13/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/8bb381720566dfd8e8538cd81d2b8f41/transformed/jetified-aws-android-sdk-mobile-client-2.16.13/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/8bb381720566dfd8e8538cd81d2b8f41/transformed/jetified-aws-android-sdk-mobile-client-2.16.13/res" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
