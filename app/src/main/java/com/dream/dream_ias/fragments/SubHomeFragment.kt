@@ -341,7 +341,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                             }
 
                             //if (millisUntilFinished.div(1000) <= 60) {
-                            binding.btnStartQuiz.visibility = View.GONE
+                            binding.btnStartQuiz.visibility = View.VISIBLE
                             // }
                         }
                     }
@@ -351,7 +351,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                             binding.tvTimeLeft.post {
                                 binding.tvTimeLeft.text = "Live"
                             }
-                            binding.btnStartQuiz.visibility = View.GONE
+                            binding.btnStartQuiz.visibility = View.VISIBLE
 
                         } catch (e: Exception) {
                             e.printStackTrace()
@@ -457,7 +457,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                      //binding.textView80.text = "MEGA ₹ ${get(position).dreamCandidateAmount ?: 0}"
                  }*/
 
-                binding.textView80.text = "MEGA ₹ ${get(position).totalPrizeAmount}"
+                binding.textView80.text = "MEGA ₹ ${get(position).totalPrizeAmount ?: "0"}"
                 binding.tvContestCount.text = "${get(position).addedContest ?: 0} Contests"
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 binding.tvBottomTitle.text = get(position).testsubTitle ?: ""
@@ -562,13 +562,13 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                             }
                         }
                         if (millisUntilFinished.div(1000) <= 60) {
-                            binding.btnStartQuiz.visibility = View.GONE
+                            binding.btnStartQuiz.visibility = View.VISIBLE
                         }
                     }
 
                     override fun onFinish() {
                         try {
-                            binding.btnStartQuiz.visibility = View.GONE
+                            binding.btnStartQuiz.visibility = View.VISIBLE
                             binding.tvTimeLeft.post {
                                 binding.tvTimeLeft.text = "Live"
                             }

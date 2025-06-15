@@ -78,6 +78,8 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
             val fromAlarm = intent.getStringExtra("from") == "alarm"
             Log.e(TAG, "onCreate: " + App.app.prefManager.liveStreamLink)
 
+            Log.e(TAG, "AllVideoData: startTime: $startTime liveStreamingTime: $liveStreamingTime streamingLink: $streamingLink contestId $contestId testId $testId")
+
 //            binding.tvTitleTips.setOnClickListener {
 //                startActivity(
 //                    Intent(
@@ -94,7 +96,12 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
 //            startTime = "06:08 PM"
 //            startDate = "2025-02-28T00:00:00.000Z"
 //            streamAvailabe = "no"
-
+            startActivity(
+                Intent(
+                    this@VideoTipsActivity,
+                    QuizMoneyActivity::class.java
+                ).putExtra("contestId", contestId).putExtra("testId", testId)
+            )
 
             finalTime =
                 CommonUtil.convertDateeeeeToMilliseconds(startDate.toString(), startTime.toString())
