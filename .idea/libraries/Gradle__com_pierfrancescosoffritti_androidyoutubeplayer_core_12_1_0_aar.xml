@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="Gradle: com.pierfrancescosoffritti.androidyoutubeplayer:core:12.1.0@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/372e5f4941a30cdaa174c82b9ede885f/transformed/jetified-core-12.1.0/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/372e5f4941a30cdaa174c82b9ede885f/transformed/jetified-core-12.1.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/372e5f4941a30cdaa174c82b9ede885f/transformed/jetified-core-12.1.0/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
