@@ -775,7 +775,8 @@ data class MyTestListRes(
            var teststartTime: String?,
            var testsubTitle: String?,
            var totalMarks: Int?,
-           var updatedAt: String?
+           var updatedAt: String?,
+           var totalPrizeAmount: Int?
        ) {
            data class ConfigureGuide(
                var _id: String?,
