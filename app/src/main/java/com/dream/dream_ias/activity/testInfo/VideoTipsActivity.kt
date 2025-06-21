@@ -96,12 +96,8 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
 //            streamAvailabe = "no"
 
 
-            finalTime =
-                CommonUtil.convertDateeeeeToMilliseconds(startDate.toString(), startTime.toString())
-                    .toString()
-
-            var time =
-                CommonUtil.convertDateeeeeToMilliseconds(startDate.toString(), startTime.toString())
+            finalTime = CommonUtil.epochSecondsToMillis(startTime).toString()
+            var time = CommonUtil.epochSecondsToMillis(startTime)
 
 
             if (time + (2 * 60 * 1000) < System.currentTimeMillis()) {

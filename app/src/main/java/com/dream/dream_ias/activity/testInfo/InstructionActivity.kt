@@ -175,16 +175,13 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                             binding.rvInstuction.adapter = adapter
                             adapter.set(list)
 
-                            val time = convertTimeStringToMillis(
-                                list[0].testData?.conteststartTime ?: ""
-                            ) + convertMinutesStringToMillis(
+                            val startMillis = CommonUtil.epochSecondsToMillis(list[0].testData?.conteststartTime)
+                            val time = startMillis + convertMinutesStringToMillis(
                                 list[0].liveStreamingTime ?: ""
                             ) - getCurrentMillisSinceStartOfDay()
                             println("============current${getCurrentMillisSinceStartOfDay()}")
                             println("============time${time}")
-                            var time1 = convertTimeStringToMillis(
-                                list[0].testData?.conteststartTime ?: ""
-                            ) - getCurrentMillisSinceStartOfDay()
+                            var time1 = startMillis - getCurrentMillisSinceStartOfDay()
                             if (time > 0) {
                                 startTimer(time1, (time - time1))
                             } else {

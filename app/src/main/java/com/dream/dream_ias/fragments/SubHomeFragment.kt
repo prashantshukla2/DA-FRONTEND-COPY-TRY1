@@ -32,6 +32,8 @@ import com.dream.dream_ias.util.*
 import com.dream.dream_ias.viewModel.AuthViewModel
 import java.text.DecimalFormat
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.*
 
 class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
     private var id: String = ""
@@ -103,12 +105,25 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 is Resource.Success -> {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
+                        val now = System.currentTimeMillis()
                         contestlist.clear()
-                        contestlist.addAll(it.value.data?.mycontest!!)
+                        contestlist.addAll(
+                            it.value.data?.mycontest?.filter { mytest ->
+                                CommonUtil.epochSecondsToMillis(mytest.testData?.conteststartTime) > now
+                            } ?: emptyList()
+                        )
                         upcomingContestlist.clear()
-                        upcomingContestlist.addAll(it.value.data?.upComingContest!!)
+                        upcomingContestlist.addAll(
+                            it.value.data?.upComingContest?.filter { contest ->
+                                CommonUtil.epochSecondsToMillis(contest.conteststartTime) > now
+                            } ?: emptyList()
+                        )
                         upcomingPracticelist.clear()
-                        upcomingPracticelist.addAll(it.value.data?.upComingPractice!!)
+                        upcomingPracticelist.addAll(
+                            it.value.data?.upComingPractice?.filter { practice ->
+                                CommonUtil.epochSecondsToMillis(practice.teststartTime) > now
+                            } ?: emptyList()
+                        )
                         myContestAdapter.set(contestlist)
                         upcomingContestAdapter.set(upcomingContestlist)
                         println("----------UpcomingPractice$upcomingPracticelist")
@@ -175,32 +190,16 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
             super.onViewAttachedToWindow(holder)
             println("-------MyContestTimer${get(holder.absoluteAdapterPosition).testData?.conteststartTime ?: ""}")
 
-            val time = convertTimeStringToMillis(
+            val time = CommonUtil.epochSecondsToMillis(
                 get(holder.absoluteAdapterPosition).testData?.conteststartTime ?: ""
-            ) - getCurrentMillisSinceStartOfDay()
+            ) - System.currentTimeMillis()
             println("-------MyContestTimer$time")
-            if (isTodayDate(get(holder.absoluteAdapterPosition).testData?.startDate ?: "")) {
-                println(
-                    "-------MyContestTimer${get(holder.absoluteAdapterPosition)?.testData?.testTitle.toString() ?: ""}" + get(
-                        holder.absoluteAdapterPosition
-                    )?.testData?.testsubTitle.toString() ?: ""
-                )
-                val title =
-                    get(holder.absoluteAdapterPosition)?.testData?.testTitle.toString() ?: ""
+            if (time > 0) {
+                val title = get(holder.absoluteAdapterPosition)?.testData?.testTitle.toString() ?: ""
                 (holder as ContestsViewHolder).startTimer1(time, title)
-            } else if (isTomorrowdaysDate(
-                    get(holder.absoluteAdapterPosition).testData?.startDate ?: ""
-                )
-            ) {
-                (holder as ContestsViewHolder).apply {
-                    binding.tvTimeLeft.text = "Tomorrow"
-                }
             } else {
                 (holder as ContestsViewHolder).apply {
-                    binding.tvTimeLeft.text =
-                        setFormatDateNew(
-                            get(holder.absoluteAdapterPosition).testData?.startDate ?: ""
-                        )
+                    binding.tvTimeLeft.text = "Live"
                 }
             }
             val anim =
@@ -226,14 +225,21 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             (holder as ContestsViewHolder).apply {
-                println("=======test")
+                val epoch = get(position).testData?.conteststartTime
+                Log.d("EPOCH_DEBUG_MY_CONTEST", "Contest: ${get(position).testData?.testTitle}, Epoch: $epoch")
                 binding.tvTitle.text = get(position).testData?.testTitle ?: ""
                 binding.tvContestCount.text = "${get(position).conData?.contestCount ?: 0} Contests"
                 binding.tvDesi.text = get(position).testData?.testsubTitle ?: ""
-                binding.tvTime.text = get(position).testData?.conteststartTime ?: ""
-                //binding.tvTimeLeft.text = "Joined"
-                binding.tvTitle.text = get(position).testData?.testTitle ?: ""
-                binding.btnStartQuiz.visibility = View.GONE
+                binding.tvTime.text = CommonUtil.formatEpochSeconds(epoch)
+                // Show Start button only if contest can be started
+                val contestStartTime = get(position).testData?.conteststartTime
+                val currentMillis = System.currentTimeMillis()
+                val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
+                if (currentMillis >= startMillis && startMillis > 0) {
+                    binding.btnStartQuiz.visibility = View.VISIBLE
+                } else {
+                    binding.btnStartQuiz.visibility = View.GONE
+                }
             }
         }
 
@@ -372,20 +378,15 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
         override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
             super.onViewAttachedToWindow(holder)
 
-            val time = convertTimeStringToMillis(
+            val time = CommonUtil.epochSecondsToMillis(
                 get(holder.absoluteAdapterPosition).conteststartTime ?: ""
-            ) - getCurrentMillisSinceStartOfDay()
+            ) - System.currentTimeMillis()
             println("-------timr$time")
-            if (isTodayDate(get(holder.absoluteAdapterPosition).startDate ?: "")) {
+            if (time > 0) {
                 (holder as ContestsViewHolder).startTimer(time)
-            } else if (isTomorrowdaysDate(get(holder.absoluteAdapterPosition).startDate ?: "")) {
-                (holder as ContestsViewHolder).apply {
-                    binding.tvTimeLeft.text = "Tomorrow"
-                }
             } else {
                 (holder as ContestsViewHolder).apply {
-                    binding.tvTimeLeft.text =
-                        setFormatDateNew(get(holder.absoluteAdapterPosition).startDate ?: "")
+                    binding.tvTimeLeft.text = "Live"
                 }
             }
             val anim =
@@ -436,7 +437,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
 
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            Log.d("TIMER_ISSUE", "onBindViewHolder: $position")
+            Log.d("EPOCH_DEBUG_UPCOMING_CONTEST", "Contest: ${get(position).testTitle}, Epoch: ${get(position).conteststartTime}")
             (holder as UpcomingContestsAdapter.ContestsViewHolder).apply {
 
                 /* if (get(position).contestData?.get(absoluteAdapterPosition)?.rangeAmount?.get(
@@ -461,7 +462,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 binding.tvContestCount.text = "${get(position).addedContest ?: 0} Contests"
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 binding.tvBottomTitle.text = get(position).testsubTitle ?: ""
-                binding.tvTime.text = get(position).conteststartTime ?: ""
+                binding.tvTime.text = CommonUtil.formatEpochSeconds(get(position).conteststartTime)
                 binding.tvTitle.text = get(position).testTitle ?: ""
 
             }
@@ -590,25 +591,15 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
 
         override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
             super.onViewAttachedToWindow(holder)
-            val time = convertTimeStringToMillis(
+            val time = CommonUtil.epochSecondsToMillis(
                 get(holder.absoluteAdapterPosition).teststartTime ?: ""
-            ) - getCurrentMillisSinceStartOfDay()
+            ) - System.currentTimeMillis()
             println("-------timrUpTimeeee${get(holder.absoluteAdapterPosition).startDate ?: ""}")
-            if (isTodayDate(get(holder.absoluteAdapterPosition).startDate ?: "")) {
+            if (time > 0) {
                 (holder as UpcomingPracticeContestsAdapter.ContestsViewHolder).startTimer(time)
-            } else if (isTomorrowdaysDate(
-                    get(holder.absoluteAdapterPosition).startDate ?: ""
-                )
-            ) {
-                (holder as UpcomingPracticeContestsAdapter.ContestsViewHolder).apply {
-                    binding.tvTimeLeft.text = "Tomorrow"
-                }
             } else {
                 (holder as UpcomingPracticeContestsAdapter.ContestsViewHolder).apply {
-                    binding.tvTimeLeft.text =
-                        setFormatDateNew(
-                            get(holder.absoluteAdapterPosition).startDate ?: ""
-                        )
+                    binding.tvTimeLeft.text = "Live"
                 }
             }
             val anim = AnimationUtils.loadAnimation(holder.itemView.context, android.R.anim.fade_in)
@@ -632,10 +623,12 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            val epoch = get(position).teststartTime
+            Log.d("EPOCH_DEBUG_UPCOMING_PRACTICE", "Contest: ${get(position).testTitle}, Epoch: $epoch")
             (holder as UpcomingPracticeContestsAdapter.ContestsViewHolder).apply {
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 binding.tvBottomTitle.text = get(position).testsubTitle ?: ""
-                binding.tvTime.text = get(position).teststartTime ?: ""
+                binding.tvTime.text = CommonUtil.formatEpochSeconds(epoch)
                 //binding.tvTimeLeft.text = get(position).testData?.conteststartTime ?: ""
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 binding.tvBottomQuestion.text = "${get(position).questions ?: 0} Question"

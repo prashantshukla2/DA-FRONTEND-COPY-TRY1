@@ -68,6 +68,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
     private var dialog: Dialog? = null
     var startTime = 0L
     var questionTimeLimit = 0
+    var answerTime = 0
 
     override fun getLayout(): ActivityQuizMoneyBinding {
         return ActivityQuizMoneyBinding.inflate(layoutInflater)
@@ -302,7 +303,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
 
        // val totalTime = list.get(0).timeforContest?.toInt()?:1*list.size
        // currentPosition = getCurrentQuestionIndex(list.size , startTime)
-
+        // current timer vari
         timer?.cancel()
         timer = object : CountDownTimer(time, 1000L) {
             override fun onTick(timeLeft: Long) {
@@ -313,6 +314,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                     // binding.tvTimeRemaining.text = "${timeLeft / 1000}s"
                     binding.tvTitle.text = "${timeLeft / 1000}s"
                     binding.tvStartQuestion.text = "${((currentPosition + 1))} /"
+                    answerTime=timeLeft.div(1000).toInt()
                 } catch (exception: Exception) {
                     exception.printStackTrace()
                 }
@@ -534,6 +536,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                     hashMap.put("marks", list[absoluteAdapterPosition].marks ?: 0)
                     hashMap.put("iscorrect", isCorrect)
                     hashMap.put("queAns", selectedText)
+                    hashMap.put("answerSelectedAt", answerTime)
                     Log.d("socket", "AnswerEventHindi: ${hashMap}`")
                     mSocket?.emit(SocketConstants.EVENT_MESSAGE, hashMap)
                 } else {
@@ -562,6 +565,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                     hashMap.put("marks", list[absoluteAdapterPosition].marks ?: 0)
                     hashMap.put("iscorrect", isCorrect)
                     hashMap.put("queAns", selectedText)
+                    hashMap.put("answerSelectedAt", answerTime)
                     Log.d("socket", "AnswerEventEnglish: ${hashMap}`")
                     mSocket?.emit(SocketConstants.EVENT_MESSAGE, hashMap)
                 }

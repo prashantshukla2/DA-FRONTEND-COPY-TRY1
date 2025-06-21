@@ -48,8 +48,7 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
                 examid = intent.getStringExtra("my_test_exam_id") ?: ""
                 time_value = intent.getStringExtra("time_value") ?: ""
                 println("========$time_value")
-                var timer =
-                    convertTimeStringToMillis(time_value) - getCurrentMillisSinceStartOfDay()
+                val timer = CommonUtil.epochSecondsToMillis(time_value) - System.currentTimeMillis()
                 startTimer(timer)
 
             } else {
@@ -58,8 +57,7 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
                 time_value = intent.getStringExtra("time_value") ?: ""
                 tabPos = (intent.getStringExtra("tabPos")?.toInt() ?: 0)
                 println("========$time_value")
-                var timer =
-                    convertTimeStringToMillis(time_value) - getCurrentMillisSinceStartOfDay()
+                val timer = CommonUtil.epochSecondsToMillis(time_value) - System.currentTimeMillis()
                 startTimer(timer)
 
             }

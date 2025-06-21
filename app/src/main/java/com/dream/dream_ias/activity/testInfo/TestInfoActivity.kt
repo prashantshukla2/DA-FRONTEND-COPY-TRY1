@@ -187,10 +187,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 //                            list?.conteststartTime.toString()
 //                        )
 
-                        val startTimeMillis = CommonUtil.convertDateeeeeToMilliseconds(
-                            list?.startDate.toString(),
-                            list?.conteststartTime.toString()
-                        )
+                        val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime)
                         AlarmManagerHelper.setCustomAlarm(
                             this,
                             startTimeMillis,
@@ -204,10 +201,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
                     } else {
 
-                        val startTimeMillis = CommonUtil.convertDateeeeeToMilliseconds(
-                            list?.startDate.toString(),
-                            list?.conteststartTime.toString()
-                        )
+                        val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime)
                         AlarmManagerHelper.setCustomAlarm(
                             this,
                             startTimeMillis,
@@ -233,10 +227,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                 is Resource.Error -> {
                     Loaders.hide()
 
-                    val startTimeMillis = CommonUtil.convertDateeeeeToMilliseconds(
-                        list?.startDate.toString(),
-                        list?.conteststartTime.toString()
-                    )
+                    val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime)
                     AlarmManagerHelper.setCustomAlarm(
                         this,
                         startTimeMillis,
