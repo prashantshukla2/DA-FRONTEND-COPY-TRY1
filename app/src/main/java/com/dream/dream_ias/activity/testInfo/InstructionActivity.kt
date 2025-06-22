@@ -27,6 +27,7 @@ import com.dream.dream_ias.util.Resource
 import com.dream.dream_ias.util.convertMinutesStringToMillis
 import com.dream.dream_ias.util.convertTimeStringToMillis
 import com.dream.dream_ias.util.getCurrentMillisSinceStartOfDay
+import com.dream.dream_ias.util.isTimeGreaterThanCurrentTime
 import com.dream.dream_ias.viewModel.AuthViewModel
 import java.text.DecimalFormat
 import java.text.NumberFormat
@@ -164,9 +165,7 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                             binding.tvMarks.text = "${(list[0].testData?.totalMarks ?: 0)} Marks"
                             binding.tvNegativeMarks.text =
                                 "Negative ${
-                                    ((list[0].questionsData?.negativeMarking?.marking ?: 0).toDouble()).div(
-                                        100
-                                    )
+                                    (list[0].questionsData?.negativeMarking?.marking ?: 0)
                                 } % Marks"
                             binding.tvTime.text = "${(list[0].testData?.duration ?: 0)}"
                             binding.tvSubTitle.text =
@@ -175,13 +174,22 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                             binding.rvInstuction.adapter = adapter
                             adapter.set(list)
 
-                            val startMillis = CommonUtil.epochSecondsToMillis(list[0].testData?.conteststartTime)
+                            val startMillis =
+                                CommonUtil.epochSecondsToMillis(list[0].testData?.conteststartTime)
                             val time = startMillis + convertMinutesStringToMillis(
                                 list[0].liveStreamingTime ?: ""
-                            ) - getCurrentMillisSinceStartOfDay()
+                            ) - System.currentTimeMillis()
+                            Log.e(
+                                "instructionTime",
+                                "Time: $time, startMillis: $startMillis, streamTime: ${
+                                    convertMinutesStringToMillis(
+                                        list[0].liveStreamingTime ?: ""
+                                    )
+                                }, ${getCurrentMillisSinceStartOfDay()}"
+                            )
                             println("============current${getCurrentMillisSinceStartOfDay()}")
                             println("============time${time}")
-                            var time1 = startMillis - getCurrentMillisSinceStartOfDay()
+                            var time1 = startMillis - System.currentTimeMillis()
                             if (time > 0) {
                                 startTimer(time1, (time - time1))
                             } else {

@@ -458,7 +458,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                      //binding.textView80.text = "MEGA ₹ ${get(position).dreamCandidateAmount ?: 0}"
                  }*/
 
-                binding.textView80.text = "MEGA ₹ ${get(position).totalPrizeAmount}"
+                binding.textView80.text = "MEGA ₹ ${get(position).totalPrizeAmount ?: "0"}"
                 binding.tvContestCount.text = "${get(position).addedContest ?: 0} Contests"
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 binding.tvBottomTitle.text = get(position).testsubTitle ?: ""
