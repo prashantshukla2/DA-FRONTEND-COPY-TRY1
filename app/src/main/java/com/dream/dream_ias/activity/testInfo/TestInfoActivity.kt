@@ -151,7 +151,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                         "onCreate:AmountOfData " + if (list!!.entryFee?.noEntryFee == "no") "0" else ((list!!.entryFee?.entryFee
                             ?: 0) - (list!!.entryFee?.discount ?: 0)).toString()
                     )
-                    startTimer = list!!.conteststartTime.toString() ?: ""
+                    startTimer = list!!.testStartTime.toString() ?: ""
                     viewModel._getContestEntry(token, params)
                 }
                 /* setUpView(BundleKey.JOINED.name)*/
@@ -187,7 +187,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 //                            list?.conteststartTime.toString()
 //                        )
 
-                        val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime)
+                        val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
                         AlarmManagerHelper.setCustomAlarm(
                             this,
                             startTimeMillis,
@@ -201,7 +201,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
                     } else {
 
-                        val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime)
+                        val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
                         AlarmManagerHelper.setCustomAlarm(
                             this,
                             startTimeMillis,
@@ -227,7 +227,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                 is Resource.Error -> {
                     Loaders.hide()
 
-                    val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime)
+                    val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
                     AlarmManagerHelper.setCustomAlarm(
                         this,
                         startTimeMillis,
