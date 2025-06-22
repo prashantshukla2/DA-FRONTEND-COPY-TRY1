@@ -194,14 +194,15 @@ class TopUpActivity : BaseActivity<ActivityTopUpBinding>(), PaymentResultListene
 //                            ) {
 //                                CommonUtil.showSnackBar(this, "Please Enter UPI!!", R.color.red)
                             } else {
-                                if ((wallet_amt - binding.editText.text.trim().toString()
+                                withDrowAmountAPI("")
+                                /*if ((wallet_amt - binding.editText.text.trim().toString()
                                         .toInt()) >= 100
                                 ) {
                                     withDrowAmountAPI("")
                                 } else {
-                                    /*withdrawPolicyDialog()*/
+                                    *//*withdrawPolicyDialog()*//*
                                     termAndConditionDialog()
-                                }
+                                }*/
                             }
                         }
 
