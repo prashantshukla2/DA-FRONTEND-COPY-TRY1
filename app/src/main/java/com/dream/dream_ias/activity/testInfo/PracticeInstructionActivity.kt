@@ -95,6 +95,8 @@ class PracticeInstructionActivity : BaseActivity<ActivityPracticeIntructionBindi
                             time1?.let {
                                 startTimer(time1)
                             }
+                        } else {
+                            binding.btnContinue.visibility = View.VISIBLE
                         }
 
                     } else {
