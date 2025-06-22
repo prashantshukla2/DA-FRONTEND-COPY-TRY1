@@ -83,6 +83,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
 //        viewModel._contestResultsSetList(token, App.app.prefManager.contestId)
         Log.d(TAG, "contestResults: " + App.app.prefManager.testId)
+        contestId = App.app.prefManager.testId
         viewModel._getMyContestCompletedContestResult(token, testId)
     }
 

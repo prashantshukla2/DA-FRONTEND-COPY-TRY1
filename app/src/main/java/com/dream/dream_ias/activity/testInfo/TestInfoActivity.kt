@@ -71,11 +71,11 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             binding.tvTotalAmount.text = "₹ ${list!!.dreamCandidateAmount ?: 0}"
         }*/
 
-            binding.tvSpotCount.text = "${list!!.spots?.totalNoOfSpots ?: 0} Sports"
+            binding.tvSpotCount.text = "${list!!.spots?.totalNoOfSpots ?: 0} Spots"
             var totalSport = list!!.spots?.totalNoOfSpots ?: 0
             var fillSport = list!!.studentEntrySpotsNo ?: 0
             var leftSport = totalSport - fillSport
-            binding.tvSpotLeft.text = "$leftSport Sports Left"
+            binding.tvSpotLeft.text = "$leftSport Spots Left"
 //        binding.tvbottomPrice.text = "Dream Aspirant ₹ ${list!!.dreamCandidateAmount ?: 0}"
 
             if (list?.prizeType?.equals("crosscutOff") == true) {

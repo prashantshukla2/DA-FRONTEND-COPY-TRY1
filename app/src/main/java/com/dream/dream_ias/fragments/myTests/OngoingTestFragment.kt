@@ -182,6 +182,7 @@ class OngoingTestFragment : BaseFragment<FragmentOngoingTestBinding>() {
                                 "videoTime",
                                 get(absoluteAdapterPosition).contestData?.liveStreamingTime ?: ""
                             ).putExtra("videoAvailabe" , get(absoluteAdapterPosition).contestData?.liveStreaming?:"")
+                                .putExtra("contestId" , get(absoluteAdapterPosition).contestId)
                         )
                         println("========${get(absoluteAdapterPosition).contestId ?: ""}")
                         App.app.prefManager.contestId = get(absoluteAdapterPosition).contestId ?: ""

@@ -531,7 +531,7 @@ object CommonUtil {
     fun epochSecondsToMillis(epochString: String?): Long {
         return try {
             if (!epochString.isNullOrEmpty() && epochString.matches(Regex("^\\d{10,}$"))) {
-                epochString.toLong() * 1000
+                epochString.toLong()
             } else {
                 0L
             }
@@ -543,7 +543,7 @@ object CommonUtil {
     fun formatEpochSeconds(epochString: String?, pattern: String = "dd MMM yyyy, hh:mm a"): String {
         return try {
             if (!epochString.isNullOrEmpty() && epochString.matches(Regex("^\\d{10,}$"))) {
-                val millis = epochString.toLong() * 1000
+                val millis = epochString.toLong()
                 val sdf = java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault())
                 sdf.format(java.util.Date(millis))
             } else {
@@ -787,7 +787,7 @@ class CustomLayoutManager(context: Context) : LinearLayoutManager(context) {
 
 fun convertMinutesStringToMillis(minutesString: String): Long {
     // Extract the numeric part of the string
-    val minutes = minutesString.filter { it.isDigit() }.toIntOrNull() ?: return -1L
+    val minutes = minutesString.filter { it.isDigit() }.toIntOrNull() ?: return 0L
     // Convert minutes to milliseconds
     return minutes * 60_000L
 }

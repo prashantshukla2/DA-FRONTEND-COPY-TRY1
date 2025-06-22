@@ -176,11 +176,11 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
                         val filteredList = it.value.data!!.filter { dataItem -> dataItem.userId != userId }
                             .sortedBy { dataItem -> dataItem.ranking }
 
-                        val listToSend = when {
+                        val listToSend = filteredList/*when {
                             filteredList.size < 3 -> emptyList()
                             filteredList.size > 3 -> filteredList.subList(3, filteredList.size)
                             else -> filteredList
-                        }
+                        }*/
 
                         list.clear()
                         list.addAll(listToSend)
