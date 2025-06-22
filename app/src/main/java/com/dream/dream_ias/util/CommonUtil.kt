@@ -531,7 +531,13 @@ object CommonUtil {
     fun epochSecondsToMillis(epochString: String?): Long {
         return try {
             if (!epochString.isNullOrEmpty() && epochString.matches(Regex("^\\d{10,}$"))) {
-                epochString.toLong() * 1000
+                val epoch = epochString.toLong()
+                // Check if it's already in milliseconds (13+ digits) or seconds (10-12 digits)
+                if (epoch > 999999999999L) { // Already in milliseconds
+                    epoch
+                } else { // In seconds, convert to milliseconds
+                    epoch * 1000
+                }
             } else {
                 0L
             }
@@ -543,7 +549,12 @@ object CommonUtil {
     fun formatEpochSeconds(epochString: String?, pattern: String = "dd MMM yyyy, hh:mm a"): String {
         return try {
             if (!epochString.isNullOrEmpty() && epochString.matches(Regex("^\\d{10,}$"))) {
-                val millis = epochString.toLong() * 1000
+                val epoch = epochString.toLong()
+                val millis = if (epoch > 999999999999L) { // Already in milliseconds
+                    epoch
+                } else { // In seconds, convert to milliseconds
+                    epoch * 1000
+                }
                 val sdf = java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault())
                 sdf.format(java.util.Date(millis))
             } else {
@@ -552,6 +563,27 @@ object CommonUtil {
         } catch (e: Exception) {
             ""
         }
+    }
+
+    // Test function to verify epoch conversion logic
+    fun testEpochConversion() {
+        // Test with your specific timestamp (1750575600000 - milliseconds)
+        val testMillis = "1750575600000"
+        val resultMillis = epochSecondsToMillis(testMillis)
+        val formattedMillis = formatEpochSeconds(testMillis)
+        
+        Log.d("EPOCH_TEST", "Input: $testMillis")
+        Log.d("EPOCH_TEST", "Converted to millis: $resultMillis")
+        Log.d("EPOCH_TEST", "Formatted: $formattedMillis")
+        
+        // Test with seconds timestamp (1750575600 - seconds)
+        val testSeconds = "1750575600"
+        val resultSeconds = epochSecondsToMillis(testSeconds)
+        val formattedSeconds = formatEpochSeconds(testSeconds)
+        
+        Log.d("EPOCH_TEST", "Input: $testSeconds")
+        Log.d("EPOCH_TEST", "Converted to millis: $resultSeconds")
+        Log.d("EPOCH_TEST", "Formatted: $formattedSeconds")
     }
 }
 
