@@ -61,29 +61,44 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
 //        isTestStarted = isTimeGreaterThanCurrentTime(finalTime)
             println("===============vide0Sending${finalTime}")
 
+//          Video playing logic
 
-            binding.btnContinue.setOnClickListener {
-                if (isTestStarted) {
+//            binding.btnContinue.setOnClickListener {
+//                if (isTestStarted) {
 //                    startActivity(Intent(this@InstructionActivity, QuizMoneyActivity::class.java))
 //                    finish()
-                } else {
-                    println("===============vide0Checking${System.currentTimeMillis() + 40 * 1000}")
+//                } else {
+//                    println("===============vide0Checking${System.currentTimeMillis() + 40 * 1000}")
 //                    finalTime = System.currentTimeMillis().toString()
-                    startActivity(
-                        Intent(this, VideoTipsActivity::class.java)
-                            .putExtra("finalTime", finalTime)
-                            .putExtra("videoTime", liveStreamTime)
-                            .putExtra("startTime", list[0].testData?.conteststartTime.toString())
-                            .putExtra("startDate", list[0].testData?.startDate.toString())
-                            .putExtra("videoAvailabe", streamAvailabe)
-                            .putExtra("streamLink", list[0].liveStreamingLink)
-                            .putExtra("contestId", contestId)
-                            .putExtra("testId", list[0].testId)
-                            .putExtra("from", if (fromAlarm) "alarm" else "normal")
-                    )
-                    finish()
-                }
+//                    startActivity(
+//                        Intent(this, VideoTipsActivity::class.java)
+//                            .putExtra("finalTime", finalTime)
+//                            .putExtra("videoTime", liveStreamTime)
+//                            .putExtra("startTime", list[0].testData?.conteststartTime.toString())
+//                            .putExtra("startDate", list[0].testData?.startDate.toString())
+//                            .putExtra("videoAvailabe", streamAvailabe)
+//                            .putExtra("streamLink", list[0].liveStreamingLink)
+//                            .putExtra("contestId", contestId)
+//                            .putExtra("testId", list[0].testId)
+//                            .putExtra("from", if (fromAlarm) "alarm" else "normal")
+//                    )
+//                    finish()
+//                }
+//            }
+
+//          Start test after 2 min timer
+
+            binding.btnContinue.setOnClickListener {
+                startActivity(
+                    Intent(this@InstructionActivity, com.dream.dream_ias.activity.quiz.QuizMoneyActivity::class.java)
+                        .putExtra("contestId", contestId)
+                        .putExtra("testId", list[0].testId)
+
+                )
+                finish()
             }
+
+
             binding.ivBack.setOnClickListener {
                 finish()
             }

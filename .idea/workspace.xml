@@ -10,38 +10,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="95a4f662-2d16-48a1-b64d-166ac2387e00" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.gradle/7.5/executionHistory/executionHistory.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/7.5/executionHistory/executionHistory.bin" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gradle/7.5/executionHistory/executionHistory.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/7.5/executionHistory/executionHistory.lock" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gradle/7.5/fileHashes/fileHashes.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/7.5/fileHashes/fileHashes.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/7.5/fileHashes/fileHashes.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/7.5/fileHashes/fileHashes.lock" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gradle/7.5/fileHashes/resourceHashesCache.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/7.5/fileHashes/resourceHashesCache.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/buildOutputCleanup.lock" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gradle/file-system.probe" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/file-system.probe" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_09-06-2025_10_59_am__Changes_.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_09-06-2025_10_59_am__Changes_.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/other.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/other.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/ContestsListActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/ContestsListActivity.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/InstructionActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/InstructionActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/PracticeInstructionActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/PracticeInstructionActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/TestInfoActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/TestInfoActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/VideoTipsActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/VideoTipsActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/apiResponse/MyTestListRes.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/apiResponse/MyTestListRes.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/HomeFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/HomeFragment.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/SubHomeFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/SubHomeFragment.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/myTests/MyTestsFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/myTests/MyTestsFragment.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/practiceTests/PracticeTestFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/practiceTests/PracticeTestFragment.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/subScription/SubScriptionFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/subScription/SubScriptionFragment.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/util/CommonUtil.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/util/CommonUtil.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/util/Constants.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/util/Constants.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/drawable/ic_information.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/drawable/ic_information.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/drawable/main_gradient_bg.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/drawable/main_gradient_bg.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_completed_test.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_completed_test.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_my_contest_list.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_my_contest_list.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_my_contests.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_my_contests.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_ongoing_test.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_ongoing_test.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_contest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_contest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_practice.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_practice.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_test.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_test.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/values/color.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/values/color.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
