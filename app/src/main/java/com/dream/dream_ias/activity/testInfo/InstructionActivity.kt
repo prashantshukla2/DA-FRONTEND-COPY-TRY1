@@ -191,14 +191,11 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                             adapter.set(list)
 
                             val startMillis = CommonUtil.epochSecondsToMillis(list[0].testData?.conteststartTime)
-                            val time = startMillis + convertMinutesStringToMillis(
-                                list[0].liveStreamingTime ?: ""
-                            ) - getCurrentMillisSinceStartOfDay()
-                            println("============current${getCurrentMillisSinceStartOfDay()}")
-                            println("============time${time}")
-                            var time1 = startMillis - getCurrentMillisSinceStartOfDay()
-                            if (time > 0) {
-                                startTimer(time1, (time - time1))
+                            val now = System.currentTimeMillis()
+                            val timeUntilStart = startMillis - now
+                            Log.d("TIMER_FIX", "startMillis: $startMillis, now: $now, timeUntilStart: $timeUntilStart")
+                            if (timeUntilStart > 0) {
+                                startTimer(timeUntilStart, 0)
                             } else {
                                 binding.btnContinue.visibility = View.VISIBLE
                             }
