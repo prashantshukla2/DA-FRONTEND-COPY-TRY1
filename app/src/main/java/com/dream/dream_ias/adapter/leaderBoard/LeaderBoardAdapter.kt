@@ -37,6 +37,12 @@ class LeaderBoardAdapter(val con: Context, val list: ArrayList<ContestMainLeader
         holder.mView.pointsTv.text = list[position].totalScore?.toString()?:""
         holder.mView.wonAmountTv.text = ("Won ₹ "+list[position].prize?:0) as CharSequence?
 
+        // Show app logo for dream aspirant winners
+        if (list[position].isPrizeWinning == true) {
+            holder.mView.dreamAspirantLogo.visibility = android.view.View.VISIBLE
+        } else {
+            holder.mView.dreamAspirantLogo.visibility = android.view.View.GONE
+        }
     }
 
     override fun getItemCount(): Int {
