@@ -311,15 +311,26 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
                 is Resource.Success -> {
                     Loaders.hide()
-                    if (it.value?.status == Constants.SUCCESS) {
-                        it.value?.data?.let { contests ->
-                            setupTabLayout(contests) // Pass the entire list of contests
-                        }
+                    val contestResults = it.value?.data ?: emptyList()
+                    val totalWinnings = contestResults.sumOf { result -> result.prize ?: 0.0 }
+                    val totalWinningsFormatted = if (totalWinnings % 1.0 == 0.0) totalWinnings.toInt().toString() else "%.2f".format(totalWinnings)
+
+                    // Update the overall result card
+                    binding.overallResultCard.visibility = View.VISIBLE
+                    if (totalWinnings > 0) {
+                        binding.overallResultCard.setCardBackgroundColor(0)
+                        binding.overallResultCard.setBackgroundResource(R.drawable.upgrade_gradient_new_bg)
+                        binding.overallResultIcon.setImageResource(R.drawable.throfy_icon)
+                        binding.overallResultText.text = "Congratulations!\nYou won! ₹$totalWinningsFormatted"
                     } else {
-                        Loaders.hide()
-                        CommonUtil.showSnackBar(
-                            this, it.value?.message.toString(), android.R.color.holo_red_light
-                        )
+                        binding.overallResultCard.setCardBackgroundColor(0)
+                        binding.overallResultCard.setBackgroundResource(R.drawable.red_gradient_bg)
+                        binding.overallResultIcon.setImageResource(R.drawable.cross_icon)
+                        binding.overallResultText.text = "Better Luck for next time"
+                    }
+
+                    if (contestResults.isNotEmpty()) {
+                        setupTabLayout(contestResults)
                     }
                 }
 
@@ -431,6 +442,24 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
 
     private fun setupTabLayout(tests: List<Contest>) {
+        // Calculate total winnings
+        val totalWinnings = tests.sumOf { it.prize ?: 0.0 }
+        val totalWinningsFormatted = if (totalWinnings % 1.0 == 0.0) totalWinnings.toInt().toString() else "%.2f".format(totalWinnings)
+
+        // Update the overall result card
+        binding.overallResultCard.visibility = View.VISIBLE
+        if (totalWinnings > 0) {
+            binding.overallResultCard.setCardBackgroundColor(0) // Remove solid color
+            binding.overallResultCard.setBackgroundResource(R.drawable.upgrade_gradient_new_bg)
+            binding.overallResultIcon.setImageResource(R.drawable.throfy_icon)
+            binding.overallResultText.text = "Congratulations!\nYou won! ₹$totalWinningsFormatted"
+        } else {
+            binding.overallResultCard.setCardBackgroundColor(0)
+            binding.overallResultCard.setBackgroundResource(R.drawable.red_gradient_bg)
+            binding.overallResultIcon.setImageResource(R.drawable.cross_icon)
+            binding.overallResultText.text = "Better Luck for next time"
+        }
+
         tests.forEachIndexed { index, contest ->
             val tab = binding.tabLayout.newTab().setText(contest.testTitle)
             binding.tabLayout.addTab(tab, index)
