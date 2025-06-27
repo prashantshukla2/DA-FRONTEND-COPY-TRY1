@@ -27,7 +27,6 @@ import com.dream.dream_ias.util.Resource
 import com.dream.dream_ias.util.convertMinutesStringToMillis
 import com.dream.dream_ias.util.convertTimeStringToMillis
 import com.dream.dream_ias.util.getCurrentMillisSinceStartOfDay
-import com.dream.dream_ias.util.isTimeGreaterThanCurrentTime
 import com.dream.dream_ias.viewModel.AuthViewModel
 import java.text.DecimalFormat
 import java.text.NumberFormat
@@ -62,29 +61,44 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
 //        isTestStarted = isTimeGreaterThanCurrentTime(finalTime)
             println("===============vide0Sending${finalTime}")
 
+//          Video playing logic
 
-            binding.btnContinue.setOnClickListener {
-                if (isTestStarted) {
+//            binding.btnContinue.setOnClickListener {
+//                if (isTestStarted) {
 //                    startActivity(Intent(this@InstructionActivity, QuizMoneyActivity::class.java))
 //                    finish()
-                } else {
-                    println("===============vide0Checking${System.currentTimeMillis() + 40 * 1000}")
+//                } else {
+//                    println("===============vide0Checking${System.currentTimeMillis() + 40 * 1000}")
 //                    finalTime = System.currentTimeMillis().toString()
-                    startActivity(
-                        Intent(this, VideoTipsActivity::class.java)
-                            .putExtra("finalTime", finalTime)
-                            .putExtra("videoTime", liveStreamTime)
-                            .putExtra("startTime", list[0].testData?.conteststartTime.toString())
-                            .putExtra("startDate", list[0].testData?.startDate.toString())
-                            .putExtra("videoAvailabe", streamAvailabe)
-                            .putExtra("streamLink", list[0].liveStreamingLink)
-                            .putExtra("contestId", contestId)
-                            .putExtra("testId", list[0].testId)
-                            .putExtra("from", if (fromAlarm) "alarm" else "normal")
-                    )
-                    finish()
-                }
+//                    startActivity(
+//                        Intent(this, VideoTipsActivity::class.java)
+//                            .putExtra("finalTime", finalTime)
+//                            .putExtra("videoTime", liveStreamTime)
+//                            .putExtra("startTime", list[0].testData?.conteststartTime.toString())
+//                            .putExtra("startDate", list[0].testData?.startDate.toString())
+//                            .putExtra("videoAvailabe", streamAvailabe)
+//                            .putExtra("streamLink", list[0].liveStreamingLink)
+//                            .putExtra("contestId", contestId)
+//                            .putExtra("testId", list[0].testId)
+//                            .putExtra("from", if (fromAlarm) "alarm" else "normal")
+//                    )
+//                    finish()
+//                }
+//            }
+
+//          Start test after 2 min timer
+
+            binding.btnContinue.setOnClickListener {
+                startActivity(
+                    Intent(this@InstructionActivity, com.dream.dream_ias.activity.quiz.QuizMoneyActivity::class.java)
+                        .putExtra("contestId", contestId)
+                        .putExtra("testId", list[0].testId)
+
+                )
+                finish()
             }
+
+
             binding.ivBack.setOnClickListener {
                 finish()
             }
@@ -165,7 +179,9 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                             binding.tvMarks.text = "${(list[0].testData?.totalMarks ?: 0)} Marks"
                             binding.tvNegativeMarks.text =
                                 "Negative ${
-                                    (list[0].questionsData?.negativeMarking?.marking ?: 0)
+                                    ((list[0].questionsData?.negativeMarking?.marking ?: 0).toDouble()).div(
+                                        100
+                                    )
                                 } % Marks"
                             binding.tvTime.text = "${(list[0].testData?.duration ?: 0)}"
                             binding.tvSubTitle.text =
@@ -174,22 +190,13 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                             binding.rvInstuction.adapter = adapter
                             adapter.set(list)
 
-                            val startMillis =
-                                CommonUtil.epochSecondsToMillis(list[0].testData?.conteststartTime)
+                            val startMillis = CommonUtil.epochSecondsToMillis(list[0].testData?.conteststartTime)
                             val time = startMillis + convertMinutesStringToMillis(
                                 list[0].liveStreamingTime ?: ""
-                            ) - System.currentTimeMillis()
-                            Log.e(
-                                "instructionTime",
-                                "Time: $time, startMillis: $startMillis, streamTime: ${
-                                    convertMinutesStringToMillis(
-                                        list[0].liveStreamingTime ?: ""
-                                    )
-                                }, ${getCurrentMillisSinceStartOfDay()}"
-                            )
+                            ) - getCurrentMillisSinceStartOfDay()
                             println("============current${getCurrentMillisSinceStartOfDay()}")
                             println("============time${time}")
-                            var time1 = startMillis - System.currentTimeMillis()
+                            var time1 = startMillis - getCurrentMillisSinceStartOfDay()
                             if (time > 0) {
                                 startTimer(time1, (time - time1))
                             } else {
