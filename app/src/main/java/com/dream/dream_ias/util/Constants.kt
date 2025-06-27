@@ -2,7 +2,7 @@ package com.dream.dream_ias.util
 
 object Constants {
 
-    //    const val BASE_URL = "http://3.13.196.242:3200/api/"
+    //    const val BASE_URL = "http://3.141.119.175:3200/api/"
 
     //Zoom.One base Url for kyc documents Check
     const val ZOOM_ONE_BASE_URL = "https://live.zoop.one/api/v1/"
