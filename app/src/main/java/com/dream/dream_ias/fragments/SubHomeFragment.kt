@@ -76,8 +76,6 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
 //        myContestAdapter.add((0..1).toList())
             // upcomingPracticeContestAdapter.add((0..1).toList())
 
-            // Test epoch conversion
-            CommonUtil.testEpochConversion()
         } catch (e: Exception) {
             Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} " + e.message)
         }
@@ -198,7 +196,8 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
             ) - System.currentTimeMillis()
             println("-------MyContestTimer$time")
             if (time > 0) {
-                val title = get(holder.absoluteAdapterPosition)?.testData?.testTitle.toString() ?: ""
+                val title =
+                    get(holder.absoluteAdapterPosition)?.testData?.testTitle.toString() ?: ""
                 (holder as ContestsViewHolder).startTimer1(time, title)
             } else {
                 (holder as ContestsViewHolder).apply {
@@ -229,7 +228,10 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             (holder as ContestsViewHolder).apply {
                 val epoch = get(position).testData?.conteststartTime
-                Log.d("EPOCH_DEBUG_MY_CONTEST", "Contest: ${get(position).testData?.testTitle}, Epoch: $epoch")
+                Log.d(
+                    "EPOCH_DEBUG_MY_CONTEST",
+                    "Contest: ${get(position).testData?.testTitle}, Epoch: $epoch"
+                )
                 binding.tvTitle.text = get(position).testData?.testTitle ?: ""
                 binding.tvContestCount.text = "${get(position).conData?.contestCount ?: 0} Contests"
                 binding.tvDesi.text = get(position).testData?.testsubTitle ?: ""
@@ -238,11 +240,16 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 val contestStartTime = get(position).testData?.conteststartTime
                 val currentMillis = System.currentTimeMillis()
                 val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
-                if (currentMillis >= startMillis && startMillis > 0) {
+                // --- New logic for Start Test button visibility with reference to conteststartTime ---
+                val contestTimeLeft = CommonUtil.epochSecondsToMillis(
+                    get(position).testData?.conteststartTime ?: ""
+                ) - System.currentTimeMillis()
+                if (contestTimeLeft in 1..180000) {
                     binding.btnStartQuiz.visibility = View.VISIBLE
                 } else {
                     binding.btnStartQuiz.visibility = View.GONE
                 }
+                // --- End new logic ---
             }
         }
 
@@ -275,7 +282,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                         Intent(
                             it.context,
                             InstructionActivity::class.java
-                        ).putExtra(
+                        )/*.putExtra(
                             "contestId", get(absoluteAdapterPosition).conData?._id
                         ).putExtra("list_size", itemCount)
                             .putExtra(
@@ -290,9 +297,22 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                             .putExtra(
                                 "videoTime",
                                 get(absoluteAdapterPosition).conData?.liveStreamingTime
+                            )*/
+                            .putExtra(
+                                "videoTime",
+                                get(absoluteAdapterPosition).conData?.liveStreamingTime ?: ""
+                            ).putExtra(
+                                "videoAvailabe",
+                                get(absoluteAdapterPosition).conData?.liveStreaming ?: ""
                             )
-
+                            .putExtra("contestId", get(absoluteAdapterPosition).contestId)
                     )
+                    println("========${get(absoluteAdapterPosition).contestId ?: ""}")
+                    App.app.prefManager.contestId = get(absoluteAdapterPosition).contestId ?: ""
+                    App.app.prefManager.testId = get(absoluteAdapterPosition).testId ?: ""
+                    App.app.prefManager.questionId = get(absoluteAdapterPosition).questionId ?: ""
+                    App.app.prefManager.userId = get(absoluteAdapterPosition).userId ?: ""
+
                     /*it.context.startActivity(
                         Intent(
                             it.context,
@@ -314,6 +334,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 timer?.cancel()
                 timer = object : CountDownTimer(time, 1000) {
                     override fun onTick(millisUntilFinished: Long) {
+                        Log.e("tick", "$millisUntilFinished")
                         val f: NumberFormat = DecimalFormat("00")
                         val hours = millisUntilFinished / 3600000
                         val min = millisUntilFinished / 60000 % 60
@@ -349,9 +370,16 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                                 )
                             }
 
-                            //if (millisUntilFinished.div(1000) <= 60) {
-                            binding.btnStartQuiz.visibility = View.GONE
-                            // }
+                            // --- New logic for Start Test button visibility with reference to conteststartTime ---
+                            val contestTimeLeft = CommonUtil.epochSecondsToMillis(
+                                get(absoluteAdapterPosition).testData?.conteststartTime ?: ""
+                            ) - System.currentTimeMillis()
+                            if (contestTimeLeft in 1..180000) {
+                                binding.btnStartQuiz.visibility = View.VISIBLE
+                            } else {
+                                binding.btnStartQuiz.visibility = View.GONE
+                            }
+                            // --- End new logic ---
                         }
                     }
 
@@ -439,25 +467,18 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
         }
 
 
-        @SuppressLint("LongLogTag")
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            Log.d("EPOCH_DEBUG_UPCOMING_CONTEST", "Contest: ${get(position).testTitle}, Epoch: ${get(position).conteststartTime}")
+            Log.d(
+                "EPOCH_DEBUG_UPCOMING_CONTEST",
+                "Contest: ${get(position).testTitle}, Epoch: ${get(position).conteststartTime}"
+            )
             (holder as UpcomingContestsAdapter.ContestsViewHolder).apply {
-                binding.textView80.text = "MEGA ₹ ${get(position).totalPrizeAmount}"
+                binding.textView80.text = "MEGA ₹ ${get(position).totalPrizeAmount ?: 0}"
                 binding.tvContestCount.text = "${get(position).addedContest ?: 0} Contests"
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 binding.tvBottomTitle.text = get(position).testsubTitle ?: ""
                 binding.tvTime.text = CommonUtil.formatEpochSeconds(get(position).conteststartTime)
                 binding.tvTitle.text = get(position).testTitle ?: ""
-
-                // --- New logic for Start Test button visibility with reference to conteststartTime ---
-                val contestTimeLeft = CommonUtil.epochSecondsToMillis(get(position).conteststartTime ?: "") - System.currentTimeMillis()
-                if (contestTimeLeft <= 180000 && contestTimeLeft > 0) {
-                    binding.btnStartQuiz.visibility = View.VISIBLE
-                } else {
-                    binding.btnStartQuiz.visibility = View.GONE
-                }
-                // --- End new logic ---
             }
         }
 
@@ -555,14 +576,6 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                                 )
                             }
                         }
-                        // --- New logic for Start Test button visibility with reference to conteststartTime ---
-                        val contestTimeLeft = CommonUtil.epochSecondsToMillis(get(absoluteAdapterPosition).conteststartTime ?: "") - System.currentTimeMillis()
-                        if (contestTimeLeft <= 180000 && contestTimeLeft > 0) {
-                            binding.btnStartQuiz.visibility = View.VISIBLE
-                        } else {
-                            binding.btnStartQuiz.visibility = View.GONE
-                        }
-                        // --- End new logic ---
                     }
 
                     override fun onFinish() {
@@ -620,10 +633,12 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
             )
         }
 
-        @SuppressLint("LongLogTag")
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             val epoch = get(position).teststartTime
-            Log.d("EPOCH_DEBUG_UPCOMING_PRACTICE", "Contest: ${get(position).testTitle}, Epoch: $epoch")
+            Log.d(
+                "EPOCH_DEBUG_UPCOMING_PRACTICE",
+                "Contest: ${get(position).testTitle}, Epoch: $epoch"
+            )
             (holder as UpcomingPracticeContestsAdapter.ContestsViewHolder).apply {
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 binding.tvBottomTitle.text = get(position).testsubTitle ?: ""
