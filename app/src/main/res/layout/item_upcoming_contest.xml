@@ -129,7 +129,7 @@
             app:layout_constraintTop_toBottomOf="@id/viewDivider" />
 
 
-        <androidx.appcompat.widget.AppCompatButton
+       <!-- <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnStartQuiz"
             style="@style/normaltxt_16sp_Medium"
             android:layout_width="match_parent"
@@ -144,7 +144,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/textView80" />
+            app:layout_constraintTop_toBottomOf="@id/textView80" />-->
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </com.google.android.material.card.MaterialCardView>
