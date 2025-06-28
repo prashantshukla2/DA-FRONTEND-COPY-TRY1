@@ -105,6 +105,7 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
                 finish()
                 return
             }
+            startTwoMinuteTimer(time + (2 * 60 * 1000) - System.currentTimeMillis(), false)
 
             simpleExoPlayer = ExoPlayer.Builder(this).build()
 

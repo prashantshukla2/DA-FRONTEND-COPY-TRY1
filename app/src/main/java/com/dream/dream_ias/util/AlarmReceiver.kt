@@ -26,13 +26,14 @@ import com.dream.dream_ias.activity.AlarmActivity
 import java.util.concurrent.TimeUnit
 
 
-
-class AlarmWorker(context: Context, workerParams: WorkerParameters) : Worker(context, workerParams) {
+class AlarmWorker(context: Context, workerParams: WorkerParameters) :
+    Worker(context, workerParams) {
 
     @RequiresApi(Build.VERSION_CODES.P)
     override fun doWork(): Result {
         // Acquire WakeLock to prevent the device from sleeping
-        val powerManager = applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val powerManager =
+            applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
         val wakeLock = powerManager.newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
             "AlarmManager:WakeLock"
@@ -42,7 +43,7 @@ class AlarmWorker(context: Context, workerParams: WorkerParameters) : Worker(con
         val title = inputData.getString("contestId") ?: "Default Title"
 
         // Launch AlarmActivity
-        launchAlarmActivity(message , title)
+        launchAlarmActivity(message, title)
 
         // Release WakeLock after a short delay
         Handler(Looper.getMainLooper()).postDelayed({
@@ -53,7 +54,8 @@ class AlarmWorker(context: Context, workerParams: WorkerParameters) : Worker(con
     }
 
     private fun launchAlarmActivity(title: String, contestId: String) {
-        val activityManager = applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val activityManager =
+            applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val isAppRunning = activityManager.runningAppProcesses.any {
             it.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND &&
                     it.processName == applicationContext.packageName
@@ -74,11 +76,16 @@ class AlarmWorker(context: Context, workerParams: WorkerParameters) : Worker(con
 
 class AlarmManagerHelper {
     companion object {
-        fun setCustomAlarm(context: Context, targetTimeMillis: Long , title: String, contestId: String) {
+        fun setCustomAlarm(
+            context: Context,
+            targetTimeMillis: Long,
+            title: String,
+            contestId: String
+        ) {
             val currentTimeMillis = System.currentTimeMillis()
             val initialDelay = targetTimeMillis - currentTimeMillis
-
-            if (initialDelay > 0) {
+            val finalTime = initialDelay.minus(60 * 1000)
+            if (finalTime > 0) {
                 // Pass data using WorkManager's Data object
                 val inputData = workDataOf(
                     "title" to title,
@@ -86,7 +93,7 @@ class AlarmManagerHelper {
                 )
 
                 val alarmWorkRequest = OneTimeWorkRequest.Builder(AlarmWorker::class.java)
-                    .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+                    .setInitialDelay(finalTime, TimeUnit.MILLISECONDS)
                     .setInputData(inputData)  // Attach data
                     .build()
 
