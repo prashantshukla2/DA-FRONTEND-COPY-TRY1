@@ -110,7 +110,7 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
 
 
 
-            if (fromAlarm) {
+            /*if (fromAlarm) {
                 var timeRemaining = finalTime.toLong() - System.currentTimeMillis()
                 if (streamAvailabe == "yes") {
                     executeTaskAtFixedTime(finalTime.toLong().plus(110000))
@@ -132,7 +132,7 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
                 } else {
                     setTimer()
                 }
-            }
+            }*/
 
             binding.ivBack.setOnClickListener {
                 finish()
