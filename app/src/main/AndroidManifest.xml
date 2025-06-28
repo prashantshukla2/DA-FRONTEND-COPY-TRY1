@@ -236,15 +236,15 @@
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Broadcast Receiver -->
-        <receiver
+        <!--<receiver
             android:name=".util.AlarmWorker"
             android:enabled="true"
             android:exported="false"
             android:permission="android.permission.WAKE_LOCK">
-<!--        <intent-filter>-->
-<!--            <action android:name="com.example.alarmmanagerintegration.ALARM_TRIGGERED" />-->
-<!--        </intent-filter>-->
-        </receiver>
+&lt;!&ndash;        <intent-filter>&ndash;&gt;
+&lt;!&ndash;            <action android:name="com.example.alarmmanagerintegration.ALARM_TRIGGERED" />&ndash;&gt;
+&lt;!&ndash;        </intent-filter>&ndash;&gt;
+        </receiver>-->
 
         <receiver android:name=".util.ReminderReceiver"
             android:exported="false"
