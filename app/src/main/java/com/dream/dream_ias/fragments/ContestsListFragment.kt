@@ -275,6 +275,17 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
                 binding.tvBottomQuestion.text = "${get(position).questions ?: 0} Question"
                 binding.tvBottomTime.text = "${get(position).duration ?: ""}"
 
+                // Add time check for Join button
+                val contestStartTime = get(position).conteststartTime
+                val currentMillis = System.currentTimeMillis()
+                val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
+                val timeLeft = startMillis - currentMillis
+                if (!get(absoluteAdapterPosition).hasUserEntered && timeLeft > 60000) {
+                    binding.btnOffer.visibility = View.VISIBLE
+                    binding.btnOffer.isEnabled = true
+                } else {
+                    binding.btnOffer.visibility = View.GONE
+                }
 
             }
         }

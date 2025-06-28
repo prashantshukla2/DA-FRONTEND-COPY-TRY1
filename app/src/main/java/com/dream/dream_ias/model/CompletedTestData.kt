@@ -11,7 +11,8 @@ data class Contest(
     var contestId:String,
     val testTitle: String,
     val contestStatus: String,
-    val totalContestCount: Int
+    val totalContestCount: Int,
+    val prize: Double? = 0.0
 )
 
 
