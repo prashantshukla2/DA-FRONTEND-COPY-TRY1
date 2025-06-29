@@ -29,6 +29,7 @@ import com.dream.dream_ias.databinding.FragmentSubHomeBinding
 import com.dream.dream_ias.databinding.ItemMyContestsBinding
 import com.dream.dream_ias.databinding.ItemUpcomingContestBinding
 import com.dream.dream_ias.databinding.ItemUpcomingPracticeBinding
+import com.dream.dream_ias.databinding.OngoingPracticeItemBinding
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.viewModel.AuthViewModel
 import java.text.DecimalFormat

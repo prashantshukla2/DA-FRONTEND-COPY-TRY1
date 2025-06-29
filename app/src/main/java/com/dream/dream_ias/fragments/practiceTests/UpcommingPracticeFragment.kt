@@ -1,5 +1,6 @@
 package com.dream.dream_ias.fragments.practiceTests
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.util.Log
@@ -7,13 +8,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AnimationUtils
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.dream.dream_ias.R
+import com.dream.dream_ias.activity.testInfo.PracticeInstructionActivity
 import com.dream.dream_ias.adapter.BaseAdapter
 import com.dream.dream_ias.apiResponse.practiceTest.OngoingPracticeTestRes
 import com.dream.dream_ias.databinding.FragmentUpcomingTestBinding
-import com.dream.dream_ias.databinding.UpcomingPracticeItemBinding
+import com.dream.dream_ias.databinding.OngoingPracticeItemBinding
 import com.dream.dream_ias.fragments.BaseFragment
 import com.dream.dream_ias.util.App
 import com.dream.dream_ias.util.CommonUtil
@@ -28,6 +31,8 @@ import com.dream.dream_ias.util.isTodayDate
 import com.dream.dream_ias.util.isTomorrowdaysDate
 import com.dream.dream_ias.util.setFormatDateNew
 import com.dream.dream_ias.viewModel.AuthViewModel
+import com.dream.dream_ias.activity.HomeActivity
+import com.dream.dream_ias.util.AlarmManagerHelper
 import java.text.DecimalFormat
 import java.text.NumberFormat
 
@@ -48,6 +53,7 @@ class UpcommingPracticeFragment : BaseFragment<FragmentUpcomingTestBinding>() {
         try {
             examId = arguments?.getString("upcoming_examId").toString()
             println("========upcoming_examId$examId")
+            ongoingList()
             observer()
         }catch (e:Exception){
             Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} "+e.message)
@@ -60,7 +66,7 @@ class UpcommingPracticeFragment : BaseFragment<FragmentUpcomingTestBinding>() {
     }
 
     private fun observer() {
-        viewModel._practiceTestliveData.observe(this) {
+        viewModel._practiceTestliveData.observe(viewLifecycleOwner) {
             when (it) {
                 is Resource.Loading -> {
                     Loaders.show(requireContext())
@@ -127,19 +133,24 @@ class UpcommingPracticeFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                 get(holder.absoluteAdapterPosition).testData?.teststartTime ?: ""
             ) - getCurrentMillisSinceStartOfDay()
             if (isTodayDate(get(holder.absoluteAdapterPosition).testData?.startDate ?: "")) {
-                (holder as OngoingViewHolder).startTimer(time)
-            } else if (isTomorrowdaysDate(get(holder.absoluteAdapterPosition).testData?.startDate ?: "")) {
                 (holder as OngoingViewHolder).apply {
+                    binding.tvTimeLeft.visibility = View.VISIBLE
+                    startTimer(time)
+                }
+            } else if (isTomorrowdaysDate(get(holder.absoluteAdapterPosition).testData?.startDate ?: "")) {
+                // For tomorrow's date, show countdown
+                (holder as OngoingViewHolder).apply {
+                    binding.tvTimeLeft.visibility = View.VISIBLE
                     binding.tvTimeLeft.text = "Tomorrow"
                 }
             } else {
+                // For future dates, show date
                 (holder as OngoingViewHolder).apply {
-                    binding.tvTimeLeft.text =
-                        setFormatDateNew(get(holder.absoluteAdapterPosition).testData?.startDate ?: "")
+                    binding.tvTimeLeft.visibility = View.VISIBLE
+                    val dateText = setFormatDateNew(get(holder.absoluteAdapterPosition).testData?.startDate ?: "")
+                    binding.tvTimeLeft.text = dateText
                 }
             }
-//            println("-------timr$time")
-//            (holder as OngoingViewHolder).startTimer(time)
 
             val anim =
                 AnimationUtils.loadAnimation(holder.itemView.context, android.R.anim.fade_in)
@@ -154,7 +165,7 @@ class UpcommingPracticeFragment : BaseFragment<FragmentUpcomingTestBinding>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             return OngoingViewHolder(
-                UpcomingPracticeItemBinding.inflate(
+                OngoingPracticeItemBinding.inflate(
                     LayoutInflater.from(parent.context), parent, false
                 )
             )
@@ -173,26 +184,167 @@ class UpcommingPracticeFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                     get(absoluteAdapterPosition).testData?.duration ?: ""
                 binding.tvBottomNegativeMark.text =
                     "${get(absoluteAdapterPosition).negativeMarking?.marking ?: 0} Marks "
-                binding.tvTime.text =
-                    get(absoluteAdapterPosition).testData?.teststartTime ?: ""
+                
+                // Set alarm toggle state based on stored preference
+                val testId = get(absoluteAdapterPosition).testData?._id ?: ""
+                binding.switchAlarm.isChecked = App.app.prefManager.isPracticeTestAlarmEnabled(testId)
+                
+                // Control attempt button visibility based on 3-minute timing
+                val startTimeString = get(absoluteAdapterPosition).testData?.teststartTime ?: ""
+                val startDateString = get(absoluteAdapterPosition).testData?.startDate ?: ""
+                
+                try {
+                    val startTimeMillis = CommonUtil.convertDateeeeeToMilliseconds(startDateString, startTimeString)
+                    val currentTimeMillis = System.currentTimeMillis()
+                    
+                    if (startTimeMillis > 0) {
+                        // Button should be visible 3 minutes (180000ms) before test starts
+                        val buttonVisibleTime = startTimeMillis - 180000 // 3 minutes before
+                        
+                        if (currentTimeMillis >= buttonVisibleTime) {
+                            // Button should be visible
+                            binding.btnContinue.visibility = View.VISIBLE
+                        } else {
+                            // Button should be hidden, start timer to show it
+                            binding.btnContinue.visibility = View.GONE
+                            val timeUntilButton = buttonVisibleTime - currentTimeMillis
+                            if (timeUntilButton > 0) {
+                                startButtonVisibilityTimer(timeUntilButton, binding)
+                            }
+                        }
+                    } else {
+                        // Fallback: show button if time calculation fails
+                        binding.btnContinue.visibility = View.VISIBLE
+                    }
+                } catch (e: Exception) {
+                    // Fallback: show button if there's an error
+                    binding.btnContinue.visibility = View.VISIBLE
+                }
+                
+                // Premium overlay logic - commented out for now
+                /*
+                if (!App.app.prefManager.isPracticeSubS) {
+                    binding.flPremium.background =
+                        ContextCompat.getDrawable(binding.root.context, R.drawable.blur_drawable)
+                    binding.tvPremium.visibility = View.VISIBLE
+                } else {
+                    binding.flPremium.setBackgroundResource(0)
+                    binding.tvPremium.visibility = View.INVISIBLE
+                }
+                */
             }
         }
 
-        inner class OngoingViewHolder(val binding: UpcomingPracticeItemBinding) :
+        inner class OngoingViewHolder(val binding: OngoingPracticeItemBinding) :
             RecyclerView.ViewHolder(binding.root) {
             private var timer: CountDownTimer? = null
 
             init {
-                /*binding.root.setOnClickListener {
-                    val intent = Intent(it.context, InstructionActivity::class.java)
+                // Premium button click handler - commented out for now
+                /*
+                binding.tvPremium.setOnClickListener {
+                    // Navigate to subscription page
+                    val activity = binding.root.context as? HomeActivity
+                    activity?.let {
+                        it.binding.viewPagerHome.setCurrentItem(2, false)
+                        it.binding.bottomNavigation.selectedItemId = R.id.menuNewSub
+                        it.binding.fabSubscription.visibility = View.GONE
+                    }
+                }
+                */
+                
+                // Alarm toggle click listener
+                binding.switchAlarm.setOnCheckedChangeListener { _, isChecked ->
+                    val testId = get(absoluteAdapterPosition).testData?._id ?: ""
+                    val testTitle = get(absoluteAdapterPosition).testData?.testTitle ?: ""
+                    val startTimeString = get(absoluteAdapterPosition).testData?.teststartTime ?: ""
+                    val startDateString = get(absoluteAdapterPosition).testData?.startDate ?: ""
+                    
+                    if (isChecked) {
+                        // Set alarm 20 seconds before test starts
+                        try {
+                            // Combine startDate and teststartTime to get absolute timestamp
+                            val startTimeMillis = CommonUtil.convertDateeeeeToMilliseconds(startDateString, startTimeString)
+                            
+                            if (startTimeMillis > 0) {
+                                val alarmTime = startTimeMillis - 20000 // 20 seconds before
+                                
+                                if (alarmTime > System.currentTimeMillis()) {
+                                    AlarmManagerHelper.setPracticeTestAlarm(
+                                        binding.root.context,
+                                        startTimeMillis,
+                                        testTitle,
+                                        testId
+                                    )
+                                    App.app.prefManager.setPracticeTestAlarmState(testId, true)
+                                    CommonUtil.showSnackBar(
+                                        binding.root.context,
+                                        "Alarm set for $testTitle",
+                                        android.R.color.holo_green_light
+                                    )
+                                } else {
+                                    // Test has already started or will start too soon
+                                    binding.switchAlarm.isChecked = false
+                                    CommonUtil.showSnackBar(
+                                        binding.root.context,
+                                        "Cannot set alarm for tests that have already started",
+                                        android.R.color.holo_red_light
+                                    )
+                                }
+                            } else {
+                                binding.switchAlarm.isChecked = false
+                                CommonUtil.showSnackBar(
+                                    binding.root.context,
+                                    "Invalid test time format",
+                                    android.R.color.holo_red_light
+                                )
+                            }
+                        } catch (e: Exception) {
+                            binding.switchAlarm.isChecked = false
+                            CommonUtil.showSnackBar(
+                                binding.root.context,
+                                "Failed to set alarm: ${e.message}",
+                                android.R.color.holo_red_light
+                            )
+                        }
+                    } else {
+                        // Cancel alarm
+                        AlarmManagerHelper.cancelCustomAlarm(binding.root.context, testId)
+                        App.app.prefManager.setPracticeTestAlarmState(testId, false)
+                        CommonUtil.showSnackBar(
+                            binding.root.context,
+                            "Alarm cancelled for $testTitle",
+                            android.R.color.holo_orange_light
+                        )
+                    }
+                }
+                
+                binding.btnContinue.setOnClickListener {
+                    val testId = get(absoluteAdapterPosition).testData?._id ?: ""
+                    val intent = Intent(it.context, PracticeInstructionActivity::class.java)
+                    intent.putExtra("id", testId)
                     intent.putExtra("fromPractice", true)
                     it.context.startActivity(intent)
-                    *//*val intent = Intent(it.context, TestInfoActivity::class.java)
-                    if (adapterPosition % 2 == 0)
-                        intent.putExtra(BundleKey.TYPE.name, BundleKey.CONTEST_JOINED.name)
-                    else intent.putExtra(BundleKey.TYPE.name, BundleKey.NOT_JOINED.name)
-                    it.context.startActivity(intent)*//*
-                }*/
+                }
+            }
+
+            fun startButtonVisibilityTimer(timeUntilButton: Long, binding: OngoingPracticeItemBinding) {
+                val buttonTimer = object : CountDownTimer(timeUntilButton, 1000) {
+                    override fun onTick(millisUntilFinished: Long) {
+                        // Timer is running, button remains hidden
+                    }
+
+                    override fun onFinish() {
+                        try {
+                            binding.btnContinue.post {
+                                binding.btnContinue.visibility = View.VISIBLE
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                }
+                buttonTimer.start()
             }
 
             fun startTimer(time: Long) {

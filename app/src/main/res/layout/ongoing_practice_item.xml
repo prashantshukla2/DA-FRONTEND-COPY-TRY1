@@ -6,33 +6,11 @@
     android:layout_marginBottom="16dp"
     android:background="@drawable/round_stroke_8dp_light_blue"
     app:cardCornerRadius="8dp">
-    <FrameLayout
-        android:id="@+id/flPremium"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/blur_drawable"
-        android:elevation="2dp"
-        android:visibility="visible">
 
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/tvPremium"
-            style="@style/normaltxt_12sp_Medium"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:background="@drawable/button_bg"
-            android:drawableStart="@drawable/crown"
-            android:drawablePadding="8dp"
-            android:paddingHorizontal="20dp"
-            android:text="Premium"
-            android:visibility="visible"
-            android:textColor="@color/white" />
-    </FrameLayout>
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:background="@drawable/main_gradient_bg"
-        android:layout_height="wrap_content">
-
+        android:layout_height="match_parent"
+        android:background="@drawable/main_gradient_bg">
 
         <TextView
             android:id="@+id/tvTitle"
@@ -44,28 +22,57 @@
             android:paddingVertical="6dp"
             android:text="IAS-Geography Full length Test"
             android:textColor="@color/textBlackSecondary"
-            app:layout_constraintEnd_toStartOf="@id/tvContestCount"
+            app:layout_constraintEnd_toStartOf="@id/alarmSliderContainer"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <ImageView
-            android:id="@+id/tvContestCount"
+        <!-- Alarm Slider Container -->
+        <LinearLayout
+            android:id="@+id/alarmSliderContainer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="10dp"
-            android:src="@drawable/live"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="@id/tvTitle"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/tvTitle" />
+            app:layout_constraintTop_toTopOf="@id/tvTitle">
 
+            <!-- Alarm Icon -->
+            <ImageView
+                android:id="@+id/ivAlarmIcon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/clock"
+                android:visibility="visible" />
 
-        <ImageView
+            <!-- Alarm Toggle Switch -->
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchAlarm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="false"
+                app:thumbTint="@color/switch_thumb_color"
+                app:trackTint="@color/switch_track_color"
+                android:visibility="visible" />
+
+        </LinearLayout>
+
+        <!-- Countdown Timer -->
+        <TextView
             android:id="@+id/tvTimeLeft"
+            style="@style/normaltxt_11sp_Regular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:src="@drawable/live"
-            android:visibility="gone"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/time_left_drawable"
+            android:drawablePadding="4dp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:text="00m 00s"
+            android:textColor="#FF6B35"
+            android:visibility="visible"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvTitle" />
@@ -76,55 +83,40 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:layout_marginEnd="16dp"
             android:gravity="center_horizontal"
             android:text="Comprehensive Full length test of Geography"
             android:textColor="@color/white"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/btnContinue" />
-
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnContinue"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginStart="32dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="32dp"
-            android:background="@drawable/button_bg"
-            android:text="Attempt"
-            android:textAllCaps="false"
-            android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-            android:textColor="@color/white"
-            app:layout_constraintEnd_toStartOf="@+id/tvBottomTitle"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvTitle" />
+            app:layout_constraintTop_toBottomOf="@+id/tvTimeLeft" />
 
         <View
             android:id="@+id/divider4"
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_marginStart="1dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:layout_marginEnd="1dp"
-            android:layout_marginBottom="32dp"
+            android:layout_marginBottom="8dp"
             android:background="@color/white"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvBottomTitle" />
+
         <LinearLayout
+            android:id="@+id/linearLayout2"
             style="@style/normaltxt_10sp_Medium"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="horizontal"
-            android:padding="10dp"
+            android:padding="4dp"
             android:text="MEGA ₹ 1.2 Lakhs"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/btnContinue"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/divider4">
 
@@ -133,22 +125,24 @@
                 style="@style/normaltxt_11sp_Regular"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
+                android:layout_marginEnd="6dp"
                 android:drawableStart="@drawable/marks_right_icon"
                 android:drawablePadding="4dp"
                 android:gravity="top"
                 android:text="400 Marks"
                 android:textColor="@color/white" />
-<View
-    android:layout_width="0dp"
-    android:layout_height="1dp"
-    android:layout_weight="1"/>
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
             <TextView
                 android:id="@+id/tvBottomQuestion"
                 style="@style/normaltxt_11sp_Regular"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
+                android:layout_marginEnd="6dp"
                 android:drawablePadding="4dp"
                 android:gravity="top"
                 android:text="30 Questions"
@@ -158,28 +152,31 @@
             <View
                 android:layout_width="0dp"
                 android:layout_height="1dp"
-                android:layout_weight="1"/>
+                android:layout_weight="1" />
+
             <TextView
                 android:id="@+id/tvBottomTime"
                 style="@style/normaltxt_11sp_Regular"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
+                android:layout_marginEnd="6dp"
                 android:drawablePadding="4dp"
                 android:gravity="top"
                 android:text="10 Mins"
                 android:textColor="@color/white"
                 app:drawableStartCompat="@drawable/clock" />
+
             <View
                 android:layout_width="0dp"
                 android:layout_height="1dp"
-                android:layout_weight="1"/>
+                android:layout_weight="1" />
+
             <TextView
                 android:id="@+id/tvBottomNegativeMark"
                 style="@style/normaltxt_11sp_Regular"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
+                android:layout_marginEnd="6dp"
                 android:drawablePadding="4dp"
                 android:gravity="top"
                 android:text="4 Marks"
@@ -188,6 +185,21 @@
 
 
         </LinearLayout>
+
+        <!-- Attempt Button at Bottom -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnContinue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/button_bg"
+            android:text="Attempt"
+            android:textAllCaps="false"
+            android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+            android:textColor="@color/white"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.cardview.widget.CardView>

@@ -41,7 +41,8 @@ class PracticeInstructionActivity : BaseActivity<ActivityPracticeIntructionBindi
         try {
             id = intent.getStringExtra("id") ?: ""
             endTest = intent.getStringExtra("endTest") ?: ""
-            println("========Prac$id")
+            val fromAlarm = intent.getStringExtra("from") == "alarm"
+            println("========Prac$id, fromAlarm: $fromAlarm")
             initView()
             listener()
         }catch (e:Exception){
@@ -88,14 +89,49 @@ class PracticeInstructionActivity : BaseActivity<ActivityPracticeIntructionBindi
                         adapter = InstructionsAdapter()
                         binding.rvInstuction.adapter = adapter
                         adapter.set(list)
-                        var time1 = convertTimeStringToMillis(
-                            it.value.data?.result?.get(0)?.testData?.teststartTime ?: ""
-                        ) - getCurrentMillisSinceStartOfDay()
-                        if (time1 > 0) {
-                            time1?.let {
-                                startTimer(time1)
+                        
+                        // Check if coming from alarm
+                        val fromAlarm = intent.getStringExtra("from") == "alarm"
+                        
+                        // Get test start time and calculate when button should be visible (3 minutes before)
+                        val startTimeString = it.value.data?.result?.get(0)?.testData?.teststartTime ?: ""
+                        val startDateString = it.value.data?.result?.get(0)?.testData?.startDate ?: ""
+                        
+                        try {
+                            // Calculate absolute start time
+                            val startTimeMillis = CommonUtil.convertDateeeeeToMilliseconds(startDateString, startTimeString)
+                            val currentTimeMillis = System.currentTimeMillis()
+                            
+                            if (startTimeMillis > 0) {
+                                // Button should be visible 3 minutes (180000ms) before test starts
+                                val buttonVisibleTime = startTimeMillis - 180000 // 3 minutes before
+                                
+                                if (fromAlarm) {
+                                    // If coming from alarm (triggered 20 seconds before), button should already be visible
+                                    // since alarm is triggered after the 3-minute mark
+                                    binding.btnContinue.visibility = View.VISIBLE
+                                } else if (currentTimeMillis >= buttonVisibleTime) {
+                                    // Test has started or button should be visible
+                                    binding.btnContinue.visibility = View.VISIBLE
+                                    
+                                    // If test hasn't started yet, start a timer to show button at the right time
+                                    if (currentTimeMillis < startTimeMillis) {
+                                        val timeUntilButton = buttonVisibleTime - currentTimeMillis
+                                        if (timeUntilButton > 0) {
+                                            startTimer(timeUntilButton)
+                                        }
+                                    }
+                                } else {
+                                    // Button should not be visible yet, start timer
+                                    val timeUntilButton = buttonVisibleTime - currentTimeMillis
+                                    startTimer(timeUntilButton)
+                                }
+                            } else {
+                                // Fallback: show button immediately if time calculation fails
+                                binding.btnContinue.visibility = View.VISIBLE
                             }
-                        } else {
+                        } catch (e: Exception) {
+                            // Fallback: show button immediately if there's an error
                             binding.btnContinue.visibility = View.VISIBLE
                         }
 
@@ -214,6 +250,8 @@ class PracticeInstructionActivity : BaseActivity<ActivityPracticeIntructionBindi
                     timer?.cancel()
                     timer = null
                     binding.btnContinue.visibility = View.VISIBLE
+                    
+                    // Start end test timer if needed
                     var time2 = convertTimeStringToMillis(
                         endTest ?: ""
                     ) - getCurrentMillisSinceStartOfDay()

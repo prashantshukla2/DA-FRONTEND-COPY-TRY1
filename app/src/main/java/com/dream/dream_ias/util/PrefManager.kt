@@ -183,6 +183,19 @@ class PrefManager private constructor(private val context: Context) {
         editor.clear().apply()
     }
 
+    // Practice test alarm toggle state management
+    fun setPracticeTestAlarmState(testId: String, enabled: Boolean) {
+        editor.putBoolean("practice_alarm_$testId", enabled).apply()
+    }
+
+    fun isPracticeTestAlarmEnabled(testId: String): Boolean {
+        return sharedPref.getBoolean("practice_alarm_$testId", false)
+    }
+
+    fun removePracticeTestAlarmState(testId: String) {
+        editor.remove("practice_alarm_$testId").apply()
+    }
+
     companion object {
         fun get(context: Context) = PrefManager(context)
     }

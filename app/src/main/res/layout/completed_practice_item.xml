@@ -25,14 +25,14 @@
                 style="@style/normaltxt_14sp_bold"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-
+                android:background="@drawable/custome_drawable_new"
                 android:paddingHorizontal="@dimen/dp_10"
                 android:paddingVertical="6dp"
+                android:text="IAS-Geography Full length Test"
                 android:textColor="@color/textBlackSecondary"
-                app:layout_constraintEnd_toStartOf="@+id/tvTimeLeft"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
-
 
             <TextView
                 android:id="@+id/tvTimeLeft"
