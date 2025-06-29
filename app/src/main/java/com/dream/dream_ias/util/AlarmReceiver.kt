@@ -26,13 +26,14 @@ import com.dream.dream_ias.activity.AlarmActivity
 import java.util.concurrent.TimeUnit
 
 
-
-class AlarmWorker(context: Context, workerParams: WorkerParameters) : Worker(context, workerParams) {
+class AlarmWorker(context: Context, workerParams: WorkerParameters) :
+    Worker(context, workerParams) {
 
     @RequiresApi(Build.VERSION_CODES.P)
     override fun doWork(): Result {
         // Acquire WakeLock to prevent the device from sleeping
-        val powerManager = applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val powerManager =
+            applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
         val wakeLock = powerManager.newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
             "AlarmManager:WakeLock"
@@ -81,11 +82,16 @@ class AlarmWorker(context: Context, workerParams: WorkerParameters) : Worker(con
 
 class AlarmManagerHelper {
     companion object {
-        fun setCustomAlarm(context: Context, targetTimeMillis: Long , title: String, contestId: String) {
+        fun setCustomAlarm(
+            context: Context,
+            targetTimeMillis: Long,
+            title: String,
+            contestId: String
+        ) {
             val currentTimeMillis = System.currentTimeMillis()
             val initialDelay = targetTimeMillis - currentTimeMillis
-
-            if (initialDelay > 0) {
+            val finalTime = initialDelay.minus(60 * 1000)
+            if (finalTime > 0) {
                 // Pass data using WorkManager's Data object
                 val inputData = workDataOf(
                     "title" to title,
@@ -94,7 +100,7 @@ class AlarmManagerHelper {
                 )
 
                 val alarmWorkRequest = OneTimeWorkRequest.Builder(AlarmWorker::class.java)
-                    .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+                    .setInitialDelay(finalTime, TimeUnit.MILLISECONDS)
                     .setInputData(inputData)  // Attach data
                     .build()
 
