@@ -16,6 +16,8 @@ import android.os.PowerManager
 import android.os.Vibrator
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
@@ -61,6 +63,10 @@ class AlarmWorker(context: Context, workerParams: WorkerParameters) :
                     it.processName == applicationContext.packageName
         }
 
+        /*val isUserSeeingApp = ProcessLifecycleOwner.get()
+            .lifecycle
+            .currentState == Lifecycle.State.RESUMED*/
+
         // Only launch alarm if app is NOT in foreground
         if (!isAppRunning) {
             android.util.Log.d("AlarmWorker", "App not in foreground, launching alarm for: $title")
@@ -90,7 +96,7 @@ class AlarmManagerHelper {
         ) {
             val currentTimeMillis = System.currentTimeMillis()
             val initialDelay = targetTimeMillis - currentTimeMillis
-            val finalTime = initialDelay.minus(60 * 1000)
+            val finalTime = initialDelay.minus(20 * 1000)
             if (finalTime > 0) {
                 // Pass data using WorkManager's Data object
                 val inputData = workDataOf(
@@ -105,6 +111,7 @@ class AlarmManagerHelper {
                     .build()
 
                 WorkManager.getInstance(context).enqueue(alarmWorkRequest)
+                android.util.Log.d("AlarmWorker", "setted alarm for: $title $finalTime")
             }
         }
 
