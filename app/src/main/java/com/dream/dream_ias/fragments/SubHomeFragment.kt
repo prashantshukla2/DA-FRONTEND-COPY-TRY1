@@ -336,9 +336,11 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                             }
                         } else {
                             // Show popup at 2 minutes (120,000 ms) before start, only once
-                            if (millisUntilFinished <= 120000 && millisUntilFinished > 0 && !hasShownPopup) {
-                                hasShownPopup = true
-                                contestStartPopup()
+                            if (millisUntilFinished in 1..20000) {
+                                if (!hasShownPopup) {
+                                    hasShownPopup = true
+                                    contestStartPopup()
+                                }
                                 var test = dialog?.findViewById<TextView>(R.id.tvLiveStream1)
                                 test?.text = binding.root.context.getString(
                                     R.string.min_sec,
