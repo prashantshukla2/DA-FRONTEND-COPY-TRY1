@@ -317,7 +317,7 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                         )
                     }
                     when (millisUntilFinished / 1000) {
-                        in 0L..1000 -> {
+                        in 0L..300 -> {
                             binding.btnContinue.visibility = View.VISIBLE
                         }
 
