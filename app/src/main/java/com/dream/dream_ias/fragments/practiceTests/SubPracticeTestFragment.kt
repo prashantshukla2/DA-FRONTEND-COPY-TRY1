@@ -28,8 +28,7 @@ class SubPracticeTestFragment : BaseFragment<FragmentSubPracticeTestBinding>() {
 
             TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
                 tab.text = when (position) {
-                    0 -> "Ongoing"
-                    1 -> "Upcoming"
+                    0 -> "Upcoming"
                     else -> "Completed"
                 }
             }.attach()
@@ -39,18 +38,11 @@ class SubPracticeTestFragment : BaseFragment<FragmentSubPracticeTestBinding>() {
     }
 
     inner class ViewPagerAdapter : FragmentStateAdapter(this) {
-        override fun getItemCount() = 3
+        override fun getItemCount() = 2
 
         override fun createFragment(position: Int): Fragment {
             return when (position) {
-                0 -> OngoingPracticeFragment().apply {
-                    arguments = Bundle().apply {
-                        putString("ongoing_examId", practice_examId)
-                        putString("examName", examName)
-                    }
-                }
-
-                1 -> UpcommingPracticeFragment().apply {
+                0 -> UpcommingPracticeFragment().apply {
                     arguments = Bundle().apply {
                         putString("upcoming_examId", practice_examId)
                     }

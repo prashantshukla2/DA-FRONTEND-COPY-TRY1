@@ -39,10 +39,11 @@ class AlarmWorker(context: Context, workerParams: WorkerParameters) : Worker(con
         )
         wakeLock.acquire(10 * 60 * 1000L) // Lock for 10 minutes
         val message = inputData.getString("title") ?: "Default Message"
-        val title = inputData.getString("contestId") ?: "Default Title"
+        val testId = inputData.getString("testId") ?: "Default TestId"
+        val type = inputData.getString("type") ?: "contest"
 
         // Launch AlarmActivity
-        launchAlarmActivity(message , title)
+        launchAlarmActivity(message, testId, type)
 
         // Release WakeLock after a short delay
         Handler(Looper.getMainLooper()).postDelayed({
@@ -52,23 +53,29 @@ class AlarmWorker(context: Context, workerParams: WorkerParameters) : Worker(con
         return Result.success()
     }
 
-    private fun launchAlarmActivity(title: String, contestId: String) {
+    private fun launchAlarmActivity(title: String, testId: String, type: String) {
         val activityManager = applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val isAppRunning = activityManager.runningAppProcesses.any {
             it.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND &&
                     it.processName == applicationContext.packageName
         }
 
-        val intent = Intent(applicationContext, AlarmActivity::class.java).apply {
-            putExtra("title", title)
-            putExtra("contestId", contestId)
-            flags = if (isAppRunning) {
-                Intent.FLAG_ACTIVITY_NEW_TASK
-            } else {
-                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        // Only launch alarm if app is NOT in foreground
+        if (!isAppRunning) {
+            android.util.Log.d("AlarmWorker", "App not in foreground, launching alarm for: $title")
+            val intent = Intent(applicationContext, AlarmActivity::class.java).apply {
+                putExtra("title", title)
+                putExtra("testId", testId)
+                putExtra("type", type)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
+            applicationContext.startActivity(intent)
+        } else {
+            // App is in foreground, don't show alarm
+            android.util.Log.d("AlarmWorker", "App is in foreground, skipping alarm for: $title")
+            // User is already using the app, so they should see the button when it becomes visible
+            // No need to interrupt their current session
         }
-        applicationContext.startActivity(intent)
     }
 }
 
@@ -82,7 +89,8 @@ class AlarmManagerHelper {
                 // Pass data using WorkManager's Data object
                 val inputData = workDataOf(
                     "title" to title,
-                    "contestId" to contestId
+                    "testId" to contestId,
+                    "type" to "contest"
                 )
 
                 val alarmWorkRequest = OneTimeWorkRequest.Builder(AlarmWorker::class.java)
@@ -92,6 +100,34 @@ class AlarmManagerHelper {
 
                 WorkManager.getInstance(context).enqueue(alarmWorkRequest)
             }
+        }
+
+        fun setPracticeTestAlarm(context: Context, targetTimeMillis: Long, title: String, testId: String) {
+            val currentTimeMillis = System.currentTimeMillis()
+            // Set alarm 20 seconds before practice test starts
+            val alarmTime = targetTimeMillis - 20000 // 20 seconds before
+            val initialDelay = alarmTime - currentTimeMillis
+
+            if (initialDelay > 0) {
+                val inputData = workDataOf(
+                    "title" to title,
+                    "testId" to testId,
+                    "type" to "practice_test"
+                )
+
+                val alarmWorkRequest = OneTimeWorkRequest.Builder(AlarmWorker::class.java)
+                    .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+                    .setInputData(inputData)
+                    .addTag("practice_test_$testId") // Add tag for cancellation
+                    .build()
+
+                WorkManager.getInstance(context).enqueue(alarmWorkRequest)
+            }
+        }
+
+        fun cancelCustomAlarm(context: Context, testId: String) {
+            // Cancel the specific work request for this test
+            WorkManager.getInstance(context).cancelAllWorkByTag("practice_test_$testId")
         }
     }
 }
