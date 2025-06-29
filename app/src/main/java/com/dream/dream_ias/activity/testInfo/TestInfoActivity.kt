@@ -71,11 +71,16 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             binding.tvTotalAmount.text = "₹ ${list!!.dreamCandidateAmount ?: 0}"
         }*/
 
-            binding.tvSpotCount.text = "${list!!.spots?.totalNoOfSpots ?: 0} Spots"
-            var totalSport = list!!.spots?.totalNoOfSpots ?: 0
-            var fillSport = list!!.studentEntrySpotsNo ?: 0
-            var leftSport = totalSport - fillSport
-            binding.tvSpotLeft.text = "$leftSport Spots Left"
+            list?.spots?.totalNoOfSpots?.let {
+                binding.tvSpotCount.text = "${list!!.spots?.totalNoOfSpots ?: 0} Spots"
+                var totalSport = list!!.spots?.totalNoOfSpots ?: 0
+                var fillSport = list!!.studentEntrySpotsNo ?: 0
+                var leftSport = totalSport - fillSport
+                binding.tvSpotLeft.text = "$leftSport Spots Left"
+                binding.indicator.visibility = View.VISIBLE
+                binding.tvSpotLeft.visibility = View.VISIBLE
+                binding.tvSpotCount.visibility = View.VISIBLE
+            }
 //        binding.tvbottomPrice.text = "Dream Aspirant ₹ ${list!!.dreamCandidateAmount ?: 0}"
 
             if (list?.prizeType?.equals("crosscutOff") == true) {
@@ -187,7 +192,8 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 //                            list?.conteststartTime.toString()
 //                        )
 
-                        val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
+                        val startTimeMillis =
+                            CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
                         AlarmManagerHelper.setCustomAlarm(
                             this,
                             startTimeMillis,
@@ -201,7 +207,8 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
                     } else {
 
-                        val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
+                        val startTimeMillis =
+                            CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
                         AlarmManagerHelper.setCustomAlarm(
                             this,
                             startTimeMillis,
@@ -227,7 +234,8 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                 is Resource.Error -> {
                     Loaders.hide()
 
-                    val startTimeMillis = CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
+                    val startTimeMillis =
+                        CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
                     AlarmManagerHelper.setCustomAlarm(
                         this,
                         startTimeMillis,
