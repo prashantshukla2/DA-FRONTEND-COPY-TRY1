@@ -182,8 +182,9 @@ class CompletedTestFragment : BaseFragment<FragmentCompletedTestBinding>() {
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             (holder as CompletedAdapter.OngoingViewHolder).apply {
                 binding.tvTitle.text = get(absoluteAdapterPosition).testTitle?:""
-                binding.tvBottomTitle.visibility = View.GONE
-//                    get(absoluteAdapterPosition)[position]. ?: ""
+                // binding.tvBottomTitle.visibility = View.GONE // Not present in UI, removed
+                // binding.textView80.text = "MEGA ₹ 1.2 Lakhs" // Prize amount not available from backend, commented out
+                // binding.tvBottomQuestion.text = "30 MCQs" // MCQ count not available from backend, commented out
                 binding.tvContestCount.text =
                     "${get(absoluteAdapterPosition).totalContestCount} Contests"
             }

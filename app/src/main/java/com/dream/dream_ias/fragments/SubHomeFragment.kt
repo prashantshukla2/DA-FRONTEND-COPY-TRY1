@@ -238,13 +238,16 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 binding.tvContestCount.text = "${get(position).conData?.contestCount ?: 0} Contests"
                 binding.tvDesi.text = get(position).testData?.testsubTitle ?: ""
                 binding.tvTime.text = CommonUtil.formatEpochSeconds(epoch)
+                binding.tvTimeLeft.text = get(position).testData?.conteststartTime ?: ""
+                // Info bar
+                //binding.textView80.text = "MEGA ₹ ${get(position).testData?.totalPrizeAmount ?: "0"}"
+                binding.tvBottomQuestion.text = "${get(position).testData?.questions ?: 0} MCQs"
+                // Info icon click can be set here if needed
+                // Start Test button logic
                 val contestStartTime = get(position).testData?.conteststartTime
                 val currentMillis = System.currentTimeMillis()
                 val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
                 val timeLeft = startMillis - currentMillis
-                // Fetch contests for this test and check join status
-                val testId = get(position).testId ?: return
-                val token = App.app.prefManager.loginData?.jwtToken.toString()
                 if (timeLeft in 1..180000) {
                     binding.btnStartQuiz.visibility = View.VISIBLE
                 } else {
@@ -464,6 +467,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 binding.tvBottomTitle.text = get(position).testsubTitle ?: ""
                 binding.tvTime.text = CommonUtil.formatEpochSeconds(get(position).conteststartTime)
                 binding.tvTitle.text = get(position).testTitle ?: ""
+                binding.tvBottomQuestion.text = "${get(position).questions ?: 0} MCQs"
             }
         }
 

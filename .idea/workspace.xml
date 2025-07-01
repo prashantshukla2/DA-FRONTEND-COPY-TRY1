@@ -25,6 +25,31 @@
           <theme>@style/Theme.Dream_IAS</theme>
         </config>
       </layout>
+      <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/item_completed_test.xml">
+        <config>
+          <theme>@style/Theme.Dream_IAS</theme>
+        </config>
+      </layout>
+      <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/item_my_contest_list.xml">
+        <config>
+          <theme>@style/Theme.Dream_IAS</theme>
+        </config>
+      </layout>
+      <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/item_my_contests.xml">
+        <config>
+          <theme>@style/Theme.Dream_IAS</theme>
+        </config>
+      </layout>
+      <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_contest.xml">
+        <config>
+          <theme>@style/Theme.Dream_IAS</theme>
+        </config>
+      </layout>
+      <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_test.xml">
+        <config>
+          <theme>@style/Theme.Dream_IAS</theme>
+        </config>
+      </layout>
       <layout url="file://$PROJECT_DIR$/app/src/main/res/layout/leader_board_item.xml">
         <config>
           <theme>@style/Theme.Dream_IAS</theme>
@@ -61,21 +86,22 @@
       <change beforePath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/buildOutputCleanup/outputFiles.bin" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gradle/file-system.probe" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/file-system.probe" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/AlarmActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/AlarmActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/PracticeInstructionActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/PracticeInstructionActivity.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/VideoTipsActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/activity/testInfo/VideoTipsActivity.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/apiResponse/MyTestListRes.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/apiResponse/MyTestListRes.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/ContestsListFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/ContestsListFragment.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/HomeFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/HomeFragment.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/SubHomeFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/SubHomeFragment.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/practiceTests/OngoingPracticeFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/practiceTests/OngoingPracticeFragment.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/practiceTests/SubPracticeTestFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/practiceTests/SubPracticeTestFragment.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/practiceTests/UpcommingPracticeFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/practiceTests/UpcommingPracticeFragment.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/util/AlarmReceiver.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/util/AlarmReceiver.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/util/PrefManager.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/util/PrefManager.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/completed_practice_item.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/completed_practice_item.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/myTests/MyTestsFragment.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/dream/dream_ias/fragments/myTests/MyTestsFragment.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/res/drawable/custom_drawable.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/drawable/custom_drawable.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/res/drawable/ic_information.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/drawable/ic_information.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/res/drawable/main_gradient_bg.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/drawable/main_gradient_bg.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_completed_test.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_completed_test.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_my_contest_list.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_my_contest_list.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_my_contests.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_my_contests.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_ongoing_test.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_ongoing_test.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_contest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_contest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/ongoing_practice_item.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/ongoing_practice_item.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/upcoming_practice_item.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/upcoming_practice_item.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/local.properties" beforeDir="false" afterPath="$PROJECT_DIR$/local.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_test.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/layout/item_upcoming_test.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/res/values/color.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/values/color.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -85,7 +111,7 @@
   <component name="ClangdSettings">
     <option name="formatViaClangd" value="false" />
   </component>
-  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[DeviceId(pluginId=PhysicalDevice, isTemplate=false, identifier=serial=00a9d84f0507)]" />
+  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[DeviceId(pluginId=LocalEmulator, isTemplate=false, identifier=path=C:\Users\Akshat Sharma\.android\avd\Pixel_2_API_34.avd)]" />
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$">
       <ProjectState />

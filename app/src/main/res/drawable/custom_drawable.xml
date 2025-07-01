@@ -1,8 +1,10 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Background rectangle -->
+    <!-- Background rectangle with gradient -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/colorVariantHighlight"/>
+            <gradient
+                android:startColor="#24A4B5"
+                android:endColor="#00527D" />
         </shape>
     </item>
 
@@ -14,7 +16,7 @@
             android:pivotY="0%">
             <shape android:shape="rectangle">
                 <solid android:color="@android:color/white" />
-                <size android:width="100dp" android:height="20dp" />
+                <size android:width="60dp" android:height="40dp" />
             </shape>
         </rotate>
     </item>
