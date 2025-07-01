@@ -148,19 +148,12 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             (holder as UpcomingAdapter.OngoingViewHolder).apply {
                 binding.tvTitle.text = get(absoluteAdapterPosition).testData?.testTitle ?: ""
-                binding.tvBottomTitle.text =
-                    get(absoluteAdapterPosition).testData?.testsubTitle ?: ""
-                //binding.tvTimeLeft.text = get(absoluteAdapterPosition).testData?.duration ?: ""
+                // binding.tvBottomTitle.text = get(absoluteAdapterPosition).testData?.testsubTitle ?: "" // Not present in UI, removed
+                // binding.textView80.text = get(absoluteAdapterPosition).contestData?.prizeAmount // Prize amount not available from backend, commented out
+                // binding.tvBottomQuestion.text = get(absoluteAdapterPosition).testData?.questions?.toString() // MCQ count not available from backend, commented out
                 binding.tvTime.text = get(absoluteAdapterPosition).testData?.conteststartTime ?: ""
                 binding.tvContestCount.text =
                     "${get(absoluteAdapterPosition).contestData?.contestCount ?: 0} Contests"
-                /*if (get(absoluteAdapterPosition).testData != null) {
-                    val time = convertTimeStringToMillis(
-                        get(holder.absoluteAdapterPosition).testData?.conteststartTime ?: ""
-                    ) - getCurrentMillisSinceStartOfDay()
-                    startTimer(time)
-                }*/
-
             }
         }
 
