@@ -37,6 +37,7 @@ import com.dream.dream_ias.activity.notification.NotificationActivity
 import com.dream.dream_ias.activity.subscription.SubscriptionActivity
 import com.dream.dream_ias.activity.wallet.WalletActivity
 import com.dream.dream_ias.adapter.DrawerAdapter
+import com.dream.dream_ias.alarmutil.AlarmReceiverNew
 import com.dream.dream_ias.databinding.ActivityHomeBinding
 import com.dream.dream_ias.fragments.HomeFragment
 import com.dream.dream_ias.fragments.ProfileFragment
@@ -118,13 +119,14 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
             back()
 
 
-            /*AlarmManagerHelper.setCustomAlarm(
+            /*AlarmReceiverNew.setAlarm(
                 this,
                 System.currentTimeMillis().plus(40000L),
                 "testing",
-                ""
-            )*/
-
+                "",
+                "1234"
+            )
+*/
 
 
             checkForAppUpdate()
@@ -221,8 +223,9 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
         } catch (e: Exception) {
             Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
         }
-
+        App.app.prefManager.logAllScheduledAlarmTestIds().toString()
     }
+
 
     private fun checkForAppUpdate() {
         appUpdateManager = AppUpdateManagerFactory.create(this)

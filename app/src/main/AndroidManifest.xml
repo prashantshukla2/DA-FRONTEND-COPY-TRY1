@@ -246,6 +246,17 @@
 &lt;!&ndash;        </intent-filter>&ndash;&gt;
         </receiver>-->
 
+        <!-- Broadcast Receiver -->
+        <receiver
+            android:name=".alarmutil.AlarmReceiverNew"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="com.example.alarmmanagerintegration.ALARM_TRIGGERED" />
+            </intent-filter>
+        </receiver>
+
         <receiver android:name=".util.ReminderReceiver"
             android:exported="false"
             android:enabled="true"/>
