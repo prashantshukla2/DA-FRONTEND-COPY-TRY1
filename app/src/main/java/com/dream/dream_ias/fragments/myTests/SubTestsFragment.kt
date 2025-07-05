@@ -26,8 +26,7 @@ private var examid: String = ""
 
             TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
                 tab.text = when (position) {
-                    0 -> "Ongoing"
-                    1 -> "Upcoming"
+                    0 -> "Upcoming"
                     else -> "Completed"
                 }
             }.attach()
@@ -45,16 +44,11 @@ private var examid: String = ""
     }
 
     inner class ViewPagerAdapter : FragmentStateAdapter(this) {
-        override fun getItemCount() = 3
+        override fun getItemCount() = 2
 
         override fun createFragment(position: Int): Fragment {
             return when (position) {
-                0 -> OngoingTestFragment().apply {
-                    arguments = Bundle().apply {
-                        putString("test_ongoing_exam_id", examid)
-                    }
-                }
-                1 -> UpcomingTestsFragment().apply {
+                0 -> UpcomingTestsFragment().apply {
                     arguments = Bundle().apply {
                         putString("test_upcoming_exam_id", examid)
                     }

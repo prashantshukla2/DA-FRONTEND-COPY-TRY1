@@ -198,7 +198,7 @@
 
         </LinearLayout>
 
-        <androidx.appcompat.widget.AppCompatButton
+        <!-- <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnStartQuiz"
             style="@style/normaltxt_16sp_Medium"
             android:layout_width="match_parent"
@@ -210,7 +210,7 @@
             android:textAllCaps="false"
             android:textColor="@color/white"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/llInfo" />
+            app:layout_constraintTop_toBottomOf="@id/llInfo" /> -->
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

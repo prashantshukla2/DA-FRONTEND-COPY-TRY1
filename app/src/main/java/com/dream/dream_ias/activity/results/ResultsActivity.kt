@@ -35,6 +35,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
     private var from: String = ""
     private var contestId = ""
     private var testId = ""
+    private var hasWonAnyContest = false
     private val viewModel: AuthViewModel by lazy {
         ViewModelProvider(this)[AuthViewModel::class.java]
     }
@@ -83,7 +84,6 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
 //        viewModel._contestResultsSetList(token, App.app.prefManager.contestId)
         Log.d(TAG, "contestResults: " + App.app.prefManager.testId)
-        contestId = App.app.prefManager.testId
         viewModel._getMyContestCompletedContestResult(token, testId)
     }
 
@@ -272,6 +272,14 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             "${it.value?.data?.get(0)?.ranking ?: 0} out of ${it.value?.data?.get(0)?.participants ?: 0} participants"
 
                         contestId = it.value?.data?.get(0)?.contestId ?: ""
+                        
+                        // Update overall performance based on current contest result
+                        val currentContestWon = it.value?.data?.get(0)?.isPrizeWinning == true
+                        val currentPrize = it.value?.data?.get(0)?.prize?.toInt() ?: 0
+                        
+                        // For now, we'll show the current contest result in the overall card
+                        // In a real implementation, you'd need to aggregate data from all contests
+                        updateOverallPerformanceCard(currentContestWon, currentPrize)
 
                     } catch (e: Exception) {
                         Loaders.hide()
@@ -312,26 +320,20 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
                 is Resource.Success -> {
                     Loaders.hide()
-                    val contestResults = it.value?.data ?: emptyList()
-                    val totalWinnings = contestResults.sumOf { result -> result.prize ?: 0.0 }
-                    val totalWinningsFormatted = if (totalWinnings % 1.0 == 0.0) totalWinnings.toInt().toString() else "%.2f".format(totalWinnings)
-
-                    // Update the overall result card
-                    binding.overallResultCard.visibility = View.VISIBLE
-                    if (totalWinnings > 0) {
-                        binding.overallResultCard.setCardBackgroundColor(0)
-                        binding.overallResultCard.setBackgroundResource(R.drawable.upgrade_gradient_new_bg)
-                        binding.overallResultIcon.setImageResource(R.drawable.throfy_icon)
-                        binding.overallResultText.text = "Congratulations!\nYou won! ₹$totalWinningsFormatted"
+                    if (it.value?.status == Constants.SUCCESS) {
+                        it.value?.data?.let { contests ->
+                            // For now, we'll set a default state since Contest model doesn't have isPrizeWinning
+                            // The overall performance will be updated when individual contest results are loaded
+                            hasWonAnyContest = false
+                            updateOverallPerformanceCard(hasWonAnyContest, 0)
+                            
+                            setupTabLayout(contests) // Pass the entire list of contests
+                        }
                     } else {
-                        binding.overallResultCard.setCardBackgroundColor(0)
-                        binding.overallResultCard.setBackgroundResource(R.drawable.red_gradient_bg)
-                        binding.overallResultIcon.setImageResource(R.drawable.cross_icon)
-                        binding.overallResultText.text = "Better Luck for next time"
-                    }
-
-                    if (contestResults.isNotEmpty()) {
-                        setupTabLayout(contestResults)
+                        Loaders.hide()
+                        CommonUtil.showSnackBar(
+                            this, it.value?.message.toString(), android.R.color.holo_red_light
+                        )
                     }
                 }
 
@@ -399,7 +401,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             (it.value?.data?.result!!.get(0)?.totalIncorrect?.toString()
                                 ?: "0") + " questions"
                         binding.unattemptQuestionsTv.text =
-                             "0  questions"
+                            "0  questions"
                         binding.completionQuestionsTv.text =
                             (it.value?.data?.result!!.get(0)?.noOfAttempts.toString() ?: "0") + " questions"
                         binding.scoreTv.text =
@@ -442,25 +444,27 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
     }
 
 
-    private fun setupTabLayout(tests: List<Contest>) {
-        // Calculate total winnings
-        val totalWinnings = tests.sumOf { it.prize ?: 0.0 }
-        val totalWinningsFormatted = if (totalWinnings % 1.0 == 0.0) totalWinnings.toInt().toString() else "%.2f".format(totalWinnings)
-
-        // Update the overall result card
-        binding.overallResultCard.visibility = View.VISIBLE
-        if (totalWinnings > 0) {
-            binding.overallResultCard.setCardBackgroundColor(0) // Remove solid color
-            binding.overallResultCard.setBackgroundResource(R.drawable.upgrade_gradient_new_bg)
-            binding.overallResultIcon.setImageResource(R.drawable.throfy_icon)
-            binding.overallResultText.text = "Congratulations!\nYou won! ₹$totalWinningsFormatted"
+    private fun updateOverallPerformanceCard(hasWon: Boolean, totalPrize: Int = 0) {
+        if (hasWon) {
+            // Blue gradient for winners
+            binding.clNewCard.setBackgroundResource(R.drawable.upgrade_gradient_new_bg)
+            binding.textViewNewCardTitle.text = "Congratulations!"
+            binding.textViewNewCardValue.text = "You won! : ₹ $totalPrize"
+            binding.textViewNewCardValue.setCompoundDrawablesWithIntrinsicBounds(
+                R.drawable.throfy_icon, 0, 0, 0
+            )
         } else {
-            binding.overallResultCard.setCardBackgroundColor(0)
-            binding.overallResultCard.setBackgroundResource(R.drawable.red_gradient_bg)
-            binding.overallResultIcon.setImageResource(R.drawable.cross_icon)
-            binding.overallResultText.text = "Better Luck for next time"
+            // Red gradient for non-winners
+            binding.clNewCard.setBackgroundResource(R.drawable.red_gradient_bg)
+            binding.textViewNewCardTitle.text = "Ahhhh!"
+            binding.textViewNewCardValue.text = "Better Luck for Next Time"
+            binding.textViewNewCardValue.setCompoundDrawablesWithIntrinsicBounds(
+                R.drawable.cross_icon, 0, 0, 0
+            )
         }
+    }
 
+    private fun setupTabLayout(tests: List<Contest>) {
         tests.forEachIndexed { index, contest ->
             val tab = binding.tabLayout.newTab().setText(contest.testTitle)
             binding.tabLayout.addTab(tab, index)
@@ -617,6 +621,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
             }
         }
 
+        builder?.add(AnimationInfo(binding.clNewCard, AnimationType.FROM_BOTTOM))
         builder?.add(AnimationInfo(binding.clYourRank, AnimationType.FROM_BOTTOM))
         builder?.add(AnimationInfo(binding.rcy, AnimationType.FROM_BOTTOM))
         if (binding.btnViewLeaderBoard.isVisible) builder?.add(

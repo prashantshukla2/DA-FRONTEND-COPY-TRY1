@@ -12,41 +12,55 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="15dp">
-
+        android:layout_height="wrap_content">
 
         <TextView
             android:id="@+id/tvTitle"
             style="@style/normaltxt_14sp_bold"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:background="@color/colorVariantHighlight"
+            android:background="@drawable/custom_drawable"
             android:paddingHorizontal="@dimen/dp_10"
-            android:paddingVertical="6dp"
+            android:paddingVertical="8dp"
             android:text="IAS-Geography Full length Test"
-            android:textColor="@color/textBlackSecondary"
-            app:layout_constraintEnd_toEndOf="parent"
+            android:textColor="@color/white"
+            app:layout_constraintEnd_toStartOf="@id/tvContestCount"
+            app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <TextView
+            android:id="@+id/tvContestCount"
+            style="@style/normaltxt_11sp_Regular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="8dp"
+            android:background="@android:color/transparent"
+            android:drawableStart="@drawable/contests"
+            android:drawablePadding="4dp"
+            android:drawableTint="@color/colorSecondary"
+            android:text="3 Contests"
+            android:textColor="@color/colorSecondary"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tvTitle"
+            app:layout_constraintBottom_toBottomOf="@id/tvTitle" />
 
         <TextView
             android:id="@+id/tvTimeLeft"
             style="@style/normaltxt_11sp_Regular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginEnd="10dp"
-            android:background="@drawable/time_left_drawable"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/time_left_orange_drawable"
             android:descendantFocusability="blocksDescendants"
             android:drawablePadding="4dp"
             android:focusable="false"
             android:focusableInTouchMode="false"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
             android:text="00m 00s"
-            android:textColor="@color/colorSecondary"
+            android:textColor="@color/white"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvTitle" />
@@ -56,8 +70,7 @@
             style="@style/normaltxt_11sp_Regular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:layout_marginEnd="10dp"
+            android:layout_marginTop="4dp"
             android:drawablePadding="4dp"
             android:text="00:00 pm"
             app:layout_constraintEnd_toEndOf="parent"
@@ -69,8 +82,8 @@
             style="@style/normaltxt_14sp_bold"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
             android:gravity="center_horizontal"
             android:text="Comprehensive Full length test of Geography"
             app:layout_constraintTop_toBottomOf="@id/tvTime" />
@@ -79,55 +92,68 @@
             android:id="@+id/viewDivider"
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="8dp"
             android:background="#E4F6FF"
             app:layout_constraintTop_toBottomOf="@id/tvBottomTitle" />
 
-        <TextView
-            android:id="@+id/textView80"
-            style="@style/normaltxt_10sp_Medium"
-            android:layout_width="wrap_content"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/bottomBar"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="25dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/stroke_gradient"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="3dp"
-            android:text="MEGA ₹ 1.2 Lakhs"
-            android:textColor="@color/colorSecondary"
+            android:background="@color/colorVariantHighlight"
+            app:layout_constraintTop_toBottomOf="@id/viewDivider"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/viewDivider" />
-
-        <TextView
-            android:id="@+id/tvContestCount"
-            style="@style/normaltxt_11sp_Regular"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:drawableStart="@drawable/contests"
-            android:drawablePadding="4dp"
-            android:drawableTint="@color/colorSecondary"
-            android:text="3 Contests"
-            android:textColor="@color/colorSecondary"
-            app:layout_constraintEnd_toStartOf="@+id/tvInformation"
-            app:layout_constraintHorizontal_bias="0.5"
-            app:layout_constraintStart_toEndOf="@+id/textView80"
-            app:layout_constraintTop_toBottomOf="@id/viewDivider" />
-
-        <TextView
-            android:id="@+id/tvInformation"
-            style="@style/normaltxt_11sp_Regular"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="25dp"
-            android:drawableStart="@drawable/ic_information"
-            android:drawablePadding="4dp"
-            android:text="info"
-            android:textColor="@color/dark_blue"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/viewDivider" />
+            app:layout_constraintBottom_toBottomOf="parent">
 
+            <TextView
+                android:id="@+id/textView80"
+                style="@style/normaltxt_10sp_Medium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/stroke_gradient"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:text="MEGA ₹ 1.2 Lakhs"
+                android:textColor="@color/colorSecondary"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+
+            <TextView
+                android:id="@+id/tvBottomQuestion"
+                style="@style/normaltxt_11sp_Regular"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:text="30 MCQs"
+                android:textColor="@color/colorSecondary"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toEndOf="@id/textView80"
+                app:layout_constraintEnd_toStartOf="@id/tvInformation"
+                app:layout_constraintHorizontal_bias="0.5" />
+
+            <TextView
+                android:id="@+id/tvInformation"
+                style="@style/normaltxt_11sp_Regular"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="8dp"
+                android:drawableStart="@drawable/ic_information"
+                android:drawablePadding="4dp"
+                android:text="info"
+                android:textColor="@color/colorSecondary"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
        <!-- <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnStartQuiz"
