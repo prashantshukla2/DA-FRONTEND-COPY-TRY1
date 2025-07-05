@@ -112,19 +112,31 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                         contestlist.clear()
                         contestlist.addAll(
                             it.value.data?.mycontest?.filter { mytest ->
-                                CommonUtil.epochSecondsToMillis(mytest.testData?.conteststartTime) > now
+                                CommonUtil.epochSecondsToMillis(
+                                    mytest.testData?.conteststartTime.plus(
+                                        2 * 60 * 1000
+                                    )
+                                ) > now
                             } ?: emptyList()
                         )
                         upcomingContestlist.clear()
                         upcomingContestlist.addAll(
                             it.value.data?.upComingContest?.filter { contest ->
-                                CommonUtil.epochSecondsToMillis(contest.conteststartTime) > now
+                                CommonUtil.epochSecondsToMillis(
+                                    contest.conteststartTime.plus(
+                                        2 * 60 * 1000
+                                    )
+                                ) > now
                             } ?: emptyList()
                         )
                         upcomingPracticelist.clear()
                         upcomingPracticelist.addAll(
                             it.value.data?.upComingPractice?.filter { practice ->
-                                CommonUtil.epochSecondsToMillis(practice.teststartTime) > now
+                                CommonUtil.epochSecondsToMillis(
+                                    practice.teststartTime.plus(
+                                        2 * 60 * 1000
+                                    )
+                                ) > now
                             } ?: emptyList()
                         )
                         myContestAdapter.set(contestlist)
