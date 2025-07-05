@@ -121,10 +121,10 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
 
             /*AlarmReceiverNew.setAlarm(
                 this,
-                System.currentTimeMillis().plus(40000L),
+                System.currentTimeMillis().plus(80000L),
                 "testing",
                 "",
-                "1234"
+                "1236"
             )
 */
 

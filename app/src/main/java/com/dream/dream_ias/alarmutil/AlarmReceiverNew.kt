@@ -123,7 +123,7 @@ class AlarmReceiverNew : BroadcastReceiver() {
             val currentTimeMillis = System.currentTimeMillis()
             // Set alarm 20 seconds before practice test starts
             val alarmTime = targetTimeMillis - 20000 // 20 seconds before
-            val triggerTime = (alarmTime - currentTimeMillis).div(1000)
+            /*val triggerTime = (alarmTime - currentTimeMillis)*/
 
             val intent = Intent(context, AlarmReceiverNew::class.java).apply {
                 action = "com.example.alarmmanagerintegration.ALARM_TRIGGERED"
@@ -142,11 +142,11 @@ class AlarmReceiverNew : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 if (alarmManager.canScheduleExactAlarms()) {
                     if (!App.app.prefManager.isAlarmAlreadyScheduled(testId) && testId.isNotEmpty()) {
-                        alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
-                        Log.e("Alarm", "Alarm set for $triggerTime seconds from now.")
+                        alarmManager.setExact(AlarmManager.RTC_WAKEUP, alarmTime, pendingIntent)
+                        Log.e("Alarm", "Alarm set for $alarmTime timestamp")
                         ToastUtils.showToast(
                             context,
-                            "Alarm set for $triggerTime seconds from now."
+                            "Alarm set for $alarmTime seconds from now."
                         )
                         App.app.prefManager.addScheduledAlarmTestId(testId)
                     } else {
@@ -156,9 +156,9 @@ class AlarmReceiverNew : BroadcastReceiver() {
                     Log.e("Alarm", "Alarm Not Scheduled")
                 }
             } else {
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
-                ToastUtils.showToast(context, "Alarm set for $triggerTime seconds from now.")
-                Log.e("Alarm", "Alarm set for $triggerTime seconds from now.")
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, alarmTime, pendingIntent)
+                ToastUtils.showToast(context, "Alarm set for $alarmTime timestamps.")
+                Log.e("Alarm", "Alarm set for $alarmTime seconds from now.")
             }
         }
     }
