@@ -51,16 +51,16 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
     private var contestlist = ArrayList<MyTestListRes.Data.Mycontest>()
     private var upcomingContestlist = ArrayList<MyTestListRes.Data.UpComingContest>()
 
-    private var upcomingPracticelist = ArrayList<MyTestListRes.Data.UpComingPractice>()
+    // private var upcomingPracticelist = ArrayList<MyTestListRes.Data.UpComingPractice>()
     private val myContestAdapter: MyContestsAdapter by lazy {
         MyContestsAdapter()
     }
     private val upcomingContestAdapter: UpcomingContestsAdapter by lazy {
         UpcomingContestsAdapter()
     }
-    private val upcomingPracticeContestAdapter: UpcomingPracticeContestsAdapter by lazy {
-        UpcomingPracticeContestsAdapter()
-    }
+    // private val upcomingPracticeContestAdapter: UpcomingPracticeContestsAdapter by lazy {
+    //     UpcomingPracticeContestsAdapter()
+    // }
 
     override fun getLayout(): FragmentSubHomeBinding {
         return FragmentSubHomeBinding.inflate(layoutInflater)
@@ -74,7 +74,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
             println("=======$id")
             binding.rvMyContests.adapter = myContestAdapter
             binding.rvUpcomingContests.adapter = upcomingContestAdapter
-            binding.rvUpcomingTests.adapter = upcomingPracticeContestAdapter
+            // binding.rvUpcomingTests.adapter = upcomingPracticeContestAdapter
 //        myContestAdapter.add((0..1).toList())
             // upcomingPracticeContestAdapter.add((0..1).toList())
 
@@ -121,16 +121,16 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                                 CommonUtil.epochSecondsToMillis(contest.conteststartTime) > now
                             } ?: emptyList()
                         )
-                        upcomingPracticelist.clear()
-                        upcomingPracticelist.addAll(
-                            it.value.data?.upComingPractice?.filter { practice ->
-                                CommonUtil.epochSecondsToMillis(practice.teststartTime) > now
-                            } ?: emptyList()
-                        )
+                        // upcomingPracticelist.clear()
+                        // upcomingPracticelist.addAll(
+                        //     it.value.data?.upComingPractice?.filter { practice ->
+                        //         CommonUtil.epochSecondsToMillis(practice.teststartTime) > now
+                        //     } ?: emptyList()
+                        // )
                         myContestAdapter.set(contestlist)
                         upcomingContestAdapter.set(upcomingContestlist)
-                        println("----------UpcomingPractice$upcomingPracticelist")
-                        upcomingPracticeContestAdapter.set(upcomingPracticelist)
+                        //println("----------UpcomingPractice$upcomingPracticelist")
+                        // upcomingPracticeContestAdapter.set(upcomingPracticelist)
                         subscribed = it.value.data?.subscribed == true
                         App.app.prefManager.isPracticeSubS = it.value.data?.subscribed == true
                         println("======subscribed$subscribed")
@@ -146,16 +146,16 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                         } else {
                             binding.lottieEmptyUpcoming.visibility = View.GONE
                         }
-                        if (upcomingPracticelist.isEmpty()) {
-                            binding.lottieEmptyPractice.visibility = View.VISIBLE
-                        } else {
-                            binding.lottieEmptyPractice.visibility = View.GONE
-                        }
+                        // if (upcomingPracticelist.isEmpty()) {
+                        //     binding.lottieEmptyPractice.visibility = View.VISIBLE
+                        // } else {
+                        //     binding.lottieEmptyPractice.visibility = View.GONE
+                        // }
                     } else {
                         Loaders.hide()
                         binding.lottieEmpty.visibility = View.VISIBLE
                         binding.lottieEmptyUpcoming.visibility = View.VISIBLE
-                        binding.lottieEmptyPractice.visibility = View.VISIBLE
+                        // binding.lottieEmptyPractice.visibility = View.VISIBLE
                         CommonUtil.showSnackBar(
                             requireContext(),
                             it.value?.message.toString(),
@@ -168,7 +168,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                     Loaders.hide()
                     binding.lottieEmpty.visibility = View.VISIBLE
                     binding.lottieEmptyUpcoming.visibility = View.VISIBLE
-                    binding.lottieEmptyPractice.visibility = View.VISIBLE
+                    // binding.lottieEmptyPractice.visibility = View.VISIBLE
                     ErrorUtil.handlerGeneralError(binding.root, it.throwable)
                 }
 
@@ -176,7 +176,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                     Loaders.hide()
                     binding.lottieEmpty.visibility = View.VISIBLE
                     binding.lottieEmptyUpcoming.visibility = View.VISIBLE
-                    binding.lottieEmptyPractice.visibility = View.VISIBLE
+                    // binding.lottieEmptyPractice.visibility = View.VISIBLE
                     "Something Went Wrong".show(binding, R.color.red)
 //                    CommonUtil.showSnackBar(
 //                        requireContext(),
