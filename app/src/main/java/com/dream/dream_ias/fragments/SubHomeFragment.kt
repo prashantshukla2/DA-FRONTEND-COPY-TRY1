@@ -74,7 +74,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
             println("=======$id")
             binding.rvMyContests.adapter = myContestAdapter
             binding.rvUpcomingContests.adapter = upcomingContestAdapter
-            binding.rvUpcomingTests.adapter = upcomingPracticeContestAdapter
+//            binding.rvUpcomingTests.adapter = upcomingPracticeContestAdapter
 //        myContestAdapter.add((0..1).toList())
             // upcomingPracticeContestAdapter.add((0..1).toList())
 

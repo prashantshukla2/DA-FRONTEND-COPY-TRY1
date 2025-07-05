@@ -90,6 +90,9 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
             userId = App.app.prefManager.userId
             //testId = App.app.prefManager.testId
             testId = intent.getStringExtra("testId")?:""
+            if (testId.isNotEmpty()) {
+                App.app.prefManager.removeScheduledAlarmTestId(testId)
+            }
             questionId = App.app.prefManager.questionId
 
             questionAdapter = QuestionsAdapter()

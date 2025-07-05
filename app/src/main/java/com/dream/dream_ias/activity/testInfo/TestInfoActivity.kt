@@ -1,9 +1,24 @@
 package com.dream.dream_ias.activity.testInfo
 
+import android.annotation.SuppressLint
+import android.app.AlarmManager
+import android.app.Dialog
+import android.app.PendingIntent
 import android.content.ContentValues.TAG
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.util.Log
 import android.view.View
+import android.view.Window
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -11,8 +26,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.BaseActivity
+import com.dream.dream_ias.activity.results.ResultsActivity
+import com.dream.dream_ias.alarmutil.AlarmReceiverNew
 import com.dream.dream_ias.apiResponse.TestContestListRes
 import com.dream.dream_ias.databinding.ActivityTestInfoBinding
+import com.dream.dream_ias.databinding.DialogPermissionBinding
 import com.dream.dream_ias.fragments.testinfo.LeaderboardTestFragment
 import com.dream.dream_ias.fragments.testinfo.WinningsTestFragment
 import com.dream.dream_ias.util.AlarmManagerHelper
@@ -24,6 +42,7 @@ import com.dream.dream_ias.util.ErrorUtil
 import com.dream.dream_ias.util.ErrorUtil.getError
 import com.dream.dream_ias.util.Loaders
 import com.dream.dream_ias.util.Resource
+import com.dream.dream_ias.util.ToastUtils.showToast
 import com.dream.dream_ias.util.updateProgress
 import com.dream.dream_ias.viewModel.AuthViewModel
 import com.google.android.material.tabs.TabLayoutMediator
@@ -34,6 +53,9 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
     var startTimer = ""
     var time = ""
     var date = ""
+    private val REQUEST_CODE_OVERLAY = 1001
+    private var alarmPermissionGranted = false
+    private var overlayPermissionGranted = false
     private val viewModel: AuthViewModel by lazy {
         ViewModelProvider(this)[AuthViewModel::class.java]
     }
@@ -134,37 +156,42 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             println("=======$isJoined")
             setUpView(isJoined)
             binding.btnOffer.setOnClickListener {
-                println("======amoo${App.app.prefManager.wallect_amt}")
-                if (App.app.prefManager.wallect_amt < ((list!!.entryFee?.entryFee
-                        ?: 0) - (list!!.entryFee?.discount ?: 0))
-                ) {
-                    Toast.makeText(this, "Please Add Amount in Wallet", Toast.LENGTH_SHORT).show()
-                } else {
-                    val token = App.app.prefManager.loginData?.jwtToken.toString()
-                    val params = HashMap<String, String>()
-                    params["contestId"] = list!!._id ?: ""
-                    params["examId"] = list!!.examId ?: ""
-                    params["questionId"] = list!!.quesPaperId ?: ""
-                    params["testId"] =
-                        (list!!.testId ?: "").toString()
-
-                    params["amount"] =
-                        if (list!!.entryFee?.noEntryFee == "no") "0" else ((list!!.entryFee?.entryFee
-                            ?: 0) - (list!!.entryFee?.discount ?: 0)).toString()
-                    Log.e(
-                        TAG,
-                        "onCreate:AmountOfData " + if (list!!.entryFee?.noEntryFee == "no") "0" else ((list!!.entryFee?.entryFee
-                            ?: 0) - (list!!.entryFee?.discount ?: 0)).toString()
-                    )
-                    startTimer = list!!.testStartTime.toString() ?: ""
-                    viewModel._getContestEntry(token, params)
-                }
+                checkPermissions()
                 /* setUpView(BundleKey.JOINED.name)*/
             }
             observer()
         } catch (e: Exception) {
             Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
 
+        }
+    }
+
+    private fun joinContest() {
+        println("======amoo${App.app.prefManager.wallect_amt}")
+        if (App.app.prefManager.wallect_amt < ((list!!.entryFee?.entryFee
+                ?: 0) - (list!!.entryFee?.discount ?: 0))
+        ) {
+            Toast.makeText(this, "Please Add Amount in Wallet", Toast.LENGTH_SHORT)
+                .show()
+        } else {
+            val token = App.app.prefManager.loginData?.jwtToken.toString()
+            val params = HashMap<String, String>()
+            params["contestId"] = list!!._id ?: ""
+            params["examId"] = list!!.examId ?: ""
+            params["questionId"] = list!!.quesPaperId ?: ""
+            params["testId"] =
+                (list!!.testId ?: "").toString()
+
+            params["amount"] =
+                if (list!!.entryFee?.noEntryFee == "no") "0" else ((list!!.entryFee?.entryFee
+                    ?: 0) - (list!!.entryFee?.discount ?: 0)).toString()
+            Log.e(
+                TAG,
+                "onCreate:AmountOfData " + if (list!!.entryFee?.noEntryFee == "no") "0" else ((list!!.entryFee?.entryFee
+                    ?: 0) - (list!!.entryFee?.discount ?: 0)).toString()
+            )
+            startTimer = list!!.testStartTime.toString() ?: ""
+            viewModel._getContestEntry(token, params)
         }
     }
 
@@ -194,12 +221,14 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
                         val startTimeMillis =
                             CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
-                        AlarmManagerHelper.setCustomAlarm(
+                        AlarmReceiverNew.setAlarm(
                             this,
                             startTimeMillis,
                             list?.testTitle.toString(),
-                            list?._id.toString()
+                            list?._id.toString(),
+                            list?.testId ?: ""
                         )
+
 
                         println("Start time in milliseconds: $startTimeMillis")
                         onBackPressed()
@@ -209,11 +238,12 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
                         val startTimeMillis =
                             CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
-                        AlarmManagerHelper.setCustomAlarm(
+                        AlarmReceiverNew.setAlarm(
                             this,
                             startTimeMillis,
                             list?.testTitle.toString(),
-                            list?._id.toString()
+                            list?._id.toString(),
+                            list?.testId ?: ""
                         )
 
                         println("Start time in milliseconds: $startTimeMillis")
@@ -236,11 +266,12 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
                     val startTimeMillis =
                         CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
-                    AlarmManagerHelper.setCustomAlarm(
+                    AlarmReceiverNew.setAlarm(
                         this,
                         startTimeMillis,
                         list?.testTitle.toString(),
-                        list?._id.toString()
+                        list?._id.toString(),
+                        list?.testId ?: ""
                     )
 
                     println("Start time in milliseconds: $startTimeMillis")
@@ -315,6 +346,97 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             }
         }
 
+    }
+
+
+    @SuppressLint("NewApi")
+    private fun checkPermissions() {
+        // Check and store permissions
+        overlayPermissionGranted = Settings.canDrawOverlays(this)
+        alarmPermissionGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (getSystemService(ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
+        } else true
+
+        // Open custom dialog based on current state
+        if (!overlayPermissionGranted || !alarmPermissionGranted) {
+            getPermissionDialog()
+        } else {
+            joinContest()
+        }
+    }
+
+
+    @SuppressLint("NewApi")
+    private fun validatePermissionsResult() {
+        overlayPermissionGranted = Settings.canDrawOverlays(this)
+        alarmPermissionGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (getSystemService(ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
+        } else true
+
+        if (overlayPermissionGranted && alarmPermissionGranted) {
+            joinContest()
+        } else {
+            Toast.makeText(this, "Please allow all permissions to continue.", Toast.LENGTH_SHORT)
+                .show()
+            getPermissionDialog() // reopen if still missing
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_CODE_OVERLAY) {
+            // Re-check permissions after returning
+            validatePermissionsResult()
+        }
+    }
+
+
+    @SuppressLint("NewApi")
+    private fun getPermissionDialog() {
+        val binding = DialogPermissionBinding.inflate(layoutInflater)
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setContentView(binding.root)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+
+        // Show only missing permissions
+        if (alarmPermissionGranted) {
+            binding.btnPermission1.visibility = View.GONE
+        }
+
+        if (overlayPermissionGranted) {
+            binding.btnPermission2.visibility = View.GONE
+        }
+
+        // Click listeners
+        binding.btnPermission1.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                startActivity(intent) // no result returned; use onResume()
+            }
+            dialog.dismiss()
+        }
+
+        binding.btnPermission2.setOnClickListener {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:$packageName")
+            )
+            startActivityForResult(intent, REQUEST_CODE_OVERLAY)
+            dialog.dismiss()
+        }
+
+        binding.btnPermission3.setOnClickListener {
+            joinContest()
+            dialog.dismiss()
+        }
+
+        dialog.show()
     }
 
 

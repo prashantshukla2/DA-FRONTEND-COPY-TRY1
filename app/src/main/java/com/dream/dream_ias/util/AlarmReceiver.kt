@@ -68,7 +68,7 @@ class AlarmWorker(context: Context, workerParams: WorkerParameters) :
             .currentState == Lifecycle.State.RESUMED*/
 
         // Only launch alarm if app is NOT in foreground
-        if (!isAppRunning) {
+        if (isAppIsInBackground(applicationContext)) {
             android.util.Log.d("AlarmWorker", "App not in foreground, launching alarm for: $title")
             val intent = Intent(applicationContext, AlarmActivity::class.java).apply {
                 putExtra("title", title)

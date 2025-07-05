@@ -2,6 +2,7 @@ package com.dream.dream_ias.util
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.Dialog
 import android.app.DownloadManager
 import android.content.ContentValues.TAG
@@ -932,3 +933,18 @@ fun openLink(activity: AppCompatActivity, url: String) {
     activity.startActivity(intent)
 }
 
+fun isAppIsInBackground(context: Context): Boolean {
+    var isInBackground = true
+    val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    val runningProcesses = am.runningAppProcesses
+    for (processInfo in runningProcesses) {
+        if (processInfo.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
+            for (activeProcess in processInfo.pkgList) {
+                if (activeProcess == context.packageName) {
+                    isInBackground = false
+                }
+            }
+        }
+    }
+    return isInBackground
+}
