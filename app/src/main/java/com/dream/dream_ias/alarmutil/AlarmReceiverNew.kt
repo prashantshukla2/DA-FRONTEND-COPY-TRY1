@@ -19,6 +19,7 @@ import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.AlarmActivity
 import com.dream.dream_ias.util.App
 import com.dream.dream_ias.util.ToastUtils
+import com.dream.dream_ias.util.isAppIsInBackground
 
 class AlarmReceiverNew : BroadcastReceiver() {
     @SuppressLint("NewApi")
@@ -143,7 +144,10 @@ class AlarmReceiverNew : BroadcastReceiver() {
                     if (!App.app.prefManager.isAlarmAlreadyScheduled(testId) && testId.isNotEmpty()) {
                         alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
                         Log.e("Alarm", "Alarm set for $triggerTime seconds from now.")
-                        ToastUtils.showToast(context, "Alarm set for $triggerTime seconds from now.")
+                        ToastUtils.showToast(
+                            context,
+                            "Alarm set for $triggerTime seconds from now."
+                        )
                         App.app.prefManager.addScheduledAlarmTestId(testId)
                     } else {
                         Log.e("Alarm", "Alarm already scheduled")
@@ -171,7 +175,7 @@ class AlarmReceiverNew : BroadcastReceiver() {
             .currentState == Lifecycle.State.RESUMED*/
 
         // Only launch alarm if app is NOT in foreground
-        if (!isAppRunning) {
+        if (isAppIsInBackground(context)) {
             android.util.Log.d("AlarmWorker", "App not in foreground, launching alarm for: $title")
             val intent = Intent(context, AlarmActivity::class.java).apply {
                 putExtra("title", title)
