@@ -46,6 +46,22 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         }catch (e:Exception){
             Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} "+e.message)
         }
+        binding.btnStartTest.setOnClickListener {
+            // Start the test for the joined contest (assuming all contests are for the same test)
+            contestList?.firstOrNull()?.let { contest ->
+                val context = requireContext()
+                val intent = Intent(context, InstructionActivity::class.java)
+                intent.putExtra("finalTime", contest.finalTime ?: "")
+                intent.putExtra("videoTime", contest.contestData?.liveStreamingTime ?: "")
+                intent.putExtra("videoAvailabe", contest.contestData?.liveStreaming ?: "")
+                intent.putExtra("contestId", contest.contestId)
+                context.startActivity(intent)
+                App.app.prefManager.contestId = contest.contestId ?: ""
+                App.app.prefManager.testId = contest.testId ?: ""
+                App.app.prefManager.questionId = contest.questionId ?: ""
+                App.app.prefManager.userId = contest.userId ?: ""
+            }
+        }
     }
 
     private fun myContestList() {
@@ -232,23 +248,6 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                 /*binding.tvWinPercentage.setOnClickListener {
                     it.showTooltip("Chances of winning is 60 %")
                 }*/
-                binding.btnStartQuiz.setOnClickListener {
-                    var updatedFinalTime = get(absoluteAdapterPosition).finalTime?.times(1000)
-                    it.context.startActivity(
-                        Intent(
-                            it.context, InstructionActivity::class.java
-                        ).putExtra("finalTime", get(absoluteAdapterPosition).finalTime ?: "").putExtra(
-                            "videoTime",
-                            get(absoluteAdapterPosition).contestData?.liveStreamingTime ?: ""
-                        ).putExtra("videoAvailabe" , get(absoluteAdapterPosition).contestData?.liveStreaming?:"")
-                            .putExtra("contestId" , get(absoluteAdapterPosition).contestId)
-                    )
-                    println("========${get(absoluteAdapterPosition).contestId ?: ""}")
-                    App.app.prefManager.contestId = get(absoluteAdapterPosition).contestId ?: ""
-                    App.app.prefManager.testId = get(absoluteAdapterPosition).testId ?: ""
-                    App.app.prefManager.questionId = get(absoluteAdapterPosition).questionId ?: ""
-                    App.app.prefManager.userId = get(absoluteAdapterPosition).userId ?: ""
-                }
 
                 binding.root.setOnClickListener {
                     /*if (adapterPosition == 0) {
