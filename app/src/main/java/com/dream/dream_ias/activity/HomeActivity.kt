@@ -118,6 +118,15 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
             back()
 
 
+            /*AlarmManagerHelper.setCustomAlarm(
+                this,
+                System.currentTimeMillis().plus(40000L),
+                "testing",
+                ""
+            )*/
+
+
+
             checkForAppUpdate()
             drwlist.add(DrawerModel(R.drawable.mywallet_icon, "My Wallet"))
             drwlist.add(DrawerModel(R.drawable.mysub_icon, "My Subscription"))
