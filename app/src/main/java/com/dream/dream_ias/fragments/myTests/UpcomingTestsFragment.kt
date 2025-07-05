@@ -104,31 +104,34 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
         @RequiresApi(Build.VERSION_CODES.O)
         override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
             super.onViewAttachedToWindow(holder)
-            if (get(holder.absoluteAdapterPosition).testData != null) {
-                val time = convertTimeStringToMillis(
-                    get(holder.absoluteAdapterPosition).testData?.conteststartTime ?: ""
-                ) - getCurrentMillisSinceStartOfDay()
-                println("-------timr$time")
-                if (isTodayDate(get(holder.absoluteAdapterPosition).testData?.startDate ?: "")) {
-                    (holder as UpcomingAdapter.OngoingViewHolder).startTimer(
-                        time
-                    )
-                } else if (isTomorrowdaysDate(get(holder.absoluteAdapterPosition).testData?.startDate ?: "")) {
-                    (holder as UpcomingAdapter.OngoingViewHolder).apply {
-                        binding.tvTimeLeft.text = "Tomorrow"
-                    }
-                } else {
-                    (holder as UpcomingAdapter.OngoingViewHolder).apply {
-                        binding.tvTimeLeft.text =
-                            setFormatDateNew(get(holder.absoluteAdapterPosition).testData?.startDate ?: "")
+            try {
+                val position = holder.absoluteAdapterPosition
+                if (position >= 0 && position < itemCount) {
+                    val item = get(position)
+                    if (item.testData != null) {
+                        val time = convertTimeStringToMillis(
+                            item.testData?.conteststartTime ?: ""
+                        ) - getCurrentMillisSinceStartOfDay()
+                        println("-------timr$time")
+                        if (isTodayDate(item.testData?.startDate ?: "")) {
+                            (holder as UpcomingAdapter.OngoingViewHolder).startTimer(
+                                time
+                            )
+                        } else if (isTomorrowdaysDate(item.testData?.startDate ?: "")) {
+                            (holder as UpcomingAdapter.OngoingViewHolder).apply {
+                                binding.tvTimeLeft.text = "Tomorrow"
+                            }
+                        } else {
+                            (holder as UpcomingAdapter.OngoingViewHolder).apply {
+                                binding.tvTimeLeft.text =
+                                    setFormatDateNew(item.testData?.startDate ?: "")
+                            }
+                        }
                     }
                 }
+            } catch (e: Exception) {
+                Log.e("UpcomingAdapter", "Error in onViewAttachedToWindow: ${e.message}")
             }
-
-
-            val anim =
-                AnimationUtils.loadAnimation(holder.itemView.context, android.R.anim.fade_in)
-            holder.itemView.startAnimation(anim)
         }
 
         override fun onViewDetachedFromWindow(holder: RecyclerView.ViewHolder) {
@@ -146,21 +149,16 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            (holder as UpcomingAdapter.OngoingViewHolder).apply {
-                binding.tvTitle.text = get(absoluteAdapterPosition).testData?.testTitle ?: ""
-                binding.tvBottomTitle.text =
-                    get(absoluteAdapterPosition).testData?.testsubTitle ?: ""
-                //binding.tvTimeLeft.text = get(absoluteAdapterPosition).testData?.duration ?: ""
-                binding.tvTime.text = get(absoluteAdapterPosition).testData?.conteststartTime ?: ""
-                binding.tvContestCount.text =
-                    "${get(absoluteAdapterPosition).contestData?.contestCount ?: 0} Contests"
-                /*if (get(absoluteAdapterPosition).testData != null) {
-                    val time = convertTimeStringToMillis(
-                        get(holder.absoluteAdapterPosition).testData?.conteststartTime ?: ""
-                    ) - getCurrentMillisSinceStartOfDay()
-                    startTimer(time)
-                }*/
-
+            try {
+                (holder as UpcomingAdapter.OngoingViewHolder).apply {
+                    val item = get(position)
+                    binding.tvTitle.text = item.testData?.testTitle ?: ""
+                    binding.tvTime.text = item.testData?.conteststartTime ?: ""
+                    binding.tvContestCount.text =
+                        "${item.contestData?.contestCount ?: 0} Contests"
+                }
+            } catch (e: Exception) {
+                Log.e("UpcomingAdapter", "Error in onBindViewHolder: ${e.message}")
             }
         }
 
@@ -187,34 +185,56 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                 timer?.cancel()
                 timer = object : CountDownTimer(time, 1000) {
                     override fun onTick(millisUntilFinished: Long) {
-                        val f: NumberFormat = DecimalFormat("00")
-                        val hours = millisUntilFinished / 3600000
-                        val min = millisUntilFinished / 60000 % 60
-                        val sec = millisUntilFinished / 1000 % 60
-                        if (hours > 0) {
-                            binding.tvTimeLeft.post {
-                                binding.tvTimeLeft.text = binding.root.context.getString(
-                                    R.string.hour_min_sec,
-                                    f.format(hours),
-                                    f.format(min),
-                                    f.format(sec)
-                                )
+                        try {
+                            val f: NumberFormat = DecimalFormat("00")
+                            val hours = millisUntilFinished / 3600000
+                            val min = millisUntilFinished / 60000 % 60
+                            val sec = millisUntilFinished / 1000 % 60
+                            
+                            if (binding.root.parent != null) { // Check if view is still attached
+                                if (hours > 0) {
+                                    binding.tvTimeLeft.post {
+                                        try {
+                                            binding.tvTimeLeft.text = binding.root.context.getString(
+                                                R.string.hour_min_sec,
+                                                f.format(hours),
+                                                f.format(min),
+                                                f.format(sec)
+                                            )
+                                        } catch (e: Exception) {
+                                            // View might be detached
+                                        }
+                                    }
+                                } else {
+                                    binding.tvTimeLeft.post {
+                                        try {
+                                            binding.tvTimeLeft.text = binding.root.context.getString(
+                                                R.string.min_sec,
+                                                f.format(min),
+                                                f.format(sec)
+                                            )
+                                        } catch (e: Exception) {
+                                            // View might be detached
+                                        }
+                                    }
+                                }
                             }
-                        } else {
-                            binding.tvTimeLeft.post {
-                                binding.tvTimeLeft.text = binding.root.context.getString(
-                                    R.string.min_sec,
-                                    f.format(min),
-                                    f.format(sec)
-                                )
-                            }
+                        } catch (e: Exception) {
+                            // Timer error, cancel it
+                            cancel()
                         }
                     }
 
                     override fun onFinish() {
                         try {
-                            binding.tvTimeLeft.post {
-                                binding.tvTimeLeft.text = "Live"
+                            if (binding.root.parent != null) { // Check if view is still attached
+                                binding.tvTimeLeft.post {
+                                    try {
+                                        binding.tvTimeLeft.text = "Live"
+                                    } catch (e: Exception) {
+                                        // View might be detached
+                                    }
+                                }
                             }
                         } catch (e: Exception) {
                             e.printStackTrace()
