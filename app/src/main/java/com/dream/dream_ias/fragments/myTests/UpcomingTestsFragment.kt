@@ -153,7 +153,7 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                 (holder as UpcomingAdapter.OngoingViewHolder).apply {
                     val item = get(position)
                     binding.tvTitle.text = item.testData?.testTitle ?: ""
-                    binding.tvTime.text = item.testData?.conteststartTime ?: ""
+                    binding.tvTime.text = CommonUtil.formatEpochSeconds(item.testData?.conteststartTime, "hh:mm a")
                     binding.tvContestCount.text =
                         "${item.contestData?.contestCount ?: 0} Contests"
                 }
