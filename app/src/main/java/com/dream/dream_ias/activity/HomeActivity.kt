@@ -3,12 +3,16 @@ package com.dream.dream_ias.activity
 import android.Manifest
 import android.app.Activity
 import android.app.Dialog
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.util.Log
 import android.view.View
 import android.view.Window
@@ -118,15 +122,25 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
 //            demo.appSignatures
             back()
 
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+                if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+                    val intent = Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:${packageName}")
+                    )
+                    startActivity(intent)
+                }
+            }
 
-            /*AlarmReceiverNew.setAlarm(
+            App.app.prefManager.removeAllScheduledAlarmTestIds()
+            AlarmReceiverNew.setAlarm(
                 this,
                 System.currentTimeMillis().plus(80000L),
                 "testing",
                 "",
-                "1236"
+                "1232"
             )
-*/
 
 
             checkForAppUpdate()

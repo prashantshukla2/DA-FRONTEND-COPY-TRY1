@@ -142,7 +142,7 @@ class AlarmReceiverNew : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 if (alarmManager.canScheduleExactAlarms()) {
                     if (!App.app.prefManager.isAlarmAlreadyScheduled(testId) && testId.isNotEmpty()) {
-                        alarmManager.setExact(AlarmManager.RTC_WAKEUP, alarmTime, pendingIntent)
+                        alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, alarmTime, pendingIntent)
                         Log.e("Alarm", "Alarm set for $alarmTime timestamp")
                         ToastUtils.showToast(
                             context,
@@ -156,7 +156,7 @@ class AlarmReceiverNew : BroadcastReceiver() {
                     Log.e("Alarm", "Alarm Not Scheduled")
                 }
             } else {
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, alarmTime, pendingIntent)
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, alarmTime, pendingIntent)
                 ToastUtils.showToast(context, "Alarm set for $alarmTime timestamps.")
                 Log.e("Alarm", "Alarm set for $alarmTime seconds from now.")
             }

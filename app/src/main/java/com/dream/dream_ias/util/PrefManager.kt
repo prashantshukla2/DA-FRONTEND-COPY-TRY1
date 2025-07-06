@@ -220,6 +220,12 @@ class PrefManager private constructor(private val context: Context) {
         }
     }
 
+
+    fun removeAllScheduledAlarmTestIds() {
+        editor.remove("scheduled_alarm_ids").apply()
+    }
+
+
     fun logAllScheduledAlarmTestIds(tag: String = "AlarmLog") {
         val scheduledSet = sharedPref.getStringSet("scheduled_alarm_ids", emptySet()) ?: emptySet()
         for (id in scheduledSet) {
