@@ -255,7 +255,7 @@ class UpcommingPracticeFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                 
                 // Alarm toggle click listener
                 binding.switchAlarm.setOnCheckedChangeListener { _, isChecked ->
-                    val testId = get(absoluteAdapterPosition).testData?._id ?: ""
+                    val testId = get(absoluteAdapterPosition)?._id ?: ""
                     val testTitle = get(absoluteAdapterPosition).testData?.testTitle ?: ""
                     val startTimeString = get(absoluteAdapterPosition).testData?.teststartTime ?: ""
                     val startDateString = get(absoluteAdapterPosition).testData?.startDate ?: ""
@@ -320,7 +320,7 @@ class UpcommingPracticeFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                 }
                 
                 binding.btnContinue.setOnClickListener {
-                    val testId = get(absoluteAdapterPosition).testData?._id ?: ""
+                    val testId = get(absoluteAdapterPosition)?._id ?: ""
                     val intent = Intent(it.context, PracticeInstructionActivity::class.java)
                     intent.putExtra("id", testId)
                     intent.putExtra("fromPractice", true)
