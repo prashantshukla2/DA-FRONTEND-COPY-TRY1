@@ -46,6 +46,8 @@ import java.util.regex.Pattern
 object CommonUtil {
     const val DELAY_MS: Long = 500
     const val PERIOD_MS: Long = 3000
+    const val FlagNormalNotificationChannel = "flagnormalnotificationchannel"
+    const val FlagAlarmNotificationChannel = "flagalarmsnotificationchannel"
     /* var noInternetDailog: NoInternetConnectionDailog? = null*/
 
 
@@ -947,4 +949,9 @@ fun isAppIsInBackground(context: Context): Boolean {
         }
     }
     return isInBackground
+}
+
+fun randomHunderNumber(): Int {
+    val number = (0..1000).shuffled().last()
+    return number
 }

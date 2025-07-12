@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.view.Window
@@ -118,14 +119,14 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
 //            demo.appSignatures
             back()
 
-            App.app.prefManager.removeAllScheduledAlarmTestIds()
-            AlarmReceiverNew.setAlarm(
+            /*App.app.prefManager.removeAllScheduledAlarmTestIds()
+            AlarmManagerHelper.setCustomAlarm(
                 this,
-                System.currentTimeMillis().plus(80000L),
+                System.currentTimeMillis().plus(60000L),
                 "testing",
                 "",
                 "1232"
-            )
+            )*/
 
 
             checkForAppUpdate()

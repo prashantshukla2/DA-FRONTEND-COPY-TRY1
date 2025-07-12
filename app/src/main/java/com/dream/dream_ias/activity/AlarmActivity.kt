@@ -30,19 +30,20 @@ class AlarmActivity : AppCompatActivity() {
         mBinding = ActivityAlarmBinding.inflate(layoutInflater)
         setContentView(mBinding.root)
 
-        // Keep screen on and wake up the device
-
-        val title = intent.getStringExtra("title")
-        val testId = intent.getStringExtra("testId")
-        val type = intent.getStringExtra("type") ?: "contest"
-        mBinding.contestName.text = title
-        Log.d("AlarmActivity", "Received Message: $title, TestId: $testId, Type: $type")
         window.addFlags(
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
                     WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD or
                     WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
                     WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
         )
+
+        // Keep screen on and wake up the device
+        val title = intent.getStringExtra("title")
+        val testId = intent.getStringExtra("testId")
+        val type = intent.getStringExtra("type") ?: "contest"
+        mBinding.contestName.text = title
+        Log.d("AlarmActivity", "Received Message: $title, TestId: $testId, Type: $type")
+
         Log.d(TAG, "AlarmActivity launched.")
 
         handler = Handler(Looper.getMainLooper())
