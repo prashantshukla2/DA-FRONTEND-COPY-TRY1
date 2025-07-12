@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Theme.Dream_IAS" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.Dream_IAS" parent="Theme.MaterialComponents.Light.NoActionBar">
        <!-- dark mode off-->
         <!--<item name="android:forceDarkAllowed" tools:targetApi="q">false</item>-->
         <!-- dark mode off-->
