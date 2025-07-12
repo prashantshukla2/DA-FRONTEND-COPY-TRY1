@@ -18,6 +18,7 @@ import java.lang.Exception
 class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
     private var from: String = ""
     private var contestId = ""
+    private var testId = ""
     private val viewModel: AuthViewModel by lazy {
         ViewModelProvider(this)[AuthViewModel::class.java]
     }
@@ -32,6 +33,7 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
         try {
             from = intent.getStringExtra("from") ?: ""
             contestId = intent.getStringExtra("contestId")?:""
+            testId = intent.getStringExtra("testId")?:""
             val prizeType = intent.getStringExtra("prizeType") ?: ""
             binding.dreamAspirantSection.visibility = View.GONE
             binding.dreamAspirantRecycler.visibility = View.GONE
@@ -49,7 +51,7 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
 
     private fun leaderBoard() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
-        viewModel.contestLeaderBoard(token, contestId)
+        viewModel.contestLeaderBoard(token, contestId, testId)
     }
 
     private fun practiceleaderBoard() {

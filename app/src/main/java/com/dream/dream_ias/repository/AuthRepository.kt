@@ -118,8 +118,8 @@ object AuthRepository : BaseRepository() {
         RestClient().getApi().addPlan(token, planId, subsType, examId, amount, duration, validity)
             .intoSafe()
 
-    suspend fun contestLeaderBoard(token: String, contestId: String) =
-        RestClient().getApi().contestLeadboardList(token, contestId).intoSafe()
+    suspend fun contestLeaderBoard(token: String, contestId: String, testId: String) =
+        RestClient().getApi().contestLeadboardList(token, contestId, testId).intoSafe()
 
     suspend fun subScriptionSide(token: String, isExpired: Boolean) =
         RestClient().getApi().subscriptionSideList(token, isExpired).intoSafe()

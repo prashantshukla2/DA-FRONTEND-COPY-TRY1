@@ -207,7 +207,8 @@ interface Api {
     @GET(Constants.CONTEST_LEADER_BOARD)
     suspend fun contestLeadboardList(
         @Header("Authorization") auth: String,
-        @Query("contestId") contestId: String
+        @Query("contestId") contestId: String,
+        @Query("testId") testId: String
     ): Response<ContestMainLeaderBoardRes?>
 
     @GET(Constants.SUB)

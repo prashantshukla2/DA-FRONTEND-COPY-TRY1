@@ -591,7 +591,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         binding.btnViewLeaderBoard.setOnClickListener {
             startActivity(
                 Intent(this, LeaderBoardActivity::class.java).putExtra("from", from)
-                    .putExtra("contestId", contestId)
+                    .putExtra("contestId", contestId).putExtra("testId", testId)
             )
         }
         binding.btnContinue.setOnClickListener {

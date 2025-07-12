@@ -432,11 +432,11 @@ class AuthViewModel : ViewModel() {
     private val _contestLeaderBoardList: MutableLiveData<Resource<ContestMainLeaderBoardRes?>?> =
         MutableLiveData()
     val _contestLeaderBoardliveData: MutableLiveData<Resource<ContestMainLeaderBoardRes?>?> get() = _contestLeaderBoardList
-    fun contestLeaderBoard(token: String, contestId: String) {
+    fun contestLeaderBoard(token: String, contestId: String, testId: String) {
         viewModelScope.launch {
             _contestLeaderBoardList.value = Resource.Loading
             try {
-                _contestLeaderBoardList.value = AuthRepository.contestLeaderBoard(token, contestId)
+                _contestLeaderBoardList.value = AuthRepository.contestLeaderBoard(token, contestId, testId)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }
