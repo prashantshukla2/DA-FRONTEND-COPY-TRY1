@@ -10,6 +10,7 @@ import com.dream.dream_ias.activity.kycDocument.PanVerificationRequest
 import com.dream.dream_ias.apiResponse.*
 import com.dream.dream_ias.apiResponse.leaderBoard.ChildLeaderBoardList
 import com.dream.dream_ias.apiResponse.leaderBoard.ContestMainLeaderBoardRes
+import com.dream.dream_ias.apiResponse.leaderBoard.NewLeaderboardModel
 import com.dream.dream_ias.apiResponse.plan.AddPlanHomeRes
 import com.dream.dream_ias.apiResponse.plan.HomePlanRes
 import com.dream.dream_ias.apiResponse.plan.SideSubscriptionRes
@@ -429,9 +430,9 @@ class AuthViewModel : ViewModel() {
         }
     }
 
-    private val _contestLeaderBoardList: MutableLiveData<Resource<ContestMainLeaderBoardRes?>?> =
+    private val _contestLeaderBoardList: MutableLiveData<Resource<NewLeaderboardModel?>?> =
         MutableLiveData()
-    val _contestLeaderBoardliveData: MutableLiveData<Resource<ContestMainLeaderBoardRes?>?> get() = _contestLeaderBoardList
+    val _contestLeaderBoardliveData: MutableLiveData<Resource<NewLeaderboardModel?>?> get() = _contestLeaderBoardList
     fun contestLeaderBoard(token: String, contestId: String, testId: String) {
         viewModelScope.launch {
             _contestLeaderBoardList.value = Resource.Loading

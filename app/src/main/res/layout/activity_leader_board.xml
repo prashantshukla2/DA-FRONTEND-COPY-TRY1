@@ -19,8 +19,8 @@
     <include
         android:id="@+id/itserfRankCl"
         layout="@layout/leader_board_item"
-        android:layout_height="wrap_content"
         android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_margin="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -33,19 +33,19 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/itserfRankCl"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/itserfRankCl">
 
         <TextView
             android:id="@+id/dreamAspirantHeader"
+            style="@style/normaltxt_16sp_Semibold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Dream Aspirants"
-            android:textColor="#B3B3B3"
             android:layout_marginStart="10dp"
             android:layout_marginTop="15dp"
-            style="@style/normaltxt_16sp_Semibold" />
+            android:text="Dream Aspirants"
+            android:textColor="#B3B3B3" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/dreamAspirantRecycler"
@@ -59,27 +59,49 @@
 
         <TextView
             android:id="@+id/noDreamAspirantMsg"
+            style="@style/normaltxt_14sp_Regular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="No dream aspirant winner in this contest"
-            android:textColor="#B3B3B3"
             android:layout_marginStart="10dp"
             android:layout_marginTop="8dp"
-            android:visibility="gone"
-            style="@style/normaltxt_14sp_Regular" />
+            android:text="No dream aspirant winner in this contest"
+            android:textColor="#B3B3B3"
+            android:visibility="gone" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/allMemberTv"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/ll_head"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:text="All Member"
-        android:textColor="#B3B3B3"
-        android:layout_marginTop="15dp"
-        style="@style/normaltxt_16sp_Semibold"
+        android:orientation="horizontal"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/dreamAspirantSection" />
+        app:layout_constraintTop_toBottomOf="@id/dreamAspirantSection">
+
+        <TextView
+            android:id="@+id/allMemberTv"
+            style="@style/normaltxt_16sp_Semibold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="15dp"
+            android:layout_weight="1"
+            android:text="All Member"
+            android:textAlignment="center"
+            android:textColor="#B3B3B3" />
+
+        <TextView
+            android:id="@+id/absenteesTv"
+            style="@style/normaltxt_16sp_Semibold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="15dp"
+            android:layout_weight="1"
+            android:text="Absent Member"
+            android:textAlignment="center"
+            android:textColor="#B3B3B3" />
+
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rcy"
@@ -89,7 +111,19 @@
         android:layout_marginBottom="8dp"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/allMemberTv"
+        app:layout_constraintTop_toBottomOf="@id/ll_head"
+        tools:itemCount="15"
+        tools:listitem="@layout/leader_board_item" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rcy_absentees"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ll_head"
         tools:itemCount="15"
         tools:listitem="@layout/leader_board_item" />
 

@@ -284,6 +284,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                             )
                             .putExtra("tabPos", "1")
                             .putExtra("title", get(absoluteAdapterPosition).testData?.testTitle)
+                            .putExtra("examId", get(absoluteAdapterPosition).testData?.examId)
                     )
 
                 }
@@ -495,7 +496,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                         ).putExtra(
                             "id", get(absoluteAdapterPosition)._id ?: ""
                         ).putExtra("list_size", if (position == 0) position + 1 else position)
-                            .putExtra("examId", get(absoluteAdapterPosition).examId ?: "")
+                            .putExtra("examId", get(absoluteAdapterPosition).contestData?.get(0)?.examId ?: "")
                             .putExtra(
                                 "time_value",
                                 get(absoluteAdapterPosition).conteststartTime ?: ""

@@ -1,5 +1,6 @@
 package com.dream.dream_ias.fragments.myTests
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.CountDownTimer
@@ -12,6 +13,8 @@ import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.dream.dream_ias.R
+import com.dream.dream_ias.activity.InformationActivity
+import com.dream.dream_ias.activity.testInfo.InstructionActivity
 import com.dream.dream_ias.adapter.BaseAdapter
 import com.dream.dream_ias.apiResponse.MyTestMainFragListRes
 import com.dream.dream_ias.databinding.FragmentUpcomingTestBinding
@@ -101,6 +104,7 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
     }
 
     class UpcomingAdapter : BaseAdapter<MyTestMainFragListRes.Data.Result>() {
+
         @RequiresApi(Build.VERSION_CODES.O)
         override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
             super.onViewAttachedToWindow(holder)
@@ -109,11 +113,21 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                 if (position >= 0 && position < itemCount) {
                     val item = get(position)
                     if (item.testData != null) {
-                        val time = convertTimeStringToMillis(
+                        /*val time = convertTimeStringToMillis(
                             item.testData?.conteststartTime ?: ""
-                        ) - getCurrentMillisSinceStartOfDay()
+                        ) - getCurrentMillisSinceStartOfDay()*/
+                        val time = CommonUtil.epochSecondsToMillis(
+                            get(holder.absoluteAdapterPosition).testData?.conteststartTime ?: ""
+                        ) - System.currentTimeMillis()
                         println("-------timr$time")
-                        if (isTodayDate(item.testData?.startDate ?: "")) {
+
+                        if (time > 0) {
+                            (holder as UpcomingAdapter.OngoingViewHolder).startTimer(
+                                time
+                            )
+                        }
+
+                        /*if (isTodayDate(item.testData?.startDate ?: "")) {
                             (holder as UpcomingAdapter.OngoingViewHolder).startTimer(
                                 time
                             )
@@ -126,7 +140,7 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                                 binding.tvTimeLeft.text =
                                     setFormatDateNew(item.testData?.startDate ?: "")
                             }
-                        }
+                        }*/
                     }
                 }
             } catch (e: Exception) {
@@ -166,18 +180,25 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
             RecyclerView.ViewHolder(binding.root) {
             private var timer: CountDownTimer? = null
             init {
-                /*binding.root.setOnClickListener {
+                binding.tvInformation.setOnClickListener {
                     it.context.startActivity(
                         Intent(
                             it.context,
-                            TestInfoActivity::class.java
-                        ).apply {
-                            if (adapterPosition % 2 == 0)
-                                putExtra(BundleKey.TYPE.name, BundleKey.CONTEST_JOINED.name)
-                            else putExtra(BundleKey.TYPE.name, BundleKey.NOT_JOINED.name)
-                        }
+                            InformationActivity::class.java
+                        )
+                            .putExtra(
+                                "instruction",
+                                get(absoluteAdapterPosition).testData?.instructions
+                            )
+                            .putExtra(
+                                "test_id",
+                                get(absoluteAdapterPosition).testId ?: ""
+                            )
+                            .putExtra("list_size", if (position == 0) position + 1 else position)
+                            .putExtra("examId", get(absoluteAdapterPosition).examId ?: "")
+
                     )
-                }*/
+                }
 
             }
 

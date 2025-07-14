@@ -221,7 +221,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
                         val startTimeMillis =
                             CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
-                        AlarmReceiverNew.setAlarm(
+                        AlarmManagerHelper.setCustomAlarm(
                             this,
                             startTimeMillis,
                             list?.testTitle.toString(),
@@ -238,7 +238,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
                         val startTimeMillis =
                             CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
-                        AlarmReceiverNew.setAlarm(
+                        AlarmManagerHelper.setCustomAlarm(
                             this,
                             startTimeMillis,
                             list?.testTitle.toString(),
@@ -266,7 +266,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
                     val startTimeMillis =
                         CommonUtil.epochSecondsToMillis(list?.conteststartTime?.toString())
-                    AlarmReceiverNew.setAlarm(
+                    AlarmManagerHelper.setCustomAlarm(
                         this,
                         startTimeMillis,
                         list?.testTitle.toString(),
