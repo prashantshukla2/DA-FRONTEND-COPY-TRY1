@@ -5,6 +5,7 @@ import com.dream.dream_ias.activity.kycDocument.PanVerificationRequest
 import com.dream.dream_ias.apiResponse.*
 import com.dream.dream_ias.apiResponse.leaderBoard.ChildLeaderBoardList
 import com.dream.dream_ias.apiResponse.leaderBoard.ContestMainLeaderBoardRes
+import com.dream.dream_ias.apiResponse.leaderBoard.NewLeaderboardModel
 import com.dream.dream_ias.apiResponse.plan.AddPlanHomeRes
 import com.dream.dream_ias.apiResponse.plan.HomePlanRes
 import com.dream.dream_ias.apiResponse.plan.SideSubscriptionRes
@@ -209,7 +210,7 @@ interface Api {
         @Header("Authorization") auth: String,
         @Query("contestId") contestId: String,
         @Query("testId") testId: String
-    ): Response<ContestMainLeaderBoardRes?>
+    ): Response<NewLeaderboardModel?>
 
     @GET(Constants.SUB)
     suspend fun subscriptionSideList(

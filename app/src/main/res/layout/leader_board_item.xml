@@ -7,7 +7,7 @@
     android:layout_marginVertical="8dp"
     app:cardCornerRadius="16dp"
     app:cardBackgroundColor="#FFF5E8"
-    android:layout_height="wrap_content">
+    android:layout_height="@dimen/_50sdp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
