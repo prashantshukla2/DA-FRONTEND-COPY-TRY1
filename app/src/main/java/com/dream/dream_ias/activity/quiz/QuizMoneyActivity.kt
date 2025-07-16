@@ -539,7 +539,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                     hashMap.put("marks", list[absoluteAdapterPosition].marks ?: 0)
                     hashMap.put("iscorrect", isCorrect)
                     hashMap.put("queAns", selectedText)
-                    hashMap.put("answerSelectedAt", answerTime)
+                    hashMap.put("answerSelectedAt", questionTimeLimit - answerTime)
                     Log.d("socket", "AnswerEventHindi: ${hashMap}`")
                     mSocket?.emit(SocketConstants.EVENT_MESSAGE, hashMap)
                 } else {
@@ -568,7 +568,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                     hashMap.put("marks", list[absoluteAdapterPosition].marks ?: 0)
                     hashMap.put("iscorrect", isCorrect)
                     hashMap.put("queAns", selectedText)
-                    hashMap.put("answerSelectedAt", answerTime)
+                    hashMap.put("answerSelectedAt", questionTimeLimit - answerTime)
                     Log.d("socket", "AnswerEventEnglish: ${hashMap}`")
                     mSocket?.emit(SocketConstants.EVENT_MESSAGE, hashMap)
                 }

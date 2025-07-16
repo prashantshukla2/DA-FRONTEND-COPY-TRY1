@@ -78,7 +78,8 @@ import kotlinx.coroutines.launch
  *
  * @see closeDrawer
  * */
-class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
+class
+HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
     PaymentResultListener {
     private lateinit var dialog: Dialog
     private var drwlist = ArrayList<DrawerModel>()
