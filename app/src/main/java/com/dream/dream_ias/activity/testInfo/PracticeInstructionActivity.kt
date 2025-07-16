@@ -75,6 +75,7 @@ class PracticeInstructionActivity : BaseActivity<ActivityPracticeIntructionBindi
                     if (it.value?.status == Constants.SUCCESS) {
                         list.clear()
                         list.addAll(it.value.data?.result!!)
+                        id = list[0]._id ?: ""
                         binding.tvTittle.text = list[0].testData?.testTitle ?: ""
                         binding.tvTitle.text = list[0].testData?.testTitle ?: ""
                         binding.tvSubTitle.text =
