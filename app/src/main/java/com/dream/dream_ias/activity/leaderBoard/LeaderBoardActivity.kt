@@ -11,7 +11,6 @@ import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.BaseActivity
 import com.dream.dream_ias.adapter.leaderBoard.LeaderBoardAdapter
 import com.dream.dream_ias.adapter.leaderBoard.PracticeLeaderBoardAdapter
-import com.dream.dream_ias.apiResponse.leaderBoard.ContestMainLeaderBoardRes
 import com.dream.dream_ias.apiResponse.leaderBoard.Leaderboard
 import com.dream.dream_ias.databinding.ActivityLeaderBoardBinding
 import com.dream.dream_ias.util.App
@@ -34,9 +33,10 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
     private var dreamlist: ArrayList<Leaderboard>? = ArrayList()
     private var absenteelist: ArrayList<Leaderboard>? = ArrayList()
     private var userId: String = ""
-    private var practiceList = ArrayList<ContestMainLeaderBoardRes.Data>()
     lateinit var allMembersAdapter: LeaderBoardAdapter
     lateinit var absenteesAdapter: LeaderBoardAdapter
+    // Re-add practiceList for practice leaderboard only
+    private var practiceList = ArrayList<com.dream.dream_ias.apiResponse.leaderBoard.ContestMainLeaderBoardRes.Data>()
 
 
     override fun getLayout(): ActivityLeaderBoardBinding {
@@ -82,75 +82,42 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
                     Log.d("TAG", "observer: Loading")
                     Loaders.show(this)
                 }
-
                 is Resource.Success -> {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
-                        it.value.data?.let { leaderboardData ->
-                            userId = App.app.prefManager.userDetail?._id ?: ""
-                            list?.clear()
-                            leaderboardData.leaderboard?.let { Memberslist ->
-                                list?.addAll(
-                                    Memberslist
-                                )
-                            }
-
-                            dreamlist?.clear()
-                            leaderboardData.dreamCandidates?.let { dreamData ->
-                                dreamlist?.addAll(
-                                    dreamData
-                                )
-                            }
-
-                            absenteelist?.clear()
-                            leaderboardData.absentees?.let { absentData ->
-                                absenteelist?.addAll(
-                                    absentData
-                                )
-                            }
-
-                            list?.find { it.userId == userId }?.let { user ->
-                                binding.itserfRankCl.wonAmountTv.text =
-                                    "Won ₹ " + user.prize?.toString() ?: "0"
-                                binding.itserfRankCl.textView68.text = user.userData?.fullName ?: ""
-                                binding.itserfRankCl.textView70.text =
-                                    user.ranking?.toString() ?: ""
-                                binding.itserfRankCl.pointsTv.text =
-                                    user.totalScore?.toString() ?: ""
-                                Glide.with(this).load(user.userData?.image ?: "")
-                                    .into(binding.itserfRankCl.imageView31)
-                            }
-
-                            if (prizeType == "dreamcandidate") {
-                                binding.dreamAspirantSection.visibility = View.VISIBLE
-                                if (dreamlist?.isNotEmpty() == true) {
-                                    binding.dreamAspirantRecycler.visibility = View.VISIBLE
-                                    binding.noDreamAspirantMsg.visibility = View.GONE
-                                    binding.dreamAspirantRecycler.layoutManager =
-                                        LinearLayoutManager(this)
-                                    val dreamAdapter =
-                                        LeaderBoardAdapter(this, dreamlist!!, false)
-                                    binding.dreamAspirantRecycler.adapter = dreamAdapter
-                                    dreamAdapter.notifyDataSetChanged()
-                                } else {
-                                    binding.dreamAspirantRecycler.visibility = View.GONE
-                                    binding.noDreamAspirantMsg.visibility = View.VISIBLE
-                                }
+                        val data = it.value.data
+                        list?.clear()
+                        dreamlist?.clear()
+                        absenteelist?.clear()
+                        data?.leaderboard?.let { l -> list?.addAll(l) }
+                        data?.dreamCandidates?.let { d -> dreamlist?.addAll(d) }
+                        data?.absentees?.let { a -> absenteelist?.addAll(a) }
+                        // Now update adapters/UI as needed
+                        if (prizeType == "dreamcandidate") {
+                            binding.dreamAspirantSection.visibility = View.VISIBLE
+                            if (dreamlist?.isNotEmpty() == true) {
+                                binding.dreamAspirantRecycler.visibility = View.VISIBLE
+                                binding.noDreamAspirantMsg.visibility = View.GONE
+                                binding.dreamAspirantRecycler.layoutManager =
+                                    LinearLayoutManager(this)
+                                val dreamAdapter =
+                                    LeaderBoardAdapter(this, dreamlist!!, false)
+                                binding.dreamAspirantRecycler.adapter = dreamAdapter
+                                dreamAdapter.notifyDataSetChanged()
                             } else {
-                                binding.dreamAspirantSection.visibility = View.GONE
+                                binding.dreamAspirantRecycler.visibility = View.GONE
+                                binding.noDreamAspirantMsg.visibility = View.VISIBLE
                             }
-
-                            val filteredList = list?.filter { it.userId != userId }
-                                ?.sortedBy { dataItem -> dataItem.ranking }
-
-                            allMembersAdapter =
-                                LeaderBoardAdapter(this, ArrayList(filteredList ?: emptyList()), false)
-                            binding.rcy.layoutManager = LinearLayoutManager(this)
-                            binding.rcy.adapter = allMembersAdapter
-
-                            setLeaderboardList(true)
-
+                        } else {
+                            binding.dreamAspirantSection.visibility = View.GONE
                         }
+                        val filteredList = list?.filter { it.userId != userId }
+                            ?.sortedBy { dataItem -> dataItem.ranking }
+                        allMembersAdapter =
+                            LeaderBoardAdapter(this, ArrayList(filteredList ?: emptyList()), false)
+                        binding.rcy.layoutManager = LinearLayoutManager(this)
+                        binding.rcy.adapter = allMembersAdapter
+                        setLeaderboardList(true)
                     } else {
                         Loaders.hide()
                         CommonUtil.showSnackBar(
@@ -160,12 +127,10 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
                         )
                     }
                 }
-
                 is Resource.Failure -> {
                     Loaders.hide()
                     ErrorUtil.handlerGeneralError(binding.root, it.throwable)
                 }
-
                 else -> {
                     Loaders.hide()
                     CommonUtil.showSnackBar(
