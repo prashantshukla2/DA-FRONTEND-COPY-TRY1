@@ -322,11 +322,12 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
                         it.value?.data?.let { contests ->
+                            // Set contestId from the first contest in the list
+                            contestId = contests.getOrNull(0)?.contestId ?: ""
                             // For now, we'll set a default state since Contest model doesn't have isPrizeWinning
                             // The overall performance will be updated when individual contest results are loaded
                             hasWonAnyContest = false
                             updateOverallPerformanceCard(hasWonAnyContest, 0)
-                            
                             setupTabLayout(contests) // Pass the entire list of contests
                         }
                     } else {
@@ -589,10 +590,15 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
         }
         binding.btnViewLeaderBoard.setOnClickListener {
-            startActivity(
-                Intent(this, LeaderBoardActivity::class.java).putExtra("from", from)
-                    .putExtra("contestId", contestId).putExtra("testId", testId)
-            )
+            // Defensive check for contestId and testId
+            if (!contestId.isNullOrEmpty() && !testId.isNullOrEmpty()) {
+                startActivity(
+                    Intent(this, LeaderBoardActivity::class.java).putExtra("from", from)
+                        .putExtra("contestId", contestId).putExtra("testId", testId)
+                )
+            } else {
+                Toast.makeText(this, "Contest ID or Test ID is missing!", Toast.LENGTH_SHORT).show()
+            }
         }
         binding.btnContinue.setOnClickListener {
             startActivity(
