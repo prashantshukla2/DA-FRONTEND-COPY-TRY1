@@ -41,9 +41,9 @@ class LeaderBoardAdapter(
                 ContextCompat.getDrawable(con, R.drawable.dark_orange_stroke_light_yellow_bg)
         }
 
-        Glide.with(con).load(list[position].userData?.image ?: "")
+        Glide.with(con).load(list[position].userData?.firstOrNull()?.image ?: "")
             .into(holder.mView.imageView31)
-        holder.mView.textView68.text = list[position].userData?.fullName ?: ""
+        holder.mView.textView68.text = list[position].userData?.firstOrNull()?.fullName ?: ""
 //        holder.mView.textView69.text = "${list[position].totalScore ?: 0} Score"
         if (!isAbsentee) {
             holder.mView.pointsCv.visibility = View.VISIBLE
