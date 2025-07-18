@@ -185,7 +185,7 @@ data class Leaderboard(
     @SerializedName("updatedAt")
     val updatedAt: String?,
     @SerializedName("userData")
-    val userData: UserData?,
+    val userData: List<UserData>?,
     @SerializedName("userId")
     val userId: String?,
     @SerializedName("__v")
