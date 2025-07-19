@@ -36,6 +36,7 @@ import com.dream.dream_ias.activity.socket.SocketConstants.START_CONTEST_RESULTS
 import com.dream.dream_ias.activity.socket.SocketConstants.TEST_ID
 import com.dream.dream_ias.activity.socket.SocketConstants.USER_ID
 import com.dream.dream_ias.adapter.BaseAdapter
+import com.dream.dream_ias.apiResponse.AnswerModel
 import com.dream.dream_ias.apiResponse.DetailsQuestionList
 import com.dream.dream_ias.apiResponse.StartResult
 import com.dream.dream_ias.databinding.ActivityQuizMoneyBinding
@@ -69,6 +70,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
     var startTime = 0L
     var questionTimeLimit = 0
     var answerTime = 0
+    private var answerDataList: MutableList<AnswerModel> = mutableListOf()
 
     override fun getLayout(): ActivityQuizMoneyBinding {
         return ActivityQuizMoneyBinding.inflate(layoutInflater)
@@ -86,10 +88,10 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
         super.onCreate(savedInstanceState)
         // questionAdapter = QuestionsAdapter(::answerClicked)
         try {
-            contestId = intent.getStringExtra("contestId")?:""
+            contestId = intent.getStringExtra("contestId") ?: ""
             userId = App.app.prefManager.userId
             //testId = App.app.prefManager.testId
-            testId = intent.getStringExtra("testId")?:""
+            testId = intent.getStringExtra("testId") ?: ""
             if (testId.isNotEmpty()) {
                 App.app.prefManager.removeScheduledAlarmTestId(testId)
             }
@@ -124,8 +126,8 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                 }
             }
             back()
-        }catch (e:Exception){
-            Log.e("CatchException", "${this::class.java.simpleName} "+e.message)
+        } catch (e: Exception) {
+            Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
 
         }
     }
@@ -189,18 +191,21 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                     if (it.value?.status == Constants.SUCCESS) {
                         list.clear()
                         if (it.value.data?.result?.get(0)?.questionsData != null) {
-                           val  start= CommonUtil.convertDateeeeeToMilliseconds(it.value?.data?.result?.get(0)?.testData?.startDate?:"" , it.value.data?.result?.get(0)?.testData?.teststartTime?:"")
-                            startTime = start.plus(2*60*1000)
+                            val start = CommonUtil.convertDateeeeeToMilliseconds(
+                                it.value?.data?.result?.get(0)?.testData?.startDate ?: "",
+                                it.value.data?.result?.get(0)?.testData?.teststartTime ?: ""
+                            )
+                            startTime = start.plus(2 * 60 * 1000)
                             list.addAll(it.value.data?.result?.get(0)?.questionsData?.testQues!!)
                             questionAdapter.set(list)
 //                            binding.tvProgressEnd.text =
 //                                list.size.toString()
-                            questionTimeLimit = list.get(0).timeforContest?.toInt()?:0
+                            questionTimeLimit = list.get(0).timeforContest?.toInt() ?: 0
                             binding.tvtotalQuestion.text = list.size.toString()
                             // binding.progressIndicatorQuestion.max = list.size
-                            var time = list.size* list.get(0).timeforContest?.toInt()!! ?:1
-                            var totalTime = startTime.plus(2*60*1000)+time*1000
-                                startTimer()
+                            var time = list.size * list.get(0).timeforContest?.toInt()!! ?: 1
+                            var totalTime = startTime.plus(2 * 60 * 1000) + time * 1000
+                            startTimer()
 
                             //changeProgress()
                             App.app.prefManager.pdfSolution =
@@ -252,8 +257,10 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
     }
 
     fun getRemainingTime(quizStartTime: Long): String {
-        val elapsedTime = (System.currentTimeMillis() - quizStartTime) / 1000 // Convert milliseconds to seconds
-        val remainingTime = questionTimeLimit - (elapsedTime % questionTimeLimit).toInt() // Remaining time in current question
+        val elapsedTime =
+            (System.currentTimeMillis() - quizStartTime) / 1000 // Convert milliseconds to seconds
+        val remainingTime =
+            questionTimeLimit - (elapsedTime % questionTimeLimit).toInt() // Remaining time in current question
 
         val minutes = remainingTime / 60
         val seconds = remainingTime % 60
@@ -270,7 +277,10 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
         Handler(Looper.getMainLooper()).postDelayed({
             dialog.dismiss()
             //startActivity(ResultsActivity.getIntent(this, false, isWon ))
-            startActivity(Intent(this , ResultsActivity::class.java).putExtra("testId" , testId).putExtra("from", "tests"))
+            startActivity(
+                Intent(this, ResultsActivity::class.java).putExtra("testId", testId)
+                    .putExtra("from", "tests")
+            )
 //            isWon = !isWon
             finish()
         }, 8000)
@@ -302,10 +312,12 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
     }
 
     private fun startTimer() {
-        var time = (list.get(currentPosition).timeforContest.toString() + "000").toLong()
+        val currentMillis = System.currentTimeMillis()
+//        var time = (list.get(currentPosition).timeforContest.toString() + "000").toLong()
+        var time = (list.get(currentPosition).epochEndTime ?: currentMillis).minus(currentMillis)
 
-       // val totalTime = list.get(0).timeforContest?.toInt()?:1*list.size
-       // currentPosition = getCurrentQuestionIndex(list.size , startTime)
+        // val totalTime = list.get(0).timeforContest?.toInt()?:1*list.size
+        // currentPosition = getCurrentQuestionIndex(list.size , startTime)
         // current timer vari
         timer?.cancel()
         timer = object : CountDownTimer(time, 1000L) {
@@ -317,7 +329,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                     // binding.tvTimeRemaining.text = "${timeLeft / 1000}s"
                     binding.tvTitle.text = "${timeLeft / 1000}s"
                     binding.tvStartQuestion.text = "${((currentPosition + 1))} /"
-                    answerTime=timeLeft.div(1000).toInt()
+                    answerTime = timeLeft.div(1000).toInt()
                 } catch (exception: Exception) {
                     exception.printStackTrace()
                 }
@@ -344,7 +356,6 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
         }
         timer?.start()
     }
-
 
 
     inner class QuestionsAdapter() :
@@ -530,6 +541,12 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                         "d" -> list[absoluteAdapterPosition].questionInHin?.option4 ?: ""
                         else -> ""
                     }
+                    val currentMillis = System.currentTimeMillis()
+                    val timeMillis =
+                        (list.get(absoluteAdapterPosition).epochEndTime ?: currentMillis).minus(
+                            currentMillis
+                        )
+                    val totalTime = (list.get(absoluteAdapterPosition).timeforContest?.toLongOrNull() ?: 0).times(1000)
                     val hashMap = JSONObject()
                     hashMap.put("userId", userId)
                     hashMap.put("startTestId", startTestId)
@@ -540,8 +557,28 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                     hashMap.put("iscorrect", isCorrect)
                     hashMap.put("queAns", selectedText)
                     hashMap.put("answerSelectedAt", questionTimeLimit - answerTime)
-                    Log.d("socket", "AnswerEventHindi: ${hashMap}`")
-                    mSocket?.emit(SocketConstants.EVENT_MESSAGE, hashMap)
+
+                    answerDataList.add(
+                        AnswerModel(
+                            userId,
+                            startTestId,
+                            absoluteAdapterPosition + 1,
+                            selectionAns,
+                            list[absoluteAdapterPosition].questionInHin?.question,
+                            list[absoluteAdapterPosition].marks ?: 0,
+                            isCorrect,
+                            selectedText,
+                            timeMillis,
+                            totalTime
+                        )
+                    )
+
+                    /*  Log.d(
+                          "socket", "AnswerEventHindi: ${hashMap}`"
+                      )*/
+                    Log.d("socket", "AnswerEventEnglish: ${Gson().toJson(answerDataList)}`")
+
+                    mSocket?.emit(SocketConstants.EVENT_MESSAGE, answerDataList)
                 } else {
                     val selectionAns =
                         if (binding.linearLayout3.isSelected) "a" else if (binding.main2.isSelected) "b" else if (binding.main3.isSelected) "c" else "d"
@@ -559,6 +596,12 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                         "d" -> list[absoluteAdapterPosition].questionInEng?.option4 ?: ""
                         else -> ""
                     }
+                    val currentMillis = System.currentTimeMillis()
+                    val timeMillis =
+                        (list.get(absoluteAdapterPosition).epochEndTime ?: currentMillis).minus(
+                            currentMillis
+                        )
+                    val totalTime = (list.get(absoluteAdapterPosition).timeforContest?.toLongOrNull() ?: 0).times(1000)
                     val hashMap = JSONObject()
                     hashMap.put("userId", userId)
                     hashMap.put("startTestId", startTestId)
@@ -569,8 +612,25 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                     hashMap.put("iscorrect", isCorrect)
                     hashMap.put("queAns", selectedText)
                     hashMap.put("answerSelectedAt", questionTimeLimit - answerTime)
-                    Log.d("socket", "AnswerEventEnglish: ${hashMap}`")
-                    mSocket?.emit(SocketConstants.EVENT_MESSAGE, hashMap)
+//                    Log.d("socket", "AnswerEventEnglish: ${hashMap}`")
+
+                    answerDataList.add(
+                        AnswerModel(
+                            userId,
+                            startTestId,
+                            absoluteAdapterPosition + 1,
+                            selectionAns,
+                            list[absoluteAdapterPosition].questionInHin?.question,
+                            list[absoluteAdapterPosition].marks ?: 0,
+                            isCorrect,
+                            selectedText,
+                            timeMillis,
+                            totalTime
+                        )
+                    )
+                    Log.d("socket", "AnswerEventEnglish: ${Gson().toJson(answerDataList)}`")
+
+                    mSocket?.emit(SocketConstants.EVENT_MESSAGE, answerDataList)
                 }
 
             }
@@ -650,8 +710,8 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
         super.onResume()
         try {
             connectSocket()
-        }catch (e:Exception){
-            Log.e("CatchException", "${this::class.java.simpleName} "+e.message)
+        } catch (e: Exception) {
+            Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
 
         }
 

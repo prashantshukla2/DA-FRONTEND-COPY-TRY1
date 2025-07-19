@@ -210,6 +210,15 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                             //App.app.prefManager.contesntTime = ((time - time1).toString())
                             App.app.prefManager.liveStreamLink = list[0].liveStreamingLink ?: ""
                             App.app.prefManager.contestName = list[0].testTitle ?: ""
+
+                            val currentMillis = System.currentTimeMillis()
+                            Log.e(
+                                "sockett", "${
+                                    (list.get(0).questionsData?.testQues?.get(0)?.epochEndTime ?: currentMillis).minus(
+                                        currentMillis
+                                    )
+                                }"
+                            )
                         } else {
                             shortToast("Data Not Found!!")
                         }
