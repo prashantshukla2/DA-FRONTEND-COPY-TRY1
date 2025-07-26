@@ -709,7 +709,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
     override fun onResume() {
         super.onResume()
         try {
-            connectSocket()
+//            connectSocket()
         } catch (e: Exception) {
             Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
 

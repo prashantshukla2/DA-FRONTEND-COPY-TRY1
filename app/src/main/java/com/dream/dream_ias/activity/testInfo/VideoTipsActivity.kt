@@ -18,6 +18,9 @@ import android.widget.Toast
 import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.BaseActivity
 import com.dream.dream_ias.activity.quiz.QuizMoneyActivity
+import com.dream.dream_ias.activity.socket.SocketCallbacks
+import com.dream.dream_ias.activity.socket.SocketConnection
+import com.dream.dream_ias.activity.socket.SocketConstants
 import com.dream.dream_ias.databinding.ActivityVideoTipsBinding
 import com.dream.dream_ias.util.App
 import com.dream.dream_ias.util.CommonUtil
@@ -28,8 +31,12 @@ import com.google.android.exoplayer2.Player
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import java.text.DecimalFormat
 import java.text.NumberFormat
+import com.google.gson.Gson
+import com.dream.dream_ias.apiResponse.StartResult
+import io.socket.client.Socket
+import org.json.JSONObject
 
-class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
+class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>(), SocketCallbacks {
     private var timer: CountDownTimer? = null
     private var timer1: CountDownTimer? = null
     var simpleExoPlayer: ExoPlayer? = null
@@ -51,6 +58,10 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
     var testId = ""
     private var scheduledRunnable: Runnable? = null
     private val handler = Handler(Looper.getMainLooper())
+    private var mSocket: Socket? = null
+    private var userId: String = ""
+    private var questionId: String = ""
+    private var startTestId: String = ""
 
 
     override fun getLayout(): ActivityVideoTipsBinding {
@@ -292,6 +303,7 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
 
 
     private fun startTenSecondTimer(time: Long) {
+        connectSocket()
         binding.progressBar.visibility = View.VISIBLE
         binding.videoView.visibility = View.GONE
         binding.timerTv.visibility = View.VISIBLE
@@ -516,6 +528,69 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
         super.onStop()
         scheduledRunnable?.let { handler.removeCallbacks(it) }
 
+    }
+
+    // Add socket connection logic
+    private fun connectSocket() {
+        try {
+            mSocket = SocketConnection.connectSocket(this)
+            if (mSocket?.connected() != true) {
+                mSocket?.connect()
+                val `object` = JSONObject()
+                `object`.put(SocketConstants.ROOM_ID, contestId)
+                `object`.put(SocketConstants.CONTEST_ID, contestId)
+                `object`.put(SocketConstants.USER_ID, userId)
+                `object`.put(SocketConstants.QUESTION_ID, questionId)
+                `object`.put(SocketConstants.TEST_ID, testId)
+                Log.d("socket", "connectSocket: $`object`")
+                mSocket?.emit(SocketConstants.EVENT_ROOM_JOIN, `object`)
+            }
+        } catch (e: Exception) {
+            Log.e("TAG", "connectSocket: ${e.printStackTrace()}")
+            e.printStackTrace()
+        }
+    }
+
+    // Add socket callback methods
+    override fun onConnect(vararg args: Any?) {
+        Log.d("TAG", "onConnect: .......")
+    }
+
+    override fun onDisconnect(vararg args: Any?) {
+        Log.d("TAG", "onDisconnect: ..........")
+    }
+
+    override fun onConnectError(vararg args: Any?) {
+        Log.e("TAG", "onConnectError:" + args[0].toString())
+    }
+
+    override fun onRoomJoin(vararg args: Any?) {
+        Log.d("TAG", "onRoomJoin: .............. "+args[0].toString())
+        val `object` = JSONObject()
+        `object`.put(SocketConstants.ROOM_ID, contestId)
+        `object`.put(SocketConstants.CONTEST_ID, contestId)
+        `object`.put(SocketConstants.USER_ID, userId)
+        `object`.put(SocketConstants.QUESTION_ID, questionId)
+        `object`.put(SocketConstants.TEST_ID, testId)
+        Log.d("socket", "RessultsSocket: $`object`")
+        mSocket?.emit(SocketConstants.START_CONTEST_RESULTS, `object`)
+    }
+
+    override fun onMessage(vararg args: Any?) {
+        Log.e("TAG", "onMessage: ........." + args[0].toString())
+    }
+
+    override fun onRoomLeave(vararg args: Any?) {
+        Log.d("TAG", "onRoomLeave: ........." + args[0].toString())
+    }
+
+    override fun onStartResults(vararg args: Any?) {
+        Log.d("SOCKET_QUESTIONS", "onStartResults: ${args[0].toString()}")
+        val json = args[0].toString()
+        if (json.isNotEmpty()) {
+            val resultData = Gson().fromJson<StartResult>(json, StartResult::class.java)
+            startTestId = resultData.data?._id ?: ""
+        }
     }
 
 }
