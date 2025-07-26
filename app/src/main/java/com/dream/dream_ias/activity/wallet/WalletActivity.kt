@@ -23,15 +23,17 @@ import com.dream.dream_ias.viewModel.AuthViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.google.android.material.tabs.TabLayoutMediator
+import com.dream.dream_ias.adapter.WalletTabAdapter
+import com.dream.dream_ias.fragments.WalletTabFragment
 
 class WalletActivity : BaseActivity<ActivityWalletBinding>() {
 
     private val viewModel: AuthViewModel by viewModels()
-    private val adapter: WalletAdapter by lazy {
-        WalletAdapter(this)
-    }
+    private lateinit var tabAdapter: WalletTabAdapter
     private var wallet_amt: Int = 0
     private var winngsAmount = 0
+    
     override fun getLayout(): ActivityWalletBinding {
         return ActivityWalletBinding.inflate(layoutInflater)
     }
@@ -41,7 +43,6 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
         try {
             initView()
             listener()
-
             observer()
         } catch (e: Exception) {
             Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
@@ -56,8 +57,22 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
     }
 
     private fun initView() {
-        binding.rcy.layoutManager = LinearLayoutManager(this)
-        binding.rcy.adapter = adapter
+        setupTabs()
+    }
+    
+    private fun setupTabs() {
+        tabAdapter = WalletTabAdapter(this)
+        binding.viewPager.adapter = tabAdapter
+        
+        TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
+            tab.text = when (position) {
+                0 -> "Deposits"
+                1 -> "Winnings"
+                2 -> "Entry Fee"
+                3 -> "Withdraw"
+                else -> ""
+            }
+        }.attach()
     }
 
     @SuppressLint("SetTextI18n")
@@ -68,17 +83,6 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
                 is Resource.Success -> {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
-                        Loaders.hide()
-                        if (!it.value.data.data.isNullOrEmpty()) {
-                            adapter.set(it.value.data.data)
-                            binding.rcy.visibility = View.VISIBLE
-                            binding.llNoTransactions.visibility = View.GONE
-
-                        } else {
-                            binding.rcy.visibility = View.GONE
-                            binding.llNoTransactions.visibility = View.VISIBLE
-
-                        }
                         val totalAmount = (it.value.data?.totalAmount?.getOrNull(0)?.amount?.toInt()
                             ?: 0) + (it.value.data?.totalAmount?.getOrNull(1)?.amount?.toInt() ?: 0)
                         binding.textView16.text = "₹ $totalAmount"
@@ -86,12 +90,10 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
                         val totalAmountList = it.value.data?.totalAmount ?: emptyList()
                         App.app.prefManager.wallect_amt = totalAmount
 
-
                         binding.winningAmountTv.text = "₹ ${it.value.data.totalAmount[1].amount}"
                         binding.depositAmountTv.text = "₹ ${it.value.data.totalAmount[0].amount}"
                         wallet_amt =  it.value.data.totalAmount[0].amount?.toInt()?: 0
                         winngsAmount = it.value.data.totalAmount[1].amount?.toInt()?: 0
-
 
                     } else {
                         Loaders.hide()
@@ -156,11 +158,11 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
         binding.imageView5.setOnClickListener {
             finish()
         }
-        binding.tvFilter.setOnClickListener {
-            FilterWalletBottomSheet().apply {
-                show(this@WalletActivity.supportFragmentManager, FilterWalletBottomSheet.TAG)
-            }
-        }
+       /* binding.tvFilter.setOnClickListener {
+            // For now, we can show a simple filter dialog or remove this functionality
+            // since tabs now provide the filtering
+            shortToast("Filter functionality can be added here if needed")
+        }*/
     }
 
     private fun showAlertDialog() {
