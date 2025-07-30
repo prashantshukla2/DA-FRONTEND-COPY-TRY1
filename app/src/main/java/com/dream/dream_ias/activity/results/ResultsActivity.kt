@@ -475,16 +475,17 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
         // Trigger the API call for the first tab
         val token = App.app.prefManager.loginData?.jwtToken.toString()
-        viewModel._getMyContestCompletedResult(token, tests[0].contestId)
+        viewModel._getMyContestCompletedResult(token, tests[0].contestId, tests[0].testId)
 
         binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
                 val selectedIndex = tab?.position ?: 0
                 val selectedTestId = tests[selectedIndex].contestId
+                val selectedContestId = tests[selectedIndex].testId
                 val token = App.app.prefManager.loginData?.jwtToken.toString()
 
                 // Call API with selected testId
-                viewModel._getMyContestCompletedResult(token, selectedTestId)
+                viewModel._getMyContestCompletedResult(token, selectedContestId,selectedTestId)
             }
 
             override fun onTabUnselected(tab: TabLayout.Tab?) {}

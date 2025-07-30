@@ -188,12 +188,12 @@ class AuthViewModel : ViewModel() {
     private val _getMyContestCompletedResultList: MutableLiveData<Resource<NewContestResults?>?> =
         MutableLiveData()
     val _getMyContestCompletedResultLiveData: MutableLiveData<Resource<NewContestResults?>?> get() = _getMyContestCompletedResultList
-    fun _getMyContestCompletedResult(token: String, contestId: String) {
+    fun _getMyContestCompletedResult(token: String, contestId: String, testId: String) {
         viewModelScope.launch {
             _getMyContestCompletedResultList.value = Resource.Loading
             try {
                 _getMyContestCompletedResultList.value =
-                    AuthRepository.getCompletedTestResult(token,  contestId)
+                    AuthRepository.getCompletedTestResult(token,  contestId, testId)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }
