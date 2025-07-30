@@ -105,7 +105,8 @@ interface Api {
     @GET("user/contest/test_contest_result")
     suspend fun getCompletedTestResult(
         @Header("Authorization") auth: String,
-        @Query("contestId") contestId: String
+        @Query("contestId") contestId: String,
+        @Query("testId") testId: String
     ):Response<NewContestResults>
 
 
