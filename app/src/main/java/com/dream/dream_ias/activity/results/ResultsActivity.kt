@@ -229,11 +229,17 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
                 is Resource.Failure -> {
                     Loaders.hide()
+                    Log.e("API_DEBUG", "=== ResultsActivity: API Failure Response ===")
+                    Log.e("API_DEBUG", "Failure throwable: ${it.throwable}")
+                    Log.e("API_DEBUG", "Failure message: ${it.throwable?.message}")
                     ErrorUtil.handlerGeneralError(binding.root, it.throwable)
                 }
 
                 is Resource.Error -> {
                     Loaders.hide()
+                    Log.e("API_DEBUG", "=== ResultsActivity: API Error Response ===")
+                    Log.e("API_DEBUG", "Error throwable: ${it.throwable}")
+                    Log.e("API_DEBUG", "Error message: ${it.throwable?.getError(this)?.message}")
                     CommonUtil.showSnackBar(
                         this,
                         it.throwable?.getError(this)?.message.toString(),
@@ -260,6 +266,19 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                 is Resource.Success -> {
                     Loaders.hide()
                     stopPolling()
+                    Log.d("API_DEBUG", "=== ResultsActivity: API Success Response ===")
+                    Log.d("API_DEBUG", "Response status: ${it.value?.status}")
+                    Log.d("API_DEBUG", "Response message: ${it.value?.message}")
+                    Log.d("API_DEBUG", "Data size: ${it.value?.data?.size}")
+                    it.value?.data?.get(0)?.let { contestResult ->
+                        Log.d("API_DEBUG", "First contest result:")
+                        Log.d("API_DEBUG", "  - ContestId: ${contestResult.contestId}")
+                        Log.d("API_DEBUG", "  - TestId: ${contestResult.testId}")
+                        Log.d("API_DEBUG", "  - TotalScore: ${contestResult.totalScore}")
+                        Log.d("API_DEBUG", "  - Ranking: ${contestResult.ranking}")
+                        Log.d("API_DEBUG", "  - Prize: ${contestResult.prize}")
+                        Log.d("API_DEBUG", "  - IsPrizeWinning: ${contestResult.isPrizeWinning}")
+                    }
                     try {
                         listanswer.clear()
                         it.value?.data?.get(0)?.answers?.let { it1 -> listanswer.addAll(it1) }
@@ -339,6 +358,16 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             // The overall performance will be updated when individual contest results are loaded
                             hasWonAnyContest = false
                             updateOverallPerformanceCard(hasWonAnyContest, 0)
+                            
+                            Log.d("API_DEBUG", "=== ResultsActivity: Contest list received ===")
+                            Log.d("API_DEBUG", "Number of contests: ${contests.size}")
+                            contests.forEachIndexed { index, contest ->
+                                Log.d("API_DEBUG", "Contest $index:")
+                                Log.d("API_DEBUG", "  - testId: ${contest.testId}")
+                                Log.d("API_DEBUG", "  - contestId: ${contest.contestId}")
+                                Log.d("API_DEBUG", "  - testTitle: ${contest.testTitle}")
+                                Log.d("API_DEBUG", "  - contestStatus: ${contest.contestStatus}")
+                            }
 
                             setupTabLayout(contests) // Pass the entire list of contests
                         }
@@ -489,18 +518,34 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
         // Trigger the API call for the first tab
         val token = App.app.prefManager.loginData?.jwtToken.toString()
+        Log.d("API_DEBUG", "=== ResultsActivity: Initial API call ===")
+        Log.d("API_DEBUG", "Token: ${token.take(10)}...")
+        Log.d("API_DEBUG", "First test contestId: ${tests[0].contestId}")
+        Log.d("API_DEBUG", "First test testId: ${tests[0].testId}")
+        Log.d("API_DEBUG", "Tests array size: ${tests.size}")
+        Log.d("API_DEBUG", "Tests array: ${tests.map { "testId: ${it.testId}, contestId: ${it.contestId}" }}")
 //        viewModel._getMyContestCompletedResult(token, tests[0].contestId)
-        startPolling(token, tests[0].contestId)
+        startPolling(token, tests[0].contestId, tests[0].testId)
         binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
+                Log.d("API_DEBUG", "=== ResultsActivity: Tab selected ===")
+                Log.d("API_DEBUG", "Tab position: ${tab?.position}")
                 stopPolling()
                 val selectedIndex = tab?.position ?: 0
-                val selectedTestId = tests[selectedIndex].contestId
+                val selectedContest = tests[selectedIndex]
+                val selectedContestId = selectedContest.contestId
+                val selectedTestId = selectedContest.testId
                 val token = App.app.prefManager.loginData?.jwtToken.toString()
+                
+                Log.d("API_DEBUG", "Selected index: $selectedIndex")
+                Log.d("API_DEBUG", "Selected contest contestId: $selectedContestId")
+                Log.d("API_DEBUG", "Selected contest testId: $selectedTestId")
+                Log.d("API_DEBUG", "Tests array size: ${tests.size}")
+                Log.d("API_DEBUG", "Tests array: ${tests.map { "testId: ${it.testId}, contestId: ${it.contestId}" }}")
 
-                // Call API with selected testId
+                // Call API with selected contestId and testId
 //                viewModel._getMyContestCompletedResult(token, selectedTestId)
-                startPolling(token, selectedTestId)
+                startPolling(token, selectedContestId, selectedTestId)
             }
 
             override fun onTabUnselected(tab: TabLayout.Tab?) {}
@@ -508,7 +553,18 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         })
     }
 
-    private fun startPolling(token: String, selectedTestId: String) {
+    private fun startPolling(token: String, contestId: String, testId: String) {
+        Log.d("API_DEBUG", "=== ResultsActivity: startPolling called ===")
+        Log.d("API_DEBUG", "Token: ${token.take(10)}...")
+        Log.d("API_DEBUG", "ContestId: $contestId")
+        Log.d("API_DEBUG", "TestId: $testId")
+        Log.d("API_DEBUG", "Parameter validation:")
+        Log.d("API_DEBUG", "  - Token is empty: ${token.isEmpty()}")
+        Log.d("API_DEBUG", "  - ContestId is empty: ${contestId.isEmpty()}")
+        Log.d("API_DEBUG", "  - TestId is empty: ${testId.isEmpty()}")
+        Log.d("API_DEBUG", "  - ContestId is null: ${contestId == "null"}")
+        Log.d("API_DEBUG", "  - TestId is null: ${testId == "null"}")
+        
         if (isPollingScheduled) return
 
         reviewingYourResult(false) // Show the dialog when polling starts
@@ -520,15 +576,22 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         pollingRunnable = object : Runnable {
             override fun run() {
                 isPollingScheduled = false
-                viewModel._getMyContestCompletedResult(token, selectedTestId)
+                Log.d("API_DEBUG", "=== ResultsActivity: Calling API with parameters ===")
+                Log.d("API_DEBUG", "Token: ${token.take(10)}...")
+                Log.d("API_DEBUG", "ContestId: $contestId")
+                Log.d("API_DEBUG", "TestId: $testId")
+                // FIXED: Now passing correct contestId and testId
+                viewModel._getMyContestCompletedResult(token, contestId, testId)
 
                 // Reschedule only if still polling (you can check success in observer to stop)
                 pollingHandler?.postDelayed(this, pollingInterval)
-                isPollingScheduled = true
+                //isPollingScheduled = true (A)
             }
         }
 
-        pollingHandler?.postDelayed(pollingRunnable!!, pollingInterval)
+        // Added
+        pollingRunnable?.run()
+        //pollingHandler?.postDelayed(pollingRunnable!!, pollingInterval) (A)
         isPollingScheduled = true
     }
 
