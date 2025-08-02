@@ -9,6 +9,7 @@ import com.dream.dream_ias.network.RazorPayRestClient
 import com.dream.dream_ias.network.RestClient
 import com.dream.dream_ias.network.RestClientForKyc
 import okhttp3.RequestBody
+import android.util.Log
 
 object AuthRepository : BaseRepository() {
 
@@ -65,7 +66,19 @@ object AuthRepository : BaseRepository() {
         token: String,
         contestId: String,
         testId: String
-    ) = RestClient().getApi().getCompletedTestResult(token,  contestId, testId).intoSafe()
+    ) = RestClient().getApi().getCompletedTestResult(token,  contestId, testId).intoSafe().also {
+        Log.d("API_DEBUG", "=== Repository: getCompletedTestResult called ===")
+        Log.d("API_DEBUG", "Token: ${token.take(10)}...")
+        Log.d("API_DEBUG", "ContestId: $contestId")
+        Log.d("API_DEBUG", "TestId: $testId")
+        Log.d("API_DEBUG", "Parameter validation:")
+        Log.d("API_DEBUG", "  - Token is empty: ${token.isEmpty()}")
+        Log.d("API_DEBUG", "  - ContestId is empty: ${contestId.isEmpty()}")
+        Log.d("API_DEBUG", "  - TestId is empty: ${testId.isEmpty()}")
+        Log.d("API_DEBUG", "  - ContestId is null: ${contestId == "null"}")
+        Log.d("API_DEBUG", "  - TestId is null: ${testId == "null"}")
+        Log.d("API_DEBUG", "=== Repository: Calling API with parameters ===")
+    }
 
     suspend fun getCompletedTestoContestResult(
         token: String,
