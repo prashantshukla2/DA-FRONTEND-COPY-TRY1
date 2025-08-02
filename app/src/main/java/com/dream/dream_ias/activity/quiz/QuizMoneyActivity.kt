@@ -297,7 +297,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
         dialog.setCanceledOnTouchOutside(false)
         dialog.show()
         val token = App.app.prefManager.loginData?.jwtToken.toString()
-        viewModel._contestResultsSetList(token, contestId)
+//        viewModel._contestResultsSetList(token, contestId)
         Handler(Looper.getMainLooper()).postDelayed({
             dialog.dismiss()
             reviewingYourResult()
@@ -760,7 +760,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
     override fun onStop() {
         super.onStop()
         val token = App.app.prefManager.loginData?.jwtToken.toString()
-        viewModel._contestResultsSetList(token, contestId)
+//        viewModel._contestResultsSetList(token, contestId)
         SocketConnection.disconnectSocket()
         finish()
     }
