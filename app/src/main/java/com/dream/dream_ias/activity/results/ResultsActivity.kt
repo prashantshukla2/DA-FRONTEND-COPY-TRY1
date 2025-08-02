@@ -1,12 +1,19 @@
 package com.dream.dream_ias.activity.results
 
 import android.annotation.SuppressLint
+import android.app.Dialog
 import android.content.ContentValues.TAG
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.View
+import android.view.Window
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
@@ -40,6 +47,11 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         ViewModelProvider(this)[AuthViewModel::class.java]
     }
     var builder: ScreenAnimation? = null
+    private var pollingHandler: Handler? = null
+    private var pollingRunnable: Runnable? = null
+    private val pollingInterval = 10_000L // 10 sec
+    private var isPollingScheduled = false
+    private var reviewingDialog: Dialog? = null
 
 
     override fun getLayout(): ActivityResultsBinding {
@@ -64,13 +76,14 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         testId = intent.getStringExtra("testId") ?: ""
         binding.toolbar.tvTittle.text = "Result"
         from = intent.getStringExtra(FROM) ?: ""
-        println("=======reeee$from  ----"+testId)
+        println("=======reeee$from  ----" + testId)
         when (from) {
             PRACTICE_TEST -> {
                 binding.btnViewLeaderBoard.visibility = View.VISIBLE
                 binding.tvViewAnalysis.visibility = View.GONE
                 practiceResults()
             }
+
             else -> {
                 binding.btnViewLeaderBoard.visibility = View.VISIBLE
                 binding.tvViewAnalysis.visibility = View.VISIBLE
@@ -246,7 +259,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
                 is Resource.Success -> {
                     Loaders.hide()
-
+                    stopPolling()
                     try {
                         listanswer.clear()
                         it.value?.data?.get(0)?.answers?.let { it1 -> listanswer.addAll(it1) }
@@ -272,11 +285,11 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             "${it.value?.data?.get(0)?.ranking ?: 0} out of ${it.value?.data?.get(0)?.participants ?: 0} participants"
 
                         contestId = it.value?.data?.get(0)?.contestId ?: ""
-                        
+
                         // Update overall performance based on current contest result
                         val currentContestWon = it.value?.data?.get(0)?.isPrizeWinning == true
                         val currentPrize = it.value?.data?.get(0)?.prize?.toInt() ?: 0
-                        
+
                         // For now, we'll show the current contest result in the overall card
                         // In a real implementation, you'd need to aggregate data from all contests
                         updateOverallPerformanceCard(currentContestWon, currentPrize)
@@ -326,7 +339,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             // The overall performance will be updated when individual contest results are loaded
                             hasWonAnyContest = false
                             updateOverallPerformanceCard(hasWonAnyContest, 0)
-                            
+
                             setupTabLayout(contests) // Pass the entire list of contests
                         }
                     } else {
@@ -403,7 +416,8 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                         binding.unattemptQuestionsTv.text =
                             "0  questions"
                         binding.completionQuestionsTv.text =
-                            (it.value?.data?.result!!.get(0)?.noOfAttempts.toString() ?: "0") + " questions"
+                            (it.value?.data?.result!!.get(0)?.noOfAttempts.toString()
+                                ?: "0") + " questions"
                         binding.scoreTv.text =
                             (it.value?.data?.result!!.get(0)?.totalScore?.toString() ?: "0")
                         binding.negativeTv.text =
@@ -475,21 +489,79 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
         // Trigger the API call for the first tab
         val token = App.app.prefManager.loginData?.jwtToken.toString()
-        viewModel._getMyContestCompletedResult(token, tests[0].contestId)
-
+//        viewModel._getMyContestCompletedResult(token, tests[0].contestId)
+        startPolling(token, tests[0].contestId)
         binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
+                stopPolling()
                 val selectedIndex = tab?.position ?: 0
                 val selectedTestId = tests[selectedIndex].contestId
                 val token = App.app.prefManager.loginData?.jwtToken.toString()
 
                 // Call API with selected testId
-                viewModel._getMyContestCompletedResult(token, selectedTestId)
+//                viewModel._getMyContestCompletedResult(token, selectedTestId)
+                startPolling(token, selectedTestId)
             }
 
             override fun onTabUnselected(tab: TabLayout.Tab?) {}
             override fun onTabReselected(tab: TabLayout.Tab?) {}
         })
+    }
+
+    private fun startPolling(token: String, selectedTestId: String) {
+        if (isPollingScheduled) return
+
+        reviewingYourResult(false) // Show the dialog when polling starts
+
+        if (pollingHandler == null) {
+            pollingHandler = Handler(Looper.getMainLooper())
+        }
+
+        pollingRunnable = object : Runnable {
+            override fun run() {
+                isPollingScheduled = false
+                viewModel._getMyContestCompletedResult(token, selectedTestId)
+
+                // Reschedule only if still polling (you can check success in observer to stop)
+                pollingHandler?.postDelayed(this, pollingInterval)
+                isPollingScheduled = true
+            }
+        }
+
+        pollingHandler?.postDelayed(pollingRunnable!!, pollingInterval)
+        isPollingScheduled = true
+    }
+
+    private fun stopPolling() {
+        reviewingYourResult(true) // Dismiss the dialog when polling stops
+
+        pollingHandler?.removeCallbacks(pollingRunnable!!)
+        pollingHandler = null
+        pollingRunnable = null
+        isPollingScheduled = false
+    }
+
+    private fun reviewingYourResult(isDismiss: Boolean) {
+        if (reviewingDialog == null) {
+            reviewingDialog = Dialog(this).apply {
+                requestWindowFeature(Window.FEATURE_NO_TITLE)
+                setContentView(R.layout.dialog_reviewing_your_result)
+                window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                setCanceledOnTouchOutside(false)
+                window?.setLayout(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.WRAP_CONTENT
+                )
+            }
+        }
+
+        if (isDismiss) {
+            reviewingDialog?.dismiss()
+        } else {
+            if (reviewingDialog?.isShowing != true) {
+                reviewingDialog?.show()
+            }
+        }
     }
 
 
@@ -656,6 +728,5 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
             return intent
         }
     }
-
 
 }

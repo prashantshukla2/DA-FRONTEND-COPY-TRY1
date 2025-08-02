@@ -283,7 +283,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
             )
 //            isWon = !isWon
             finish()
-        }, 8000)
+        }, 500)
         dialog.window?.setLayout(
             WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT
         )
