@@ -525,7 +525,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         Log.d("API_DEBUG", "Tests array size: ${tests.size}")
         Log.d("API_DEBUG", "Tests array: ${tests.map { "testId: ${it.testId}, contestId: ${it.contestId}" }}")
 //        viewModel._getMyContestCompletedResult(token, tests[0].contestId)
-        startPolling(token, tests[0].contestId, tests[0].testId)
+        startPolling(token, tests[0].contestId, testId)
         binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
                 Log.d("API_DEBUG", "=== ResultsActivity: Tab selected ===")
@@ -534,7 +534,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                 val selectedIndex = tab?.position ?: 0
                 val selectedContest = tests[selectedIndex]
                 val selectedContestId = selectedContest.contestId
-                val selectedTestId = selectedContest.testId
+                val selectedTestId = testId
                 val token = App.app.prefManager.loginData?.jwtToken.toString()
                 
                 Log.d("API_DEBUG", "Selected index: $selectedIndex")
