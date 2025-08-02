@@ -63,8 +63,9 @@ object AuthRepository : BaseRepository() {
 
     suspend fun getCompletedTestResult(
         token: String,
-        contestId: String
-    ) = RestClient().getApi().getCompletedTestResult(token,  contestId).intoSafe()
+        contestId: String,
+        testId: String
+    ) = RestClient().getApi().getCompletedTestResult(token,  contestId, testId).intoSafe()
 
     suspend fun getCompletedTestoContestResult(
         token: String,
