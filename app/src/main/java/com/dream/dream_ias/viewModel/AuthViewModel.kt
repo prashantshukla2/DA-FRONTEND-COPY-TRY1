@@ -189,26 +189,12 @@ class AuthViewModel : ViewModel() {
         MutableLiveData()
     val _getMyContestCompletedResultLiveData: MutableLiveData<Resource<NewContestResults?>?> get() = _getMyContestCompletedResultList
     fun _getMyContestCompletedResult(token: String, contestId: String, testId: String) {
-        Log.d("API_DEBUG", "=== ViewModel: _getMyContestCompletedResult called ===")
-        Log.d("API_DEBUG", "Token: ${token.take(10)}...")
-        Log.d("API_DEBUG", "ContestId: $contestId")
-        Log.d("API_DEBUG", "TestId: $testId")
-        Log.d("API_DEBUG", "Parameter validation:")
-        Log.d("API_DEBUG", "  - Token is empty: ${token.isEmpty()}")
-        Log.d("API_DEBUG", "  - ContestId is empty: ${contestId.isEmpty()}")
-        Log.d("API_DEBUG", "  - TestId is empty: ${testId.isEmpty()}")
-        Log.d("API_DEBUG", "  - ContestId is null: ${contestId == "null"}")
-        Log.d("API_DEBUG", "  - TestId is null: ${testId == "null"}")
-        
         viewModelScope.launch {
             _getMyContestCompletedResultList.value = Resource.Loading
             try {
-                Log.d("API_DEBUG", "=== ViewModel: Calling Repository ===")
                 _getMyContestCompletedResultList.value =
                     AuthRepository.getCompletedTestResult(token,  contestId, testId)
             } catch (e: Exception) {
-                Log.e("API_DEBUG", "=== ViewModel: Exception occurred ===")
-                Log.e("API_DEBUG", "Exception: $e")
                 Log.e("error", "$e")
             }
         }

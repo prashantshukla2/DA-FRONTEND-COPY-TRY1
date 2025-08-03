@@ -129,7 +129,7 @@
                 android:drawableStart="@drawable/marks_right_icon"
                 android:drawablePadding="4dp"
                 android:gravity="top"
-                android:text="400 Marks"
+                android:text=""
                 android:textColor="@color/white" />
 
             <View
@@ -145,7 +145,7 @@
                 android:layout_marginEnd="6dp"
                 android:drawablePadding="4dp"
                 android:gravity="top"
-                android:text="30 Questions"
+                android:text=""
                 android:textColor="@color/white"
                 app:drawableStartCompat="@drawable/question_mark" />
 

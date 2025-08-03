@@ -170,9 +170,24 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                     binding.tvTime.text = CommonUtil.formatEpochSeconds(item.testData?.conteststartTime, "hh:mm a")
                     binding.tvContestCount.text =
                         "${item.contestData?.contestCount ?: 0} Contests"
+                    
+                    // Set MEGA amount dynamically from backend
+                    binding.textView80.text = "MEGA ₹ ${formatAmount(item.totalPrizeAmount)}"
+                    
+                    // Set MCQ count dynamically from backend
+                    binding.tvBottomQuestion.text = "${item.testData?.questions ?: 0} MCQs"
                 }
             } catch (e: Exception) {
                 Log.e("UpcomingAdapter", "Error in onBindViewHolder: ${e.message}")
+            }
+        }
+
+        // Helper function to format amount
+        private fun formatAmount(amount: Int): String {
+            return when {
+                amount >= 100000 -> "${amount / 100000}.${(amount % 100000) / 10000} Lakhs"
+                amount >= 1000 -> "${amount / 1000}K"
+                else -> amount.toString()
             }
         }
 

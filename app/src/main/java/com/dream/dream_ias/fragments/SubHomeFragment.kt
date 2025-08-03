@@ -97,6 +97,15 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
         viewModel._myTest(token, id)
     }
 
+    // Helper function to format amount
+    private fun formatAmount(amount: Int): String {
+        return when {
+            amount >= 100000 -> "${amount / 100000}.${(amount % 100000) / 10000} Lakhs"
+            amount >= 1000 -> "${amount / 1000}K"
+            else -> amount.toString()
+        }
+    }
+
     private fun observer() {
         viewModel._myTestLiveData.observe(requireActivity()) {
             when (it) {
@@ -248,7 +257,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 binding.tvTime.text = CommonUtil.formatEpochSeconds(epoch)
                 binding.tvTimeLeft.text = get(position).testData?.conteststartTime ?: ""
                 // Info bar
-                //binding.textView80.text = "MEGA ₹ ${get(position).testData?.totalPrizeAmount ?: "0"}"
+                binding.textView80.text = "MEGA ₹ ${formatAmount(get(position).testData?.totalPrizeAmount ?: 0)}"
                 binding.tvBottomQuestion.text = "${get(position).testData?.questions ?: 0} MCQs"
                 // Info icon click can be set here if needed
                 // Start Test button logic
