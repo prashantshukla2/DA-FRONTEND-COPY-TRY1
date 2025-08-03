@@ -126,7 +126,7 @@
                     android:drawableStart="@drawable/trophy"
                     android:drawablePadding="4dp"
                     android:gravity="top"
-                    android:text="₹0"
+                    android:text=""
                     android:textColor="@color/white" />
 
                 <View
@@ -142,7 +142,7 @@
                     android:layout_marginEnd="10dp"
                     android:drawablePadding="4dp"
                     android:gravity="top"
-                    android:text="0 Questions"
+                    android:text=""
                     android:textColor="@color/white"
                     app:drawableStartCompat="@drawable/question_mark" />
 
