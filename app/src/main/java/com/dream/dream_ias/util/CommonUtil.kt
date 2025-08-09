@@ -955,3 +955,12 @@ fun randomHunderNumber(): Int {
     val number = (0..1000).shuffled().last()
     return number
 }
+
+// Helper function to format amount
+fun formatAmount(amount: Int): String {
+    return when {
+        amount >= 100000 -> "${amount / 100000}.${(amount % 100000) / 10000} Lakhs"
+        amount >= 1000 -> "${amount / 1000}K"
+        else -> amount.toString()
+    }
+}
