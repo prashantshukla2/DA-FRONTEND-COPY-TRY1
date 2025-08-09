@@ -18,6 +18,7 @@ import com.dream.dream_ias.fragments.BaseFragment
 import com.dream.dream_ias.model.Contest
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.viewModel.AuthViewModel
+import kotlin.math.roundToInt
 
 class CompletedTestFragment : BaseFragment<FragmentCompletedTestBinding>() {
     private lateinit var adapter: CompletedAdapter
@@ -186,6 +187,8 @@ class CompletedTestFragment : BaseFragment<FragmentCompletedTestBinding>() {
                     binding.tvTitle.text = item.testTitle ?: ""
                     binding.tvContestCount.text =
                         "${item.totalContestCount} Contests"
+                    binding.textView80.text = "MEGA ₹ ${formatAmount((item?.prize ?: 0.0).roundToInt())}"
+
                 }
             } catch (e: Exception) {
                 Log.e("CompletedAdapter", "Error in onBindViewHolder: ${e.message}")

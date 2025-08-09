@@ -33,7 +33,7 @@ data class Absentee(
     @SerializedName("noOfAttempts")
     val noOfAttempts: Int?,
     @SerializedName("prize")
-    val prize: Int?,
+    val prize: Double?,
     @SerializedName("ranking")
     val ranking: Int?,
     @SerializedName("responseTimeInSec")
@@ -167,7 +167,7 @@ data class Leaderboard(
     @SerializedName("noOfAttempts")
     val noOfAttempts: Int?,
     @SerializedName("prize")
-    val prize: Int?,
+    val prize: Double?,
     @SerializedName("ranking")
     val ranking: Int?,
     @SerializedName("responseTimeInSec")

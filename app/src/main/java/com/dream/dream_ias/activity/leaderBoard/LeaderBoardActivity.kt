@@ -35,8 +35,10 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
     private var userId: String = ""
     lateinit var allMembersAdapter: LeaderBoardAdapter
     lateinit var absenteesAdapter: LeaderBoardAdapter
+
     // Re-add practiceList for practice leaderboard only
-    private var practiceList = ArrayList<com.dream.dream_ias.apiResponse.leaderBoard.ContestMainLeaderBoardRes.Data>()
+    private var practiceList =
+        ArrayList<com.dream.dream_ias.apiResponse.leaderBoard.ContestMainLeaderBoardRes.Data>()
 
 
     override fun getLayout(): ActivityLeaderBoardBinding {
@@ -82,6 +84,7 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
                     Log.d("TAG", "observer: Loading")
                     Loaders.show(this)
                 }
+
                 is Resource.Success -> {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
@@ -92,6 +95,17 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
                         data?.leaderboard?.let { l -> list?.addAll(l) }
                         data?.dreamCandidates?.let { d -> dreamlist?.addAll(d) }
                         data?.absentees?.let { a -> absenteelist?.addAll(a) }
+                        val userId = App.app.prefManager.userDetail?._id ?: ""
+                        data?.leaderboard?.find { it.userId == userId }?.let { user ->
+                            binding.itserfRankCl.wonAmountTv.text =
+                                "Won ₹ " + user.prize?.toString() ?: "0"
+                            binding.itserfRankCl.textView68.text =
+                                user.userData?.get(0)?.fullName ?: ""
+                            binding.itserfRankCl.textView70.text = user.ranking.toString() ?: ""
+                            binding.itserfRankCl.pointsTv.text = user.totalScore.toString() ?: ""
+                            Glide.with(this).load(user.userData?.get(0)?.image ?: "")
+                                .into(binding.itserfRankCl.imageView31)
+                        }
                         // Now update adapters/UI as needed
                         if (prizeType == "dreamcandidate") {
                             binding.dreamAspirantSection.visibility = View.VISIBLE
@@ -127,10 +141,12 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
                         )
                     }
                 }
+
                 is Resource.Failure -> {
                     Loaders.hide()
                     ErrorUtil.handlerGeneralError(binding.root, it.throwable)
                 }
+
                 else -> {
                     Loaders.hide()
                     CommonUtil.showSnackBar(

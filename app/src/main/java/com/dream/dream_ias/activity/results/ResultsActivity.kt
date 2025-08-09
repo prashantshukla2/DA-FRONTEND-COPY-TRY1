@@ -178,7 +178,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                                 )
                             )
                             binding.textView601.text =
-                                "You won! : ₹ ${it.value.data?.get(0)?.prize ?: 0}"
+                                "You won! : ₹ ${it.value.data?.get(0)?.prize ?: 0.0}"
                             binding.textView60.text =
                                 "${it.value.data?.get(0)?.ranking ?: 0} out of ${
                                     it.value.data?.get(
@@ -307,7 +307,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
                         // Update overall performance based on current contest result
                         val currentContestWon = it.value?.data?.get(0)?.isPrizeWinning == true
-                        val currentPrize = it.value?.data?.get(0)?.prize?.toInt() ?: 0
+                        val currentPrize = it.value?.data?.get(0)?.prize ?: 0.0
 
                         // For now, we'll show the current contest result in the overall card
                         // In a real implementation, you'd need to aggregate data from all contests
@@ -357,7 +357,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             // For now, we'll set a default state since Contest model doesn't have isPrizeWinning
                             // The overall performance will be updated when individual contest results are loaded
                             hasWonAnyContest = false
-                            updateOverallPerformanceCard(hasWonAnyContest, 0)
+                            updateOverallPerformanceCard(hasWonAnyContest, 0.0)
                             
                             Log.d("API_DEBUG", "=== ResultsActivity: Contest list received ===")
                             Log.d("API_DEBUG", "Number of contests: ${contests.size}")
@@ -487,7 +487,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
     }
 
 
-    private fun updateOverallPerformanceCard(hasWon: Boolean, totalPrize: Int = 0) {
+    private fun updateOverallPerformanceCard(hasWon: Boolean, totalPrize: Double = 0.0) {
         if (hasWon) {
             // Blue gradient for winners
             binding.clNewCard.setBackgroundResource(R.drawable.upgrade_gradient_new_bg)
