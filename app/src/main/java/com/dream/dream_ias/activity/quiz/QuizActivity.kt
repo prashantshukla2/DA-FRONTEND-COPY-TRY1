@@ -216,6 +216,9 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
                             // Start with the first question
                             currentQuestionPosition = 0
                             showQuestion(currentQuestionPosition)
+                            
+                            // Start overall contest timer
+                            startOverallContestTimer()
                         } else {
                             shortToast("Question Data not Found")
                         }
@@ -297,32 +300,63 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
         currentQuestionPosition = position
         // Scroll to the question
         binding.rvQuestions.scrollToPosition(position)
-        startQuestionTimer(position)
+        // Remove per-question timer - use overall contest timer instead
+        // startQuestionTimer(position)
     }
 
-    // Add: Start timer for the current question
-    private fun startQuestionTimer(position: Int) {
+    // Remove: Start timer for the current question - replaced with overall contest timer
+    // private fun startQuestionTimer(position: Int) {
+    //     timer?.cancel()
+    //     val question = list.getOrNull(position)
+    //     val timeForQuestion = question?.timeforContest?.toLongOrNull() ?: 30L
+    //     val millis = timeForQuestion * 1000L
+    //     binding.tvTimeRemaining.text = "${timeForQuestion}s"
+    //     timer = object : CountDownTimer(millis, 1000L) {
+    //         override fun onTick(timeLeft: Long) {
+    //             val secondsLeft = (timeLeft / 1000).toInt()
+    //             binding.tvTimeRemaining.text = "${secondsLeft}s"
+    //             val progress = ((timeLeft / millis.toFloat()) * 100).roundToInt()
+    //             binding.progress.progress = progress
+    //         }
+    //         override fun onFinish() {
+    //             timer?.cancel()
+    //             timer = null
+    //             if (currentQuestionPosition < list.size - 1) {
+    //                 showQuestion(currentQuestionPosition + 1)
+    //             } else {
+    //                 isTimeFinished = true
+    //                 answerSubmittedPopup()
+    //             }
+    //         }
+    //     }
+    //     timer?.start()
+    // }
+
+    // Add: Start overall contest timer
+    private fun startOverallContestTimer() {
+        // Calculate total time from all questions
+        var totalTimeInSeconds = 0L
+        for (question in list) {
+            totalTimeInSeconds += question.timeforContest?.toLongOrNull() ?: 30L
+        }
+        
+        val totalTimeInMillis = totalTimeInSeconds * 1000L
+        Log.d("TIMER_QUIZ", "Total contest time: ${totalTimeInSeconds}s")
+        
         timer?.cancel()
-        val question = list.getOrNull(position)
-        val timeForQuestion = question?.timeforContest?.toLongOrNull() ?: 30L
-        val millis = timeForQuestion * 1000L
-        binding.tvTimeRemaining.text = "${timeForQuestion}s"
-        timer = object : CountDownTimer(millis, 1000L) {
+        timer = object : CountDownTimer(totalTimeInMillis, 1000L) {
             override fun onTick(timeLeft: Long) {
-                val secondsLeft = (timeLeft / 1000).toInt()
-                binding.tvTimeRemaining.text = "${secondsLeft}s"
-                val progress = ((timeLeft / millis.toFloat()) * 100).roundToInt()
+                val progress = ((timeLeft / totalTimeInMillis.toFloat()) * 100).roundToInt()
+                Log.d("TIMER_QUIZ", "onTick: $progress")
                 binding.progress.progress = progress
+                binding.tvTimeRemaining.text = "${timeLeft / 1000}s"
             }
+
             override fun onFinish() {
                 timer?.cancel()
                 timer = null
-                if (currentQuestionPosition < list.size - 1) {
-                    showQuestion(currentQuestionPosition + 1)
-                } else {
-                    isTimeFinished = true
-                    answerSubmittedPopup()
-                }
+                isTimeFinished = true
+                answerSubmittedPopup()
             }
         }
         timer?.start()
@@ -333,10 +367,10 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
             super.onScrollStateChanged(recyclerView, newState)
             when (newState) {
                 RecyclerView.SCROLL_STATE_IDLE -> {
-                    currentPosition =
+                    currentQuestionPosition =
                         (recyclerView.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition()
-                    binding.btnPrevious.isEnabled = currentPosition != 0
-                    if (currentPosition == questionAdapter.itemCount - 1) {
+                    binding.btnPrevious.isEnabled = currentQuestionPosition != 0
+                    if (currentQuestionPosition == questionAdapter.itemCount - 1) {
                         binding.btnNext.text = "Submit"
                     } else binding.btnNext.text = "Next"
                 }
@@ -347,12 +381,14 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
     // Update: When a question number is clicked, show that question and restart timer
     private fun questionNumberClicked(position: Int) {
         showQuestion(position)
+        // No need to restart timer since we're using overall contest timer
     }
 
     // Update: When an answer is clicked, keep timer running, but you may want to handle auto-next if needed
     private fun answerClicked(questionPosition: Int, optionPosition: Int) {
         // Optionally, move to next question on answer
         // showQuestion(position + 1)
+        // No need to restart timer since we're using overall contest timer
     }
 
     inner class QuestionsAdapter(private val optionSelected: (Int, Int) -> Unit) :
@@ -649,49 +685,6 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
                 }
             }
         }
-    }
-
-    private fun startTimer(time: Long) {
-        //val time = (list.get(currentPosition).timeforContest.toString() + "000").toLong()
-        /*var time1 = 0
-        for (iyy in list) {
-            time1 += (iyy.timeforContest?.toInt()!!)
-        }
-        println("===========$time1")
-        val time = (time1.toString() + "000").toLong()*/
-        timer?.cancel()
-        timer = object : CountDownTimer(time, 1000L) {
-
-            override fun onTick(timeLeft: Long) {
-                val progress = ((timeLeft / time.toFloat()) * 100).roundToInt()
-                Log.d("TIMER_QUIZ", "onTick: $progress")
-                binding.progress.progress = progress
-                binding.tvTimeRemaining.text = "${timeLeft / 1000}s"
-            }
-
-            override fun onFinish() {
-                timer?.cancel()
-                timer = null
-                isTimeFinished = true
-                answerSubmittedPopup()
-                /*if (currentPosition != ((list.size).minus(1))) {
-                    currentPosition++
-                    binding.rvQuestions.scrollToPosition(currentPosition)
-                    startTimer()
-                } else {
-                    answerSubmittedPopup()
-                }*/
-                /*if (currentPosition == (questionAdapter.itemCount - 1))
-                    answerSubmittedPopup()
-                else {
-                    currentPosition++
-                    binding.rvQuestions.scrollToPosition(currentPosition)
-                    startTimer()
-                    changeProgress()
-                }*/
-            }
-        }
-        timer?.start()
     }
 
     private fun reviewingYourResult() {

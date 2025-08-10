@@ -13,7 +13,7 @@ import com.dream.dream_ias.activity.InformationActivity
 import com.dream.dream_ias.activity.testInfo.InstructionActivity
 import com.dream.dream_ias.activity.testInfo.TestInfoActivity
 import com.dream.dream_ias.adapter.BaseAdapter
-import com.dream.dream_ias.apiResponse.MyTestMainFragListRes
+import com.dream.dream_ias.apiResponse.TestContestListRes
 import com.dream.dream_ias.databinding.FragmentMyContestsListBinding
 import com.dream.dream_ias.databinding.ItemMyContestListBinding
 import com.dream.dream_ias.util.*
@@ -25,7 +25,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
     private var examId: String = ""
     private var contestId: String = ""
     private val finalTime: String = ""
-    var contestList: ArrayList<MyTestMainFragListRes.Data.Result>? = ArrayList()
+    var contestList: ArrayList<TestContestListRes.Data.Result>? = ArrayList()
     private val activity: ContestsListActivity by lazy {
         requireActivity() as ContestsListActivity
     }
@@ -51,26 +51,27 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             contestList?.firstOrNull()?.let { contest ->
                 val context = requireContext()
                 val intent = Intent(context, InstructionActivity::class.java)
-                intent.putExtra("finalTime", contest.finalTime ?: "")
-                intent.putExtra("videoTime", contest.contestData?.liveStreamingTime ?: "")
-                intent.putExtra("videoAvailabe", contest.contestData?.liveStreaming ?: "")
-                intent.putExtra("contestId", contest.contestId)
+                intent.putExtra("finalTime", contest.testDuration ?: "")
+                intent.putExtra("videoTime", contest.liveStreaming ?: "")
+                intent.putExtra("videoAvailabe", contest.liveStreaming ?: "")
+                intent.putExtra("contestId", contest._id)
                 context.startActivity(intent)
-                App.app.prefManager.contestId = contest.contestId ?: ""
+                App.app.prefManager.contestId = contest._id ?: ""
                 App.app.prefManager.testId = contest.testId ?: ""
-                App.app.prefManager.questionId = contest.questionId ?: ""
-                App.app.prefManager.userId = contest.userId ?: ""
+                App.app.prefManager.questionId = contest.quesPaperId ?: ""
+                App.app.prefManager.userId = ""
             }
         }
     }
 
     private fun myContestList() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
-        viewModel._getMyContest(token, null, examId, contestId)
+        // Use the same API call as ContestsListFragment to get TestContestListRes data
+        viewModel._myTestContest(token, contestId)
     }
 
     private fun observer() {
-        viewModel._getMyContestLiveData.observe(this) {
+        viewModel._myTestContestLiveData.observe(this) {
             when (it) {
                 is Resource.Loading -> {
                     Loaders.show(requireContext())
@@ -82,8 +83,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                     if (it.value?.status == Constants.SUCCESS) {
                         adapter = ContestsListAdapter()
                         binding.rvList.adapter = adapter
-                        adapter.set(it.value.data?.result!!)/* App.app.prefManager.myContesntSize =
-                             (it.value.data?.result?.size).toString()*/
+                        adapter.set(it.value.data?.result!!)
 
                         activity.binding.tabLayout.getTabAt(1)
                             ?.setText("My Contest (${it.value.data?.result?.size ?: 0})")
@@ -96,7 +96,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                             contestList = it.value.data?.result
                         }
 
-                    } else {/* App.app.prefManager.myContesntSize ="0"*/
+                    } else {
                         binding.lottieEmpty.visibility = View.VISIBLE
                         binding.rvList.visibility = View.GONE
                         Loaders.hide()
@@ -111,130 +111,72 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                 is Resource.Failure -> {
                     Loaders.hide()
                     binding.lottieEmpty.visibility = View.VISIBLE
-                    binding.rvList.visibility =
-                        View.GONE/*  App.app.prefManager.myContesntSize ="0"*/
+                    binding.rvList.visibility = View.GONE
                     ErrorUtil.handlerGeneralError(binding.root, it.throwable)
                 }
 
-                else -> {/* App.app.prefManager.myContesntSize ="0"*/
+                else -> {
                     Loaders.hide()
                     binding.lottieEmpty.visibility = View.VISIBLE
                     binding.rvList.visibility = View.GONE
                     CommonUtil.showSnackBar(
-                        requireContext(), "Something Went Wrong", android.R.color.holo_red_light
+                        requireContext(),
+                        "Something Went Wrong",
+                        android.R.color.holo_red_light
                     )
                 }
             }
         }
-
-
     }
 
-    class ContestsListAdapter : BaseAdapter<MyTestMainFragListRes.Data.Result>() {
+    class ContestsListAdapter : BaseAdapter<TestContestListRes.Data.Result>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             return ViewHolder(
                 ItemMyContestListBinding.inflate(
-                    LayoutInflater.from(parent.context), parent, false
+                    LayoutInflater.from(parent.context),
+                    parent,
+                    false
                 )
             )
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            (holder as ViewHolder).apply {
-                /*if (position % 2 == 0) {
-                    binding.btnStartQuiz.visibility = View.GONE
-                } else {
-                    binding.btnStartQuiz.visibility = View.VISIBLE
-                }*/
-//                if (get(position).contestData?.prizeType.equals("dreamcandidate")) {
-//                    binding.tvTotalAmount.text =
-//                        "₹ ${get(absoluteAdapterPosition).contestData?.prizeAmount ?: 0}"
-//                } else {
-                    binding.tvTotalAmount.text =
-                        "₹ ${get(absoluteAdapterPosition).totalPrizeAmount ?: 0}"/*if (!get(position).contestData?.rangeAmount.isNullOrEmpty()) {
-                        if (get(position).contestData?.rangeAmount?.get(0)?.amount != null) {
-                            var amount: Int = 0
-                            for (amt in get(position).contestData?.rangeAmount!!) {
-                                amount += amt.amount ?: 0
-                            }
-                            binding.tvTotalAmount.text = "₹ $amount"
-                        } else {
-                            binding.tvTotalAmount.text =
-                                "₹ ${get(absoluteAdapterPosition).contestData?.dreamCandidateAmount ?: 0}"
-                        }
-                    }*/
-                //}
-                if (get(absoluteAdapterPosition).contestData?.studentEntrySpotsNo != null) {
-                    if (get(absoluteAdapterPosition).contestData?.spots?.totalNoOfSpots == null) {
-                        binding.indicator.visibility = View.GONE
-                        binding.tvSpotLeft.visibility = View.GONE
-                        binding.tvSpotCount.visibility = View.GONE
-                    } else {
-                        binding.indicator.visibility = View.VISIBLE
-                        binding.tvSpotLeft.visibility = View.VISIBLE
-                        binding.tvSpotCount.visibility = View.VISIBLE
-                        val totalSport =
-                            get(absoluteAdapterPosition).contestData?.spots?.totalNoOfSpots ?: 0
-                        val fillSport =
-                            get(absoluteAdapterPosition).contestData?.studentEntrySpotsNo ?: 0
-                        val leftSport = totalSport - fillSport
-                        binding.tvSpotLeft.text = "$leftSport Spots Left"
-                        binding.indicator.progress = updateProgress(
-                            get(absoluteAdapterPosition).contestData?.spots?.totalNoOfSpots ?: 0,
-                            get(absoluteAdapterPosition).contestData?.studentEntrySpotsNo ?: 0
-                        )
-                        binding.tvSpotCount.text =
-                            "${get(absoluteAdapterPosition).contestData?.spots?.totalNoOfSpots ?: 0} Sports"
-                    }
-
-                } else {
-                    binding.tvSpotLeft.text =
-                        "${get(absoluteAdapterPosition).contestData?.spots?.totalNoOfSpots ?: 0} Sports Left"
-                    binding.indicator.progress = 0
-                    binding.tvSpotCount.text =
-                        "${get(absoluteAdapterPosition).contestData?.spots?.totalNoOfSpots ?: 0} Sports"
-                }
-                binding.tvTitle.text = get(absoluteAdapterPosition).testData?.testTitle ?: ""
-                if ((get(absoluteAdapterPosition).contestData?.entryFee?.entryFee) == 0) {
+            (holder as ContestsListAdapter.ViewHolder).apply {
+                binding.tvTitle.text = get(absoluteAdapterPosition).testTitle ?: ""
+                if ((get(absoluteAdapterPosition).entryFee?.entryFee) == 0) {
                     binding.tvEntry.text = "Free Contest"
                 } else {
                     binding.tvEntry.text = "Fee"
                 }
-                binding.tvOfferPrice.text = "₹${get(absoluteAdapterPosition).contestData?.entryFee?.entryFee ?: 0}"
+                binding.tvOfferPrice.text = "₹${get(absoluteAdapterPosition).entryFee?.entryFee ?: 0}"
 
                 binding.tvBottomQuestion.text =
-                    "${get(absoluteAdapterPosition).testData?.questions ?: 0} Questions"
+                    "${get(absoluteAdapterPosition).questions ?: 0} Questions"
                 binding.tvBottomTime.text =
-                    "${get(absoluteAdapterPosition).testData?.duration ?: ""}"/*if (get(absoluteAdapterPosition).contestData?.dreamCandidateAmount == 0) {
-                    binding.tvBottomPrice.text =
-                        "₹${get(absoluteAdapterPosition).contestData?.rangeAmount?.get(0)?.amount ?: 0}"
-                } else {
-                    binding.tvBottomPrice.text =
-                        "₹${get(absoluteAdapterPosition).contestData?.dreamCandidateAmount ?: 0}"
-                }*/
+                    "${get(absoluteAdapterPosition).duration ?: ""}"
 
-                if (get(absoluteAdapterPosition).contestData?.prizeType?.equals("crosscutOff") == true) {
-                    if (get(absoluteAdapterPosition).contestData?.dreamCandidatePrizeAmount.isNullOrEmpty()) {
+                if (get(absoluteAdapterPosition).prizeType?.equals("crosscutOff") == true) {
+                    if (get(absoluteAdapterPosition).dreamCandidatePrizeAmount.isNullOrEmpty()) {
                         binding.tvBottomPrice.text =
-                            "₹${get(absoluteAdapterPosition).contestData?.crosscutOff?.get(0)?.prizeAmount ?: 0}"
+                            "₹${get(absoluteAdapterPosition).crosscutOff?.get(0)?.prizeAmount ?: 0}"
                     } else {
                         binding.tvBottomPrice.text =
-                            "₹${get(absoluteAdapterPosition).contestData?.dreamCandidatePrizeAmount ?: 0}"
+                            "₹${get(absoluteAdapterPosition).dreamCandidatePrizeAmount ?: 0}"
                     }
-                } else if (get(absoluteAdapterPosition).contestData?.prizeType?.equals("dreamcandidate") == true) {
+                } else if (get(absoluteAdapterPosition).prizeType?.equals("dreamcandidate") == true) {
                     binding.tvBottomPrice.text =
-                        "₹${get(absoluteAdapterPosition).contestData?.prizeAmount ?: 0}"
-                } else if(get(absoluteAdapterPosition).contestData?.prizeType =="custom"){
+                        "₹${get(absoluteAdapterPosition).prizeAmount ?: 0}"
+                } else if(get(absoluteAdapterPosition).prizeType =="custom"){
                     binding.tvBottomPrice.text =
-                        "₹${get(absoluteAdapterPosition).contestData?.dreamCandidatePrizeAmount ?: 0}"
+                        "₹${get(absoluteAdapterPosition).dreamCandidatePrizeAmount ?: 0}"
                 }else{
-                    if (get(absoluteAdapterPosition).contestData?.dreamCandidatePrizeAmount.isNullOrEmpty()) {
+                    if (get(absoluteAdapterPosition).dreamCandidatePrizeAmount.isNullOrEmpty()) {
                         binding.tvBottomPrice.text =
-                            "₹${get(absoluteAdapterPosition).contestData?.rangeAmount?.get(0)?.amount ?: 0}"
+                            "₹${get(absoluteAdapterPosition).rangeAmount?.get(0)?.amount ?: 0}"
                     } else {
                         binding.tvBottomPrice.text =
-                            "₹${get(absoluteAdapterPosition).contestData?.dreamCandidatePrizeAmount ?: 0}"
+                            "₹${get(absoluteAdapterPosition).dreamCandidatePrizeAmount ?: 0}"
                     }
                 }
 
@@ -245,30 +187,22 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             RecyclerView.ViewHolder(binding.root) {
             init {
 
-                /*binding.tvWinPercentage.setOnClickListener {
-                    it.showTooltip("Chances of winning is 60 %")
-                }*/
-
                 binding.root.setOnClickListener {
-                    /*if (adapterPosition == 0) {
-                       *//* DeadlinePassedBottomSheet {}.apply {
-                            show((it.context as FragmentActivity).supportFragmentManager, "")
-                        }*//*
-                    } else {
-                        it.context.startActivity(Intent(
-                            it.context, TestInfoActivity::class.java
-                        ).apply {
-                            putExtra(BundleKey.TYPE.name, BundleKey.CONTEST_JOINED.name)
-                        })
-                    }*/
-
-
-//                    uncomment this one
-                    /* it.context.startActivity(Intent(
-                         it.context, TestInfoActivity::class.java
-                     ).apply {
-                         putExtra(BundleKey.TYPE.name, BundleKey.CONTEST_JOINED.name)
-                     })*/
+                    // Use the same approach as ContestsListFragment
+                    try {
+                        it.context.startActivity(
+                            Intent(
+                                it.context,
+                                TestInfoActivity::class.java
+                            ).apply {
+                                // Since these are joined contests, set status as JOINED
+                                putExtra(BundleKey.TYPE.name, BundleKey.JOINED.name)
+                                putExtra("list", get(absoluteAdapterPosition))
+                            }
+                        )
+                    } catch (e: Exception) {
+                        Log.e("TAG", "Error: " + e.message)
+                    }
                 }
 
                 binding.tvInfo.setOnClickListener {
@@ -277,7 +211,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                             it.context, InformationActivity::class.java
                         ).putExtra(
                             "instruction",
-                            get(absoluteAdapterPosition).testData?.instructions ?: ""
+                            get(absoluteAdapterPosition).Instructions ?: ""
                         ).putExtra(
                             "test_id", get(absoluteAdapterPosition).testId ?: ""
                         ).putExtra("list_size", if (position == 0) position + 1 else position)

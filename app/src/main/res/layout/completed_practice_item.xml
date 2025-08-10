@@ -11,11 +11,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/main_gradient_bg">
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/tiltleLay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/colorVariantHighlight"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -27,10 +27,11 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/custome_drawable_new"
                 android:paddingHorizontal="@dimen/dp_10"
-                android:paddingVertical="6dp"
+                android:paddingVertical="8dp"
                 android:text="IAS-Geography Full length Test"
                 android:textColor="@color/textBlackSecondary"
-                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/tvTimeLeft"
+                app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -40,6 +41,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
+                android:background="@drawable/circular_blue_bg"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="4dp"
                 android:text="Attempted"
                 android:textColor="@color/text_green"
                 android:visibility="visible"

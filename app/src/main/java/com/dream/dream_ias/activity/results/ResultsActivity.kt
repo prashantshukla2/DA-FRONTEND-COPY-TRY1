@@ -509,7 +509,15 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
     private fun setupTabLayout(tests: List<Contest>) {
         tests.forEachIndexed { index, contest ->
-            val tab = binding.tabLayout.newTab().setText(contest.testTitle)
+            // Create contest-specific names instead of using testTitle
+            val contestName = when {
+                contest.contestStatus.contains("completed", ignoreCase = true) -> "Contest ${index + 1}"
+                contest.contestStatus.contains("ongoing", ignoreCase = true) -> "Live Contest ${index + 1}"
+                contest.contestStatus.contains("upcoming", ignoreCase = true) -> "Upcoming Contest ${index + 1}"
+                else -> "Contest ${index + 1}"
+            }
+            
+            val tab = binding.tabLayout.newTab().setText(contestName)
             binding.tabLayout.addTab(tab, index)
         }
 

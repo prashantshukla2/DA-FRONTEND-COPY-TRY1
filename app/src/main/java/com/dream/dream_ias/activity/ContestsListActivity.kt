@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.text.DecimalFormat
 import java.text.NumberFormat
+import android.view.View
 
 class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
     private var contestid: String = ""
@@ -172,6 +173,7 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
 
     fun startTimer(time: Long) {
         timer?.cancel()
+        binding.tvTimeLeft.visibility = View.VISIBLE
         timer = object : CountDownTimer(time, 1000) {
             override fun onTick(millisUntilFinished: Long) {
                 val f: NumberFormat = DecimalFormat("00")

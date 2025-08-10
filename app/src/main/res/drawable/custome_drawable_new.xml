@@ -15,7 +15,7 @@
             <shape android:shape="rectangle">
                 <gradient
                     android:endColor="#00527D"/>
-                <size android:width="100dp" android:height="20dp" />
+                <size android:width="60dp" android:height="40dp" />
             </shape>
         </rotate>
     </item>

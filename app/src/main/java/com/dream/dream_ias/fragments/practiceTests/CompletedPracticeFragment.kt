@@ -52,7 +52,7 @@ class CompletedPracticeFragment : BaseFragment<FragmentCompletedTestBinding>() {
     }
 
     private fun observer() {
-        viewModel._practiceCompletedTestliveData.observe(this) {
+        viewModel._practiceCompletedTestliveData.observe(viewLifecycleOwner) {
             when (it) {
                 is Resource.Loading -> {
                     Loaders.show(requireContext())

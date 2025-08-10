@@ -257,7 +257,18 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 binding.tvTime.text = CommonUtil.formatEpochSeconds(epoch)
                 binding.tvTimeLeft.text = get(position).testData?.conteststartTime ?: ""
                 // Info bar
-                binding.textView80.text = "MEGA ₹ ${formatAmount(get(position).testData?.totalPrizeAmount ?: 0)}"
+                // Calculate total prize amount from conData since testData doesn't have totalPrizeAmount
+                val totalPrize = get(position).conData?.let { conData ->
+                    var total = 0
+                    conData.rangeAmount?.forEach { range ->
+                        total += range.amount ?: 0
+                    }
+                    conData.dreamCandidateAmount?.let { dreamAmount ->
+                        total += dreamAmount
+                    }
+                    total
+                } ?: 0
+                binding.textView80.text = "MEGA ₹ ${formatAmount(totalPrize)}"
                 binding.tvBottomQuestion.text = "${get(position).testData?.questions ?: 0} MCQs"
                 // Info icon click can be set here if needed
                 // Start Test button logic
@@ -479,7 +490,9 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 "Contest: ${get(position).testTitle}, Epoch: ${get(position).conteststartTime}"
             )
             (holder as UpcomingContestsAdapter.ContestsViewHolder).apply {
-                binding.textView80.text = "MEGA ₹ ${get(position).totalPrizeAmount ?: "0"}"
+                // Calculate total prize amount from contestData
+                val totalPrize = sumDreamAmountAndRangeAmount(get(position))
+                binding.textView80.text = "MEGA ₹ ${formatAmount(totalPrize)}"
                 binding.tvContestCount.text = "${get(position).addedContest ?: 0} Contests"
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 binding.tvBottomTitle.text = get(position).testsubTitle ?: ""
