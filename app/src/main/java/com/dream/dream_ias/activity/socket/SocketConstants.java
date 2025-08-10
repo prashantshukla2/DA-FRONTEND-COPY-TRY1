@@ -4,7 +4,8 @@ public class SocketConstants {
     /*http://3.234.89.113:4000/room_join*/
 //    public static final String SOCKET_URI3 = "http://3.141.119.175:3200";//production2
 
-    public static final String SOCKET_URI3 = "https://dreamaspirantbackend.onrender.com";//development
+//    public static final String SOCKET_URI3 = "https://dreamaspirantbackend.onrender.com";//development
+    public static final String SOCKET_URI3 = "http://65.0.2.208:3400";//development
     public static final String EVENT_ROOM_JOIN = "room_joined";
     public static final String EVENT_ROOM_LEAVE = "room_leave";
     public static final String EVENT_MESSAGE = "new-message";
