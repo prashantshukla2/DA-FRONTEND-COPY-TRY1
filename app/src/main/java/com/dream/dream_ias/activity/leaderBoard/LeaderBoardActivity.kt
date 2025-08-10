@@ -69,6 +69,10 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
 
     private fun leaderBoard() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
+        Log.d("LEADERBOARD_DEBUG", "Calling leaderboard API with:")
+        Log.d("LEADERBOARD_DEBUG", "Token: ${token.take(20)}...")
+        Log.d("LEADERBOARD_DEBUG", "ContestId: $contestId")
+        Log.d("LEADERBOARD_DEBUG", "TestId: $testId")
         viewModel.contestLeaderBoard(token, contestId, testId)
     }
 
@@ -87,14 +91,31 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
 
                 is Resource.Success -> {
                     Loaders.hide()
+                    Log.d("LEADERBOARD_DEBUG", "API Response Status: ${it.value?.status}")
+                    Log.d("LEADERBOARD_DEBUG", "API Response Message: ${it.value?.message}")
                     if (it.value?.status == Constants.SUCCESS) {
                         val data = it.value.data
+                        Log.d("LEADERBOARD_DEBUG", "Response received: ${it.value}")
+                        Log.d("LEADERBOARD_DEBUG", "Data: $data")
+                        Log.d("LEADERBOARD_DEBUG", "Leaderboard size: ${data?.leaderboard?.size}")
+                        Log.d("LEADERBOARD_DEBUG", "Dream candidates size: ${data?.dreamCandidates?.size}")
+                        Log.d("LEADERBOARD_DEBUG", "Absentees size: ${data?.absentees?.size}")
+                        
                         list?.clear()
                         dreamlist?.clear()
                         absenteelist?.clear()
-                        data?.leaderboard?.let { l -> list?.addAll(l) }
-                        data?.dreamCandidates?.let { d -> dreamlist?.addAll(d) }
-                        data?.absentees?.let { a -> absenteelist?.addAll(a) }
+                        data?.leaderboard?.let { l -> 
+                            list?.addAll(l)
+                            Log.d("LEADERBOARD_DEBUG", "Added ${l.size} items to leaderboard list")
+                        }
+                        data?.dreamCandidates?.let { d -> 
+                            dreamlist?.addAll(d)
+                            Log.d("LEADERBOARD_DEBUG", "Added ${d.size} items to dream candidates list")
+                        }
+                        data?.absentees?.let { a -> 
+                            absenteelist?.addAll(a)
+                            Log.d("LEADERBOARD_DEBUG", "Added ${a.size} items to absentees list")
+                        }
                         val userId = App.app.prefManager.userDetail?._id ?: ""
                         data?.leaderboard?.find { it.userId == userId }?.let { user ->
                             binding.itserfRankCl.wonAmountTv.text =
@@ -125,15 +146,31 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
                         } else {
                             binding.dreamAspirantSection.visibility = View.GONE
                         }
-                        val filteredList = list?.filter { it.userId != userId }
-                            ?.sortedBy { dataItem -> dataItem.ranking }
-                        allMembersAdapter =
-                            LeaderBoardAdapter(this, ArrayList(filteredList ?: emptyList()), false)
-                        binding.rcy.layoutManager = LinearLayoutManager(this)
-                        binding.rcy.adapter = allMembersAdapter
-                        setLeaderboardList(true)
+                        // Show all participants in the leaderboard, don't filter out current user
+                        val filteredList = list?.sortedBy { dataItem -> dataItem.ranking }
+                        Log.d("LEADERBOARD_DEBUG", "Filtered list size: ${filteredList?.size}")
+                        Log.d("LEADERBOARD_DEBUG", "Current user ID: $userId")
+                        Log.d("LEADERBOARD_DEBUG", "Original list size: ${list?.size}")
+                        
+                        if (filteredList.isNullOrEmpty()) {
+                            Log.d("LEADERBOARD_DEBUG", "No leaderboard data to display")
+                            // Show empty state
+                            binding.rcy.visibility = View.GONE
+                            // You might want to show a "No data" message here
+                        } else {
+                            Log.d("LEADERBOARD_DEBUG", "Displaying ${filteredList.size} leaderboard items")
+                            binding.rcy.visibility = View.VISIBLE
+                            allMembersAdapter =
+                                LeaderBoardAdapter(this, ArrayList(filteredList), false)
+                            binding.rcy.layoutManager = LinearLayoutManager(this)
+                            binding.rcy.adapter = allMembersAdapter
+                            Log.d("LEADERBOARD_DEBUG", "Adapter set with ${filteredList.size} items")
+                            setLeaderboardList(true)
+                        }
                     } else {
                         Loaders.hide()
+                        Log.d("LEADERBOARD_DEBUG", "API Response Status is not SUCCESS: ${it.value?.status}")
+                        Log.d("LEADERBOARD_DEBUG", "API Response Message: ${it.value?.message}")
                         CommonUtil.showSnackBar(
                             this,
                             it.value?.message.toString(),
@@ -320,17 +357,23 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
 
     private fun setLeaderboardList(isAllMembersSelected: Boolean) {
         if (isAllMembersSelected) {
-            val filteredList = list?.filter { it.userId != userId }
-                ?.sortedBy { dataItem -> dataItem.ranking }
+            // Show all participants in the leaderboard, don't filter out current user
+            val filteredList = list?.sortedBy { dataItem -> dataItem.ranking }
+            Log.d("LEADERBOARD_DEBUG", "setLeaderboardList - All members selected")
+            Log.d("LEADERBOARD_DEBUG", "Filtered list for adapter: ${filteredList?.size} items")
             allMembersAdapter.updateList(ArrayList(filteredList), false)
             binding.allMemberTv.setTextColor(getColor(R.color.text_green))
             binding.absenteesTv.setTextColor(Color.parseColor("#B3B3B3"))
+            Log.d("LEADERBOARD_DEBUG", "Adapter updated with ${filteredList?.size ?: 0} items")
 //            binding.rcy.visibility = View.VISIBLE
 //            binding.rcyAbsentees.visibility = View.GONE
         } else {
+            Log.d("LEADERBOARD_DEBUG", "setLeaderboardList - Absentees selected")
+            Log.d("LEADERBOARD_DEBUG", "Absentees list: ${absenteelist?.size} items")
             allMembersAdapter.updateList(ArrayList(absenteelist), true)
             binding.absenteesTv.setTextColor(getColor(R.color.text_green))
             binding.allMemberTv.setTextColor(Color.parseColor("#B3B3B3"))
+            Log.d("LEADERBOARD_DEBUG", "Adapter updated with ${absenteelist?.size ?: 0} items")
 //            binding.rcy.visibility = View.GONE
 //            binding.rcyAbsentees.visibility = View.VISIBLE
 

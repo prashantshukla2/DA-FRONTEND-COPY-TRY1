@@ -157,6 +157,9 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 
                 is Resource.Success -> {
                     Loaders.hide()
+                    Log.d("RESULTS_DEBUG", "=== RAW API RESPONSE ===")
+                    Log.d("RESULTS_DEBUG", "Full response: $it")
+                    Log.d("RESULTS_DEBUG", "Response value: ${it.value}")
                     try {
                         if (it.value?.status == Constants.SUCCESS) {
                             listanswer.clear()
@@ -165,7 +168,9 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             binding.rcy.layoutManager = GridLayoutManager(this, 2)
                             binding.rcy.adapter = ResultsAdapter(
                                 this, prepareList(
-                                    it.value.data?.get(0)?.totalcorrectAnswers ?: 0,
+                                    it.value.data?.get(0)?.totalcorrectAnswers ?: 0.also { 
+                                    Log.d("RESULTS_DEBUG", "ResultsAdapter correctAnswers: $it") 
+                                },
                                     it.value.data?.get(0)?.totalIncorrect ?: 0,
                                     ((it.value.data?.get(0)?.answers?.size
                                         ?: 0) - (it.value.data?.get(
@@ -284,9 +289,21 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                         it.value?.data?.get(0)?.answers?.let { it1 -> listanswer.addAll(it1) }
                         Log.e(TAG, "observer: TestList" + listanswer)
                         Log.e(TAG, "observer: TestList" + it.value?.data?.get(0)?.answers)
-                        binding.correctQuestionsTv.text =
-                            (it.value?.data?.get(0)?.totalcorrectAnswers?.toString()
-                                ?: "0") + " questions"
+                        Log.d("RESULTS_DEBUG", "=== RESULTS DEBUG START ===")
+                        Log.d("RESULTS_DEBUG", "API Response Status: ${it.value?.status}")
+                        Log.d("RESULTS_DEBUG", "API Response Message: ${it.value?.message}")
+                        Log.d("RESULTS_DEBUG", "Data array size: ${it.value?.data?.size}")
+                        Log.d("RESULTS_DEBUG", "First data object: ${it.value?.data?.get(0)}")
+                        Log.d("RESULTS_DEBUG", "totalcorrectAnswers: ${it.value?.data?.get(0)?.totalcorrectAnswers}")
+                        Log.d("RESULTS_DEBUG", "totalcorrectAnswers type: ${it.value?.data?.get(0)?.totalcorrectAnswers?.javaClass}")
+                        Log.d("RESULTS_DEBUG", "totalIncorrect: ${it.value?.data?.get(0)?.totalIncorrect}")
+                        Log.d("RESULTS_DEBUG", "totalScore: ${it.value?.data?.get(0)?.totalScore}")
+                        Log.d("RESULTS_DEBUG", "ranking: ${it.value?.data?.get(0)?.ranking}")
+                        Log.d("RESULTS_DEBUG", "=== RESULTS DEBUG END ===")
+                        val correctAnswersValue = it.value?.data?.get(0)?.totalcorrectAnswers ?: 0
+                        val correctAnswersText = "$correctAnswersValue questions"
+                        Log.d("RESULTS_DEBUG", "Setting correctQuestionsTv text to: '$correctAnswersText'")
+                        binding.correctQuestionsTv.text = correctAnswersText
                         binding.wrongQuestionsTv.text =
                             (it.value?.data?.get(0)?.totalIncorrect?.toString()
                                 ?: "0") + " questions"
