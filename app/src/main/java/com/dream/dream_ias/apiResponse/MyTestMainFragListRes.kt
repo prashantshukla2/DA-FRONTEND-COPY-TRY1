@@ -189,7 +189,7 @@ data class MyTestMainFragListRes(
             var updatedAt: String?,
             var userId: String?,
             var finalTime: Long?,
-            var totalPrizeAmount:Int
+            var SumofAlltotalPrizeAmount:Int
         ) {
             data class ContestData(
                 var Guide: List<Any?>?,
@@ -224,7 +224,7 @@ data class MyTestMainFragListRes(
                 var testId: String?,
                 var testTitle: String?,
                 var updatedAt: String?,
-                var totalPrizeAmount: Int?,
+                var SumofAlltotalPrizeAmount: Int?,
                 val addedContest: Int
             ) {
                 data class CrosscutOff(

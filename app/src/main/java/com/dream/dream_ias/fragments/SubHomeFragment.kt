@@ -479,7 +479,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 "Contest: ${get(position).testTitle}, Epoch: ${get(position).conteststartTime}"
             )
             (holder as UpcomingContestsAdapter.ContestsViewHolder).apply {
-                binding.textView80.text = "MEGA ₹ ${get(position).totalPrizeAmount ?: "0"}"
+                binding.textView80.text = "MEGA ₹ ${get(position).SumofAlltotalPrizeAmount ?: "0"}"
                 binding.tvContestCount.text = "${get(position).addedContest ?: 0} Contests"
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 binding.tvBottomTitle.text = get(position).testsubTitle ?: ""

@@ -152,7 +152,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
 //                        "₹ ${get(absoluteAdapterPosition).contestData?.prizeAmount ?: 0}"
 //                } else {
                     binding.tvTotalAmount.text =
-                        "₹ ${get(absoluteAdapterPosition).totalPrizeAmount ?: 0}"/*if (!get(position).contestData?.rangeAmount.isNullOrEmpty()) {
+                        "₹ ${get(absoluteAdapterPosition).SumofAlltotalPrizeAmount ?: 0}"/*if (!get(position).contestData?.rangeAmount.isNullOrEmpty()) {
                         if (get(position).contestData?.rangeAmount?.get(0)?.amount != null) {
                             var amount: Int = 0
                             for (amt in get(position).contestData?.rangeAmount!!) {
