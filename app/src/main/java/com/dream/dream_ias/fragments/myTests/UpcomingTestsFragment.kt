@@ -172,7 +172,7 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                         "${item.contestData?.contestCount ?: 0} Contests"
                     
                     // Set MEGA amount dynamically from backend
-                    binding.textView80.text = "MEGA ₹ ${formatAmount(item.totalPrizeAmount)}"
+                    binding.textView80.text = "MEGA ₹ ${formatAmount(item.SumofAlltotalPrizeAmount)}"
                     
                     // Set MCQ count dynamically from backend
                     binding.tvBottomQuestion.text = "${item.testData?.questions ?: 0} MCQs"

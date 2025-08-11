@@ -56,7 +56,7 @@ data class TestContestListRes(
             var testData :TestData,
             var studentEntrySpotsNo: Int?,
             var hasUserEntered: Boolean,
-            var totalPrizeAmount: Int?,
+            var SumofAlltotalPrizeAmount: Int?,
             val prizeRanges: List<PrizeRange>
 
         ):java.io.Serializable {

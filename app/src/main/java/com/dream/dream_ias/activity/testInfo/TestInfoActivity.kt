@@ -79,9 +79,9 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                 binding.tvTotalAmount.text =
                     "₹ ${list?.prizeAmount ?: 0}"
             } else {
-                amount = list?.totalPrizeAmount ?: 0
+                amount = list?.SumofAlltotalPrizeAmount ?: 0
                 binding.tvTotalAmount.text =
-                    "₹ ${list?.totalPrizeAmount ?: 0}"
+                    "₹ ${list?.SumofAlltotalPrizeAmount ?: 0}"
             }
             /*if (list!!.rangeAmount?.get(0)?.amount != null) {
             for (amt in list!!.rangeAmount!!) {
