@@ -166,16 +166,27 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             listanswer.addAll(it.value.data?.get(0)?.answers!!)/* list.clear()
                          list.addAll(it.value.data?.result!!)*/
                             binding.rcy.layoutManager = GridLayoutManager(this, 2)
+                            // Log the calculation for unattempted questions
+                            val totalAnswers = it.value.data?.get(0)?.answers?.size ?: 0
+                            val noOfAttempts = it.value.data?.get(0)?.noOfAttempts ?: 0
+                            val calculatedUnattempted = totalAnswers - noOfAttempts
+                            val unAttemptsFromAPI = it.value.data?.get(0)?.unAttempts
+                            
+                            Log.d("UNATTEMPTS_CALCULATION", "=== UNATTEMPTS CALCULATION DEBUG ===")
+                            Log.d("UNATTEMPTS_CALCULATION", "Total answers: $totalAnswers")
+                            Log.d("UNATTEMPTS_CALCULATION", "noOfAttempts: $noOfAttempts")
+                            Log.d("UNATTEMPTS_CALCULATION", "Calculated unattempted: $calculatedUnattempted")
+                            Log.d("UNATTEMPTS_CALCULATION", "unAttempts from API: $unAttemptsFromAPI")
+                            Log.d("UNATTEMPTS_CALCULATION", "Do they match? ${calculatedUnattempted == unAttemptsFromAPI}")
+                            Log.d("UNATTEMPTS_CALCULATION", "=== UNATTEMPTS CALCULATION DEBUG END ===")
+                            
                             binding.rcy.adapter = ResultsAdapter(
                                 this, prepareList(
                                     it.value.data?.get(0)?.totalcorrectAnswers ?: 0.also { 
                                     Log.d("RESULTS_DEBUG", "ResultsAdapter correctAnswers: $it") 
                                 },
                                     it.value.data?.get(0)?.totalIncorrect ?: 0,
-                                    ((it.value.data?.get(0)?.answers?.size
-                                        ?: 0) - (it.value.data?.get(
-                                        0
-                                    )?.noOfAttempts ?: 0)),
+                                    calculatedUnattempted,
                                     it.value.data?.get(0)?.answers?.size ?: 0,
                                     it.value.data?.get(0)?.totalScore ?: 0.0,
                                     "%.2f".format(it.value.data?.get(0)?.negativeMarking ?: 0.0)
@@ -307,8 +318,18 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                         binding.wrongQuestionsTv.text =
                             (it.value?.data?.get(0)?.totalIncorrect?.toString()
                                 ?: "0") + " questions"
+                        // Add comprehensive logging for unAttempts
+                        val unAttemptsValue = it.value?.data?.get(0)?.unAttempts
+                        Log.d("UNATTEMPTS_DEBUG", "=== UNATTEMPTS DEBUG START ===")
+                        Log.d("UNATTEMPTS_DEBUG", "Raw unAttempts value: $unAttemptsValue")
+                        Log.d("UNATTEMPTS_DEBUG", "unAttempts type: ${unAttemptsValue?.javaClass}")
+                        Log.d("UNATTEMPTS_DEBUG", "unAttempts is null: ${unAttemptsValue == null}")
+                        Log.d("UNATTEMPTS_DEBUG", "Full contest result object: ${it.value?.data?.get(0)}")
+                        Log.d("UNATTEMPTS_DEBUG", "API Response: ${it.value}")
+                        Log.d("UNATTEMPTS_DEBUG", "=== UNATTEMPTS DEBUG END ===")
+                        
                         binding.unattemptQuestionsTv.text =
-                            (it.value?.data?.get(0)?.unAttempts?.toString() ?: "0") + " questions"
+                            (unAttemptsValue?.toString() ?: "0") + " questions"
                         binding.completionQuestionsTv.text =
                             (it.value?.data?.get(0)?.noOfAttempts?.toString() ?: "0") + " questions"
                         binding.scoreTv.text =
@@ -459,6 +480,12 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                         binding.wrongQuestionsTv.text =
                             (it.value?.data?.result!!.get(0)?.totalIncorrect?.toString()
                                 ?: "0") + " questions"
+                        // Log practice results unattempted questions
+                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "=== PRACTICE UNATTEMPTS DEBUG ===")
+                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "Practice test - setting unattempted to 0")
+                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "Practice result data: ${it.value?.data?.result?.get(0)}")
+                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "=== PRACTICE UNATTEMPTS DEBUG END ===")
+                        
                         binding.unattemptQuestionsTv.text =
                             "0  questions"
                         binding.completionQuestionsTv.text =
@@ -657,6 +684,15 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         score: Double,
         negativeMarking: Double
     ): ArrayList<ResultsModel> {
+        // Log the values being passed to prepareList
+        Log.d("PREPARE_LIST_DEBUG", "=== PREPARE LIST DEBUG ===")
+        Log.d("PREPARE_LIST_DEBUG", "rightAnswers: $rightAnswers")
+        Log.d("PREPARE_LIST_DEBUG", "wrongAnswers: $wrongAnswers")
+        Log.d("PREPARE_LIST_DEBUG", "unattemptedQuestions: $unattemptedQuestions")
+        Log.d("PREPARE_LIST_DEBUG", "totalQuestions: $totalQuestions")
+        Log.d("PREPARE_LIST_DEBUG", "score: $score")
+        Log.d("PREPARE_LIST_DEBUG", "negativeMarking: $negativeMarking")
+        Log.d("PREPARE_LIST_DEBUG", "=== PREPARE LIST DEBUG END ===")
         return arrayListOf<ResultsModel>().apply {
             add(
                 ResultsModel(

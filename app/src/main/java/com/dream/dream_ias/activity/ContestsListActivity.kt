@@ -15,6 +15,7 @@ import com.dream.dream_ias.fragments.GuideFragment
 import com.dream.dream_ias.fragments.MyContestsFragment
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.util.CommonUtil.shortToast
+import com.dream.dream_ias.util.WalletManager
 import com.dream.dream_ias.viewModel.AuthViewModel
 import com.google.android.material.tabs.TabLayoutMediator
 import kotlinx.coroutines.CoroutineScope
@@ -100,6 +101,13 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
 
     private fun getAmountAPI() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
+        
+        // Use WalletManager to prevent duplicate calls
+        if (WalletManager.isRefreshing()) {
+            Log.d("ContestsListActivity", "Wallet refresh already in progress, skipping...")
+            return
+        }
+        
         CoroutineScope(Dispatchers.Main).launch {
             viewModel._getAmount(token)
         }
@@ -116,8 +124,9 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
                 is Resource.Success -> {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
-                        binding.tvWallet.text = "₹ ${it.value.data?.totalAmount?.get(0)?.amount ?: 0+ it.value.data?.totalAmount?.get(1)?.amount!! ?: 0}"
-                        App.app.prefManager.wallect_amt = it.value.data?.totalAmount?.get(0)?.amount?.toInt() ?: 0+ it.value.data.winningAmount.toInt() ?: 0
+                        // Use WalletManager data for consistent display
+                        val totalAmount = WalletManager.getCurrentWalletAmount() + WalletManager.getCurrentWinningAmount()
+                        binding.tvWallet.text = "₹ $totalAmount"
                     } else {
                         Loaders.hide()
                         CommonUtil.showSnackBar(
@@ -213,8 +222,11 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
     override fun onResume() {
         super.onResume()
         try {
-            getAmountAPI()
-        }catch (e:Exception){
+            // Only refresh if not already refreshing
+            if (!WalletManager.isRefreshing()) {
+                getAmountAPI()
+            }
+        } catch (e: Exception) {
             Log.e("CatchException", "${this::class.java.simpleName} "+e.message)
         }
     }

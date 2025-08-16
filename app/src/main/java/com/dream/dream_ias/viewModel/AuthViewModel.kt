@@ -25,10 +25,16 @@ import com.dream.dream_ias.model.kycModel.BankVerifyResponse
 import com.dream.dream_ias.model.kycModel.PanVerificationResponse
 import com.dream.dream_ias.repository.AuthRepository
 import com.dream.dream_ias.util.Resource
+import com.dream.dream_ias.util.WalletManager
 import com.google.android.gms.auth.api.Auth
 import kotlinx.coroutines.launch
 
 class AuthViewModel : ViewModel() {
+
+    // Add flag to prevent multiple simultaneous wallet API calls
+    private var isWalletApiCallInProgress = false
+    private var lastWalletApiCallTime = 0L
+    private val WALLET_API_COOLDOWN = 2000L // 2 seconds cooldown
 
     private val _userLogin: MutableLiveData<Resource<LoginResponse?>?> = MutableLiveData()
     val userLogin: LiveData<Resource<LoginResponse?>?> get() = _userLogin
@@ -276,12 +282,37 @@ class AuthViewModel : ViewModel() {
         MutableLiveData()
     val _getAmountLiveData: MutableLiveData<Resource<GetAmountRes?>?> get() = _getAmount
     fun _getAmount(token: String) {
+        // Prevent multiple simultaneous calls
+        if (isWalletApiCallInProgress) {
+            Log.d("WalletAPI", "Wallet API call already in progress, skipping...")
+            return
+        }
+        
+        // Check cooldown period
+        val currentTime = System.currentTimeMillis()
+        if (currentTime - lastWalletApiCallTime < WALLET_API_COOLDOWN) {
+            Log.d("WalletAPI", "Wallet API call within cooldown period, skipping...")
+            return
+        }
+        
+        isWalletApiCallInProgress = true
+        lastWalletApiCallTime = currentTime
+        
         viewModelScope.launch {
             _getAmount.value = Resource.Loading
             try {
-                _getAmount.value = AuthRepository.getAmount(token)
+                Log.d("WalletAPI", "Making wallet API call...")
+                val result = AuthRepository.getAmount(token)
+                _getAmount.value = result
+                
+                // Update WalletManager with the result
+                if (result is Resource.Success) {
+                    WalletManager.updateWalletData(result.value)
+                }
             } catch (e: Exception) {
                 Log.e("error", "$e")
+            } finally {
+                isWalletApiCallInProgress = false
             }
         }
     }
