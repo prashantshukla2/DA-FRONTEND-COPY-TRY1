@@ -37,13 +37,13 @@ data class Absentee(
     @SerializedName("ranking")
     val ranking: Int?,
     @SerializedName("responseTimeInSec")
-    val responseTimeInSec: Int?,
+    val responseTimeInSec: Double?,
     @SerializedName("testId")
     val testId: String?,
     @SerializedName("totalIncorrect")
     val totalIncorrect: Int?,
     @SerializedName("totalScore")
-    val totalScore: Int?,
+    val totalScore: Double?,
     @SerializedName("totalCorrectAnswers")
     val totalcorrectAnswers: Int?,
     @SerializedName("totalCorrect")
@@ -173,13 +173,13 @@ data class Leaderboard(
     @SerializedName("ranking")
     val ranking: Int?,
     @SerializedName("responseTimeInSec")
-    val responseTimeInSec: Int?,
+    val responseTimeInSec: Double?,
     @SerializedName("testId")
     val testId: String?,
     @SerializedName("totalIncorrect")
     val totalIncorrect: Int?,
     @SerializedName("totalScore")
-    val totalScore: Int?,
+    val totalScore: Double?,
     @SerializedName("totalCorrectAnswers")
     val totalcorrectAnswers: Int?,
     @SerializedName("totalCorrect")
