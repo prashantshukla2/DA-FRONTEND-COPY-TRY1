@@ -170,9 +170,9 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                     binding.tvTime.text = CommonUtil.formatEpochSeconds(item.testData?.conteststartTime, "hh:mm a")
                     binding.tvContestCount.text =
                         "${item.contestData?.contestCount ?: 0} Contests"
-                    
-                    // Set MEGA amount dynamically from backend
-                    binding.textView80.text = "MEGA ₹ ${formatAmount(item.SumofAlltotalPrizeAmount)}"
+
+                    val megaAmount = item.contestData?.prizeAmount?.toIntOrNull() ?: 0
+                    binding.textView80.text = "MEGA ₹ ${formatAmount(megaAmount)}"
                     
                     // Set MCQ count dynamically from backend
                     binding.tvBottomQuestion.text = "${item.testData?.questions ?: 0} MCQs"

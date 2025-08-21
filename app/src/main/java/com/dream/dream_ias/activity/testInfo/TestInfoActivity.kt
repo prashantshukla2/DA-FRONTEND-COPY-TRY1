@@ -74,15 +74,10 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             /////fetch Data
             binding.tvTitle.text = list!!.testTitle ?: ""
             binding.tvTittle.text = list!!.testTitle ?: ""
-            if (list?.prizeType.equals("dreamcandidate")) {
-                amount = list?.prizeAmount?.toInt() ?: 0
-                binding.tvTotalAmount.text =
-                    "₹ ${list?.prizeAmount ?: 0}"
-            } else {
-                amount = list?.SumofAlltotalPrizeAmount ?: 0
-                binding.tvTotalAmount.text =
-                    "₹ ${list?.SumofAlltotalPrizeAmount ?: 0}"
-            }
+            // Total prize should display the summed total
+            val totalAmount = list?.SumofAlltotalPrizeAmount ?: list?.prizeAmount?.toIntOrNull() ?: 0
+            amount = totalAmount
+            binding.tvTotalAmount.text = "₹ $totalAmount"
             /*if (list!!.rangeAmount?.get(0)?.amount != null) {
             for (amt in list!!.rangeAmount!!) {
                 amount += amt.amount ?: 0

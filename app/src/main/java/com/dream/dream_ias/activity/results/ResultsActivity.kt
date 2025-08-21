@@ -170,15 +170,15 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             val totalAnswers = it.value.data?.get(0)?.answers?.size ?: 0
                             val noOfAttempts = it.value.data?.get(0)?.noOfAttempts ?: 0
                             val calculatedUnattempted = totalAnswers - noOfAttempts
-                            val unAttemptsFromAPI = it.value.data?.get(0)?.unAttempts
+                            val totalUnattemptedFromAPI = it.value.data?.get(0)?.totalUnattempted
                             
-                            Log.d("UNATTEMPTS_CALCULATION", "=== UNATTEMPTS CALCULATION DEBUG ===")
-                            Log.d("UNATTEMPTS_CALCULATION", "Total answers: $totalAnswers")
-                            Log.d("UNATTEMPTS_CALCULATION", "noOfAttempts: $noOfAttempts")
-                            Log.d("UNATTEMPTS_CALCULATION", "Calculated unattempted: $calculatedUnattempted")
-                            Log.d("UNATTEMPTS_CALCULATION", "unAttempts from API: $unAttemptsFromAPI")
-                            Log.d("UNATTEMPTS_CALCULATION", "Do they match? ${calculatedUnattempted == unAttemptsFromAPI}")
-                            Log.d("UNATTEMPTS_CALCULATION", "=== UNATTEMPTS CALCULATION DEBUG END ===")
+                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "=== TOTAL UNATTEMPTED CALCULATION DEBUG ===")
+                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "Total answers: $totalAnswers")
+                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "noOfAttempts: $noOfAttempts")
+                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "Calculated unattempted: $calculatedUnattempted")
+                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "totalUnattempted from API: $totalUnattemptedFromAPI")
+                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "Do they match? ${calculatedUnattempted == totalUnattemptedFromAPI}")
+                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "=== TOTAL UNATTEMPTED CALCULATION DEBUG END ===")
                             
                             binding.rcy.adapter = ResultsAdapter(
                                 this, prepareList(
@@ -186,7 +186,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                                     Log.d("RESULTS_DEBUG", "ResultsAdapter correctAnswers: $it") 
                                 },
                                     it.value.data?.get(0)?.totalIncorrect ?: 0,
-                                    calculatedUnattempted,
+                                    totalUnattemptedFromAPI ?: 0,
                                     it.value.data?.get(0)?.answers?.size ?: 0,
                                     it.value.data?.get(0)?.totalScore ?: 0.0,
                                     "%.2f".format(it.value.data?.get(0)?.negativeMarking ?: 0.0)
@@ -318,18 +318,18 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                         binding.wrongQuestionsTv.text =
                             (it.value?.data?.get(0)?.totalIncorrect?.toString()
                                 ?: "0") + " questions"
-                        // Add comprehensive logging for unAttempts
-                        val unAttemptsValue = it.value?.data?.get(0)?.unAttempts
-                        Log.d("UNATTEMPTS_DEBUG", "=== UNATTEMPTS DEBUG START ===")
-                        Log.d("UNATTEMPTS_DEBUG", "Raw unAttempts value: $unAttemptsValue")
-                        Log.d("UNATTEMPTS_DEBUG", "unAttempts type: ${unAttemptsValue?.javaClass}")
-                        Log.d("UNATTEMPTS_DEBUG", "unAttempts is null: ${unAttemptsValue == null}")
-                        Log.d("UNATTEMPTS_DEBUG", "Full contest result object: ${it.value?.data?.get(0)}")
-                        Log.d("UNATTEMPTS_DEBUG", "API Response: ${it.value}")
-                        Log.d("UNATTEMPTS_DEBUG", "=== UNATTEMPTS DEBUG END ===")
+                        // Add comprehensive logging for totalUnattempted
+                        val totalUnattemptedValue = it.value?.data?.get(0)?.totalUnattempted
+                        Log.d("TOTAL_UNATTEMPTED_DEBUG", "=== TOTAL UNATTEMPTED DEBUG START ===")
+                        Log.d("TOTAL_UNATTEMPTED_DEBUG", "Raw totalUnattempted value: $totalUnattemptedValue")
+                        Log.d("TOTAL_UNATTEMPTED_DEBUG", "totalUnattempted type: ${totalUnattemptedValue?.javaClass}")
+                        Log.d("TOTAL_UNATTEMPTED_DEBUG", "totalUnattempted is null: ${totalUnattemptedValue == null}")
+                        Log.d("TOTAL_UNATTEMPTED_DEBUG", "Full contest result object: ${it.value?.data?.get(0)}")
+                        Log.d("TOTAL_UNATTEMPTED_DEBUG", "API Response: ${it.value}")
+                        Log.d("TOTAL_UNATTEMPTED_DEBUG", "=== TOTAL UNATTEMPTED DEBUG END ===")
                         
                         binding.unattemptQuestionsTv.text =
-                            (unAttemptsValue?.toString() ?: "0") + " questions"
+                            (totalUnattemptedValue?.toString() ?: "0") + " questions"
                         binding.completionQuestionsTv.text =
                             (it.value?.data?.get(0)?.noOfAttempts?.toString() ?: "0") + " questions"
                         binding.scoreTv.text =
@@ -480,14 +480,20 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                         binding.wrongQuestionsTv.text =
                             (it.value?.data?.result!!.get(0)?.totalIncorrect?.toString()
                                 ?: "0") + " questions"
-                        // Log practice results unattempted questions
+                        // Calculate unattempted questions for practice test
+                        val practiceTotalAnswers = it.value?.data?.result?.get(0)?.answers?.size ?: 0
+                        val practiceNoOfAttempts = it.value?.data?.result?.get(0)?.noOfAttempts ?: 0
+                        val practiceUnattempted = practiceTotalAnswers - practiceNoOfAttempts
+                        
                         Log.d("PRACTICE_UNATTEMPTS_DEBUG", "=== PRACTICE UNATTEMPTS DEBUG ===")
-                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "Practice test - setting unattempted to 0")
+                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "Practice total answers: $practiceTotalAnswers")
+                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "Practice noOfAttempts: $practiceNoOfAttempts")
+                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "Practice calculated unattempted: $practiceUnattempted")
                         Log.d("PRACTICE_UNATTEMPTS_DEBUG", "Practice result data: ${it.value?.data?.result?.get(0)}")
                         Log.d("PRACTICE_UNATTEMPTS_DEBUG", "=== PRACTICE UNATTEMPTS DEBUG END ===")
                         
                         binding.unattemptQuestionsTv.text =
-                            "0  questions"
+                            "$practiceUnattempted questions"
                         binding.completionQuestionsTv.text =
                             (it.value?.data?.result!!.get(0)?.noOfAttempts.toString()
                                 ?: "0") + " questions"
