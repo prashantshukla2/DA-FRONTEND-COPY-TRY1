@@ -13,7 +13,7 @@ data class StartTestPracticeRes(
             val practiceTestId: String,
             val totalcorrectAnswers: Int,
             val totalIncorrect: Int,
-            val totalScore: Int,
+            val totalScore: Double,
             val ranking: Int,
             val prize: Int,
             val negativeMarking: Int,
