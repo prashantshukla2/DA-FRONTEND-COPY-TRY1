@@ -225,7 +225,7 @@
 
         <meta-data
             android:name="com.razorpay.APIKEY"
-            android:value="rzp_live_Z6mfIOD19K9z4v" />
+            android:value="${RZP_LIVE}" />
 
 
         <service

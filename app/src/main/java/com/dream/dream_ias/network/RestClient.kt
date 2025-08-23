@@ -19,7 +19,7 @@ class RestClient {
             .readTimeout(60, TimeUnit.SECONDS)
         httpClient.addInterceptor(logging)
         return Retrofit.Builder()
-            .baseUrl(Constants.BASE_URL)
+            .baseUrl(BuildConfig.BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .client(httpClient.build())
             .build()
