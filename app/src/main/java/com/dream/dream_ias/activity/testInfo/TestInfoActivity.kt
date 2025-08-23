@@ -55,7 +55,6 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
     var date = ""
     private val REQUEST_CODE_OVERLAY = 1001
     private var alarmPermissionGranted = false
-    private var overlayPermissionGranted = false
     private val viewModel: AuthViewModel by lazy {
         ViewModelProvider(this)[AuthViewModel::class.java]
     }
@@ -75,7 +74,8 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             binding.tvTitle.text = list!!.testTitle ?: ""
             binding.tvTittle.text = list!!.testTitle ?: ""
             // Total prize should display the summed total
-            val totalAmount = list?.SumofAlltotalPrizeAmount ?: list?.prizeAmount?.toIntOrNull() ?: 0
+            val totalAmount =
+                list?.SumofAlltotalPrizeAmount ?: list?.prizeAmount?.toIntOrNull() ?: 0
             amount = totalAmount
             binding.tvTotalAmount.text = "₹ $totalAmount"
             /*if (list!!.rangeAmount?.get(0)?.amount != null) {
@@ -346,14 +346,12 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
     @SuppressLint("NewApi")
     private fun checkPermissions() {
-        // Check and store permissions
-        overlayPermissionGranted = Settings.canDrawOverlays(this)
         alarmPermissionGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (getSystemService(ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
         } else true
 
         // Open custom dialog based on current state
-        if (!overlayPermissionGranted || !alarmPermissionGranted) {
+        if (!alarmPermissionGranted) {
             getPermissionDialog()
         } else {
             joinContest()
@@ -363,12 +361,11 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
     @SuppressLint("NewApi")
     private fun validatePermissionsResult() {
-        overlayPermissionGranted = Settings.canDrawOverlays(this)
         alarmPermissionGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (getSystemService(ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
         } else true
 
-        if (overlayPermissionGranted && alarmPermissionGranted) {
+        if (alarmPermissionGranted) {
             joinContest()
         } else {
             Toast.makeText(this, "Please allow all permissions to continue.", Toast.LENGTH_SHORT)
@@ -404,9 +401,8 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             binding.btnPermission1.visibility = View.GONE
         }
 
-        if (overlayPermissionGranted) {
-            binding.btnPermission2.visibility = View.GONE
-        }
+        binding.btnPermission2.visibility = View.GONE
+
 
         // Click listeners
         binding.btnPermission1.setOnClickListener {

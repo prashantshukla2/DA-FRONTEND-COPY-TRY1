@@ -2,10 +2,11 @@ package com.dream.dream_ias.activity.socket;
 
 import static com.dream.dream_ias.activity.socket.SocketConstants.EVENT_ROOM_JOIN;
 import static com.dream.dream_ias.activity.socket.SocketConstants.EVENT_ROOM_LEAVE;
-import static com.dream.dream_ias.activity.socket.SocketConstants.SOCKET_URI3;
 import static com.dream.dream_ias.activity.socket.SocketConstants.START_CONTEST_RESULTS;
 
 import android.util.Log;
+
+import com.dream.dream_ias.BuildConfig;
 
 import java.net.URISyntaxException;
 
@@ -20,7 +21,7 @@ public class SocketConnection {
 
     public static Socket connectSocket(SocketCallbacks listener) throws URISyntaxException {
         mListener = listener;
-        mSocket = IO.socket(SOCKET_URI3);
+        mSocket = IO.socket(BuildConfig.SOCKET_URI3);
         mSocket.on(Socket.EVENT_CONNECT, onConnect);
         mSocket.on(Socket.EVENT_DISCONNECT, onDisconnect);
         mSocket.on(Socket.EVENT_CONNECT_ERROR, onConnectError);

@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.dream.dream_ias.BuildConfig
 import com.dream.dream_ias.activity.BaseActivity
 import com.dream.dream_ias.activity.subscription.SubscriptionActivity
 import com.dream.dream_ias.activity.wallet.WalletActivity
@@ -317,7 +318,7 @@ class DreamIasActivity : BaseActivity<ActivityDreamIasBinding>(), PaymentResultL
 
     private fun initiateRazorpayPayment() {
         val checkout = Checkout()
-        checkout.setKeyID("rzp_live_Z6mfIOD19K9z4v")
+        checkout.setKeyID(BuildConfig.RZP_LIVE)
 
         try {
             val options = JSONObject()
