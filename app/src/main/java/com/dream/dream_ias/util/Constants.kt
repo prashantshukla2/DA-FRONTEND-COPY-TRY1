@@ -11,7 +11,6 @@ object Constants {
 
 //    const val BASE_URL = "http://3.141.119.175:3200/api/"
 //    const val BASE_URL = "https://dreamaspirantbackend.onrender.com/api/"
-    const val BASE_URL = "http://65.0.2.208:3400/api/"
     const val RAZOR_BASE_URL = "https://api.razorpay.com/v1/"
     const val PREF_NAME = "app_data"
     const val LOGIN = "user/login"
