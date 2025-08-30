@@ -333,7 +333,8 @@ data class MyTestMainFragListRes(
                 var teststartTime: String?,
                 var testsubTitle: String?,
                 var totalMarks: Int?,
-                var updatedAt: String?
+                var updatedAt: String?,
+                var contestStartEpoch: String?
             ) {
                 data class ConfigureGuide(
                     var _id: String?,

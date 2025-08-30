@@ -25,10 +25,10 @@ private var examid: String = ""
 //        binding.viewPager.offscreenPageLimit = 1
 
             TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
-                tab.text = when (position) {
+                tab.text = "Completed"/*when (position) {
                     0 -> "Upcoming"
                     else -> "Completed"
-                }
+                }*/
             }.attach()
         }catch (e:Exception){
             Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} "+e.message)
@@ -44,10 +44,15 @@ private var examid: String = ""
     }
 
     inner class ViewPagerAdapter : FragmentStateAdapter(this) {
-        override fun getItemCount() = 2
+        override fun getItemCount() = 1
 
         override fun createFragment(position: Int): Fragment {
-            return when (position) {
+            return CompletedTestFragment().apply {
+                arguments = Bundle().apply {
+                    putString("test_completed_exam_id", examid)
+                }
+            }
+            /*return when (position) {
                 0 -> UpcomingTestsFragment().apply {
                     arguments = Bundle().apply {
                         putString("test_upcoming_exam_id", examid)
@@ -58,7 +63,7 @@ private var examid: String = ""
                         putString("test_completed_exam_id", examid)
                     }
                 }
-            }
+            }*/
         }
 
     }

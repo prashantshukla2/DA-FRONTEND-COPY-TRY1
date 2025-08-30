@@ -117,7 +117,7 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                             item.testData?.conteststartTime ?: ""
                         ) - getCurrentMillisSinceStartOfDay()*/
                         val time = CommonUtil.epochSecondsToMillis(
-                            get(holder.absoluteAdapterPosition).testData?.conteststartTime ?: ""
+                            get(holder.absoluteAdapterPosition).testData?.contestStartEpoch ?: ""
                         ) - System.currentTimeMillis()
                         println("-------timr$time")
 
