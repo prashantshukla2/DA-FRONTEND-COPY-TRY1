@@ -11,6 +11,7 @@ import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import com.dream.dream_ias.activity.testInfo.InstructionActivity
+import com.dream.dream_ias.activity.testInfo.PracticeInstructionActivity
 import com.dream.dream_ias.activity.testInfo.VideoTipsActivity
 import com.dream.dream_ias.databinding.ActivityAlarmBinding
 import com.dream.dream_ias.util.App
@@ -29,18 +30,20 @@ class AlarmActivity : AppCompatActivity() {
         mBinding = ActivityAlarmBinding.inflate(layoutInflater)
         setContentView(mBinding.root)
 
-        // Keep screen on and wake up the device
-
-        val title = intent.getStringExtra("title")
-        val contestId = intent.getStringExtra("contestId")
-        mBinding.contestName.text = title
-        Log.d("AlarmActivity", "Received Message: $title, Title: $contestId")
         window.addFlags(
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
                     WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD or
                     WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
                     WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
         )
+
+        // Keep screen on and wake up the device
+        val title = intent.getStringExtra("title")
+        val testId = intent.getStringExtra("testId")
+        val type = intent.getStringExtra("type") ?: "contest"
+        mBinding.contestName.text = title
+        Log.d("AlarmActivity", "Received Message: $title, TestId: $testId, Type: $type")
+
         Log.d(TAG, "AlarmActivity launched.")
 
         handler = Handler(Looper.getMainLooper())
@@ -68,12 +71,28 @@ class AlarmActivity : AppCompatActivity() {
             onBackPressed()
         }
 
-        // Start video button
+        // Start button - handle both contest and practice test
         mBinding.startbtn.setOnClickListener {
             stopAlarmSound()
             stopVibration()
             handler.postDelayed(timeoutRunnable, timeoutDuration)
-            startActivity(Intent(this, InstructionActivity::class.java).putExtra("contestId" , contestId))
+            
+            if (type == "practice_test") {
+                // Navigate to practice test instruction activity
+                startActivity(
+                    Intent(this, PracticeInstructionActivity::class.java)
+                        .putExtra("id", testId)
+                        .putExtra("from", "alarm")
+                        .putExtra("type", "practice_test")
+                )
+            } else {
+                // Navigate to contest (existing logic)
+                startActivity(
+                    Intent(this, InstructionActivity::class.java)
+                        .putExtra("contestId", testId)
+                        .putExtra("from", "alarm")
+                )
+            }
             finish()
         }
     }

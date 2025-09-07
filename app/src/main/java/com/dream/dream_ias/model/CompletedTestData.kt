@@ -11,7 +11,8 @@ data class Contest(
     var contestId:String,
     val testTitle: String,
     val contestStatus: String,
-    val totalContestCount: Int
+    val totalContestCount: Int,
+    val prize: Double? = 0.0
 )
 
 
@@ -36,12 +37,12 @@ data class Contestt(
     val isProcessed: Boolean,
     val totalcorrectAnswers: Int,
     val totalIncorrect: Int,
-    val totalScore: Int,
+    val totalScore: Double,
     val ranking: Int,
     val prize: Int,
     val negativeMarking: Int,
     val noOfAttempts: Int,
-    val responseTimeInSec: Int,
+    val responseTimeInSec: Double,
     val unAttempts: Int,
     val isPrizeWinning: Boolean,
     val winningAmount: Int,

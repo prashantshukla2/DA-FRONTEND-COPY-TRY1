@@ -53,7 +53,7 @@ data class ResultsPracticeRes(
             var solutionData: SolutionData?,
             var totalIncorrect: Int?,
             var totalScore: Double?,
-            var totalcorrectAnswers: Int?,
+            var totalCorrectAnswers: Int?,
             var updatedAt: String?,
             var userId: String?
         ) : java.io.Serializable {

@@ -1,10 +1,12 @@
 package com.dream.dream_ias.network
 
+import com.dream.dream_ias.BuildConfig
 import com.dream.dream_ias.activity.kycDocument.BanAccountVerificationRequest
 import com.dream.dream_ias.activity.kycDocument.PanVerificationRequest
 import com.dream.dream_ias.apiResponse.*
 import com.dream.dream_ias.apiResponse.leaderBoard.ChildLeaderBoardList
 import com.dream.dream_ias.apiResponse.leaderBoard.ContestMainLeaderBoardRes
+import com.dream.dream_ias.apiResponse.leaderBoard.NewLeaderboardModel
 import com.dream.dream_ias.apiResponse.plan.AddPlanHomeRes
 import com.dream.dream_ias.apiResponse.plan.HomePlanRes
 import com.dream.dream_ias.apiResponse.plan.SideSubscriptionRes
@@ -104,7 +106,8 @@ interface Api {
     @GET("user/contest/test_contest_result")
     suspend fun getCompletedTestResult(
         @Header("Authorization") auth: String,
-        @Query("contestId") contestId: String
+        @Query("contestId") contestId: String,
+        @Query("testId") testId: String
     ):Response<NewContestResults>
 
 
@@ -207,8 +210,9 @@ interface Api {
     @GET(Constants.CONTEST_LEADER_BOARD)
     suspend fun contestLeadboardList(
         @Header("Authorization") auth: String,
-        @Query("contestId") contestId: String
-    ): Response<ContestMainLeaderBoardRes?>
+        @Query("contestId") contestId: String,
+        @Query("testId") testId: String
+    ): Response<NewLeaderboardModel?>
 
     @GET(Constants.SUB)
     suspend fun subscriptionSideList(
@@ -266,8 +270,8 @@ interface Api {
 
     @Headers(
         "Content-Type: application/json",
-        "app-id: 68344940a0409d0028dac942",
-        "api-key: YBWMFMX-12NM2TD-P2ENZHZ-VHS7FJ5"
+        BuildConfig.ZOOP_APP_ID,
+        BuildConfig.ZOOP_API_KEY
     )
     @POST(Constants.ZOOM_ONE_PAN_VERIFY)
     suspend fun verifyPan(
@@ -275,8 +279,8 @@ interface Api {
 
     @Headers(
         "Content-Type: application/json",
-        "app-id: 68344940a0409d0028dac942",
-        "api-key: YBWMFMX-12NM2TD-P2ENZHZ-VHS7FJ5"
+        BuildConfig.ZOOP_APP_ID,
+        BuildConfig.ZOOP_API_KEY
     )
     @POST(Constants.ZOOM_ONE_BANK_ACCOUNT_VERIFY)
     suspend fun verifyBankAccount(

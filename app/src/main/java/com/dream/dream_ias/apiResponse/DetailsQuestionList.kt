@@ -209,6 +209,8 @@ data class DetailsQuestionList(
                    var questionInEng: QuestionInEng?,
                    var questionInHin: QuestionInHin?,
                    var timeforContest: String?,
+                   var epochStartTime: Long?,
+                   var epochEndTime: Long?,
                    var isSelected: Boolean = false,
                    var selectedPosition: Int = -1
 

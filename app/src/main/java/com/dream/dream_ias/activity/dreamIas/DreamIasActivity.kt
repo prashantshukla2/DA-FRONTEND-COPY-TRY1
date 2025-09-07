@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.dream.dream_ias.BuildConfig
 import com.dream.dream_ias.activity.BaseActivity
 import com.dream.dream_ias.activity.subscription.SubscriptionActivity
 import com.dream.dream_ias.activity.wallet.WalletActivity
@@ -17,6 +18,7 @@ import com.dream.dream_ias.databinding.ActivityDreamIasBinding
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.util.CommonUtil.shortToast
 import com.dream.dream_ias.util.ErrorUtil.getError
+import com.dream.dream_ias.util.WalletManager
 import com.dream.dream_ias.viewModel.AuthViewModel
 import com.razorpay.Checkout
 import com.razorpay.PaymentResultListener
@@ -69,6 +71,13 @@ class DreamIasActivity : BaseActivity<ActivityDreamIasBinding>(), PaymentResultL
 
     private fun getAmountAPI() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
+        
+        // Use WalletManager to prevent duplicate calls
+        if (WalletManager.isRefreshing()) {
+            Log.d("DreamIasActivity", "Wallet refresh already in progress, skipping...")
+            return
+        }
+        
         CoroutineScope(Dispatchers.Main).launch {
             viewModel._getAmount(token)
         }
@@ -202,9 +211,8 @@ class DreamIasActivity : BaseActivity<ActivityDreamIasBinding>(), PaymentResultL
                 is Resource.Success -> {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
-                        val amount1 = it.value.data?.totalAmount?.getOrNull(0)?.amount?.toInt() ?: 0
-                        val amount2 = it.value.data?.totalAmount?.getOrNull(1)?.amount?.toInt() ?: 0
-                        val totalAmount = amount1 + amount2
+                        // Use WalletManager data for consistent display
+                        val totalAmount = WalletManager.getCurrentWalletAmount() + WalletManager.getCurrentWinningAmount()
                         Log.e(TAG, "observer: totalmpount"+totalAmount )
                         binding.textView25.text = "₹ ${totalAmount}"
                         wallet_amt = totalAmount
@@ -310,7 +318,7 @@ class DreamIasActivity : BaseActivity<ActivityDreamIasBinding>(), PaymentResultL
 
     private fun initiateRazorpayPayment() {
         val checkout = Checkout()
-        checkout.setKeyID("rzp_live_Z6mfIOD19K9z4v")
+        checkout.setKeyID(BuildConfig.RZP_LIVE)
 
         try {
             val options = JSONObject()

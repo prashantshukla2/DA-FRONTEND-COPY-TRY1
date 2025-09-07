@@ -69,6 +69,9 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
     private lateinit var questionNumberAdapter: QuestionNumberAdapter
     private var isTimeFinished: Boolean = false
 
+    // Add: Track current question position for timer
+    private var currentQuestionPosition: Int = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
@@ -110,22 +113,18 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
         }
 
         binding.btnPrevious.setOnClickListener {
-            if (currentPosition != 0) {
-                questionNumberClicked(currentPosition - 1)
+            if (currentQuestionPosition != 0) {
+                questionNumberClicked(currentQuestionPosition - 1)
             }
         }
         binding.btnNext.setOnClickListener {
-            ////currentPosition == 29 tha yha pe
-            if (currentPosition == list.size) {
+            if (currentQuestionPosition == list.size - 1) {
                 val intent = ResultsActivity.getIntent(this@QuizActivity, true)
                 intent.putExtra("testId", practiceTestId)
                 intent.putExtra("from", "practice")
                 startActivity(intent)
                 finish()
-                /*if (!isTimeFinished) {
-                    Toast.makeText(this, "Time Not Over Yet", Toast.LENGTH_SHORT).show()
-                }*/
-            } else questionNumberClicked(currentPosition + 1)
+            } else questionNumberClicked(currentQuestionPosition + 1)
         }
         binding.allNotiBtn.setOnCheckedChangeListener { buttonView, isChecked ->
             if (isChecked) {
@@ -214,25 +213,12 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
                             list.addAll(it.value.data?.result?.get(0)?.testQues!!)
                             questionAdapter.set(list)
                             list.forEach { questionNumberAdapter.add(QuestionAnswered(false)) }
-//                            startTimer()
+                            // Start with the first question
+                            currentQuestionPosition = 0
+                            showQuestion(currentQuestionPosition)
                         } else {
                             shortToast("Question Data not Found")
                         }
-                        var time1 = convertTimeStringToMillis(
-                            endTest
-                        ) - getCurrentMillisSinceStartOfDay()
-                        if (time1 > 0) {
-                            time1?.let {
-                                startTimer(time1)
-                            }
-                        }
-                    } else {
-                        Loaders.hide()
-                        CommonUtil.showSnackBar(
-                            this,
-                            it.value?.message.toString(),
-                            android.R.color.holo_red_light
-                        )
                     }
                 }
 
@@ -306,6 +292,42 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
         }
     }
 
+    // Add: Show question and start timer for it
+    private fun showQuestion(position: Int) {
+        currentQuestionPosition = position
+        // Scroll to the question
+        binding.rvQuestions.scrollToPosition(position)
+        startQuestionTimer(position)
+    }
+
+    // Add: Start timer for the current question
+    private fun startQuestionTimer(position: Int) {
+        timer?.cancel()
+        val question = list.getOrNull(position)
+        val timeForQuestion = question?.timeforContest?.toLongOrNull() ?: 30L
+        val millis = timeForQuestion * 1000L
+        binding.tvTimeRemaining.text = "${timeForQuestion}s"
+        timer = object : CountDownTimer(millis, 1000L) {
+            override fun onTick(timeLeft: Long) {
+                val secondsLeft = (timeLeft / 1000).toInt()
+                binding.tvTimeRemaining.text = "${secondsLeft}s"
+                val progress = ((timeLeft / millis.toFloat()) * 100).roundToInt()
+                binding.progress.progress = progress
+            }
+            override fun onFinish() {
+                timer?.cancel()
+                timer = null
+                if (currentQuestionPosition < list.size - 1) {
+                    showQuestion(currentQuestionPosition + 1)
+                } else {
+                    isTimeFinished = true
+                    answerSubmittedPopup()
+                }
+            }
+        }
+        timer?.start()
+    }
+
     private val scrollListener = object : RecyclerView.OnScrollListener() {
         override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
             super.onScrollStateChanged(recyclerView, newState)
@@ -322,24 +344,15 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
         }
     }
 
+    // Update: When a question number is clicked, show that question and restart timer
     private fun questionNumberClicked(position: Int) {
-        Log.d("POSITION_CHECK", "questionNumberClicked: $position")
-        currentPosition = position
-        binding.btnPrevious.isEnabled = position != 0
-        if (position == questionAdapter.itemCount) {
-            binding.btnNext.text = "Submit"
-            if (!isTimeFinished) {
-                Toast.makeText(this, "Time Not Over", Toast.LENGTH_SHORT).show()
-            }
-            answerSubmittedPopup()
-        } else binding.btnNext.text = "Next"
-        binding.rvQuestions.smoothScrollToPosition(position)
+        showQuestion(position)
     }
 
+    // Update: When an answer is clicked, keep timer running, but you may want to handle auto-next if needed
     private fun answerClicked(questionPosition: Int, optionPosition: Int) {
-        currentPosition = questionPosition
-        questionNumberAdapter.get(questionPosition).isAnswered = true
-        questionNumberAdapter.notifyItemChanged(questionPosition)
+        // Optionally, move to next question on answer
+        // showQuestion(position + 1)
     }
 
     inner class QuestionsAdapter(private val optionSelected: (Int, Int) -> Unit) :
@@ -425,14 +438,14 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
             }
 
             init {
-                // setIsRecyclable(false)
-                /*binding.linearLayout3.setOnClickListener {
+                // Make the whole option area clickable for each option
+                binding.linearLayout3.setOnClickListener {
                     binding.ra1.isChecked = true
                     binding.ra2.isChecked = false
                     binding.ra3.isChecked = false
                     binding.ra4.isChecked = false
-
                     optionSelected.invoke(absoluteAdapterPosition, 0)
+                    answered()
                 }
                 binding.main2.setOnClickListener {
                     binding.ra1.isChecked = false
@@ -440,6 +453,7 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
                     binding.ra3.isChecked = false
                     binding.ra4.isChecked = false
                     optionSelected.invoke(absoluteAdapterPosition, 1)
+                    answered()
                 }
                 binding.main3.setOnClickListener {
                     binding.ra1.isChecked = false
@@ -447,6 +461,7 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
                     binding.ra3.isChecked = true
                     binding.ra4.isChecked = false
                     optionSelected.invoke(absoluteAdapterPosition, 2)
+                    answered()
                 }
                 binding.main4.setOnClickListener {
                     binding.ra1.isChecked = false
@@ -454,7 +469,10 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
                     binding.ra3.isChecked = false
                     binding.ra4.isChecked = true
                     optionSelected.invoke(absoluteAdapterPosition, 3)
-                }*/
+                    answered()
+                }
+
+                // Also keep the RadioButton click listeners for accessibility
                 binding.ra1.setOnClickListener {
                     binding.ra2.isChecked = false
                     binding.ra3.isChecked = false
@@ -483,8 +501,6 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
                     optionSelected.invoke(absoluteAdapterPosition, 3)
                     answered()
                 }
-
-                /* binding.rvOptions.adapter = adapter*/
             }
 
             fun answered() {
@@ -718,8 +734,8 @@ class QuizActivity : BaseActivity<ActivityQuizBinding>() {
     }
 
     override fun onDestroy() {
-        timer?.cancel()
         super.onDestroy()
+        timer?.cancel()
     }
 
     override fun onResume() {

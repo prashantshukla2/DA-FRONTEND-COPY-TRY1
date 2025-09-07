@@ -2,6 +2,7 @@ package com.dream.dream_ias.util
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.Dialog
 import android.app.DownloadManager
 import android.content.ContentValues.TAG
@@ -45,6 +46,8 @@ import java.util.regex.Pattern
 object CommonUtil {
     const val DELAY_MS: Long = 500
     const val PERIOD_MS: Long = 3000
+    const val FlagNormalNotificationChannel = "flagnormalnotificationchannel"
+    const val FlagAlarmNotificationChannel = "flagalarmsnotificationchannel"
     /* var noInternetDailog: NoInternetConnectionDailog? = null*/
 
 
@@ -458,8 +461,7 @@ object CommonUtil {
         ActivityCompat.requestPermissions(
             activity,
             arrayOf(
-                Manifest.permission.CAMERA,
-                Manifest.permission.READ_MEDIA_IMAGES
+                Manifest.permission.CAMERA
             ),
             112
         )
@@ -479,12 +481,7 @@ object CommonUtil {
     fun checkCameraPermission2(context: Context): Boolean {
         val camera =
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA)
-        val image =
-            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_IMAGES)
-
-        return if (image != PackageManager.PERMISSION_GRANTED) {
-            false
-        } else camera == PackageManager.PERMISSION_GRANTED
+        return camera == PackageManager.PERMISSION_GRANTED
     }
 
     fun isValidEmail(email: String): Boolean {
@@ -527,6 +524,32 @@ object CommonUtil {
         res.updateConfiguration(config, res.displayMetrics)
 
     }*/
+
+    fun epochSecondsToMillis(epochString: String?): Long {
+        return try {
+            if (!epochString.isNullOrEmpty() && epochString.matches(Regex("^\\d{10,}$"))) {
+                epochString.toLong()
+            } else {
+                0L
+            }
+        } catch (e: Exception) {
+            0L
+        }
+    }
+
+    fun formatEpochSeconds(epochString: String?, pattern: String = "dd MMM yyyy, hh:mm a"): String {
+        return try {
+            if (!epochString.isNullOrEmpty() && epochString.matches(Regex("^\\d{10,}$"))) {
+                val millis = epochString.toLong()
+                val sdf = java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault())
+                sdf.format(java.util.Date(millis))
+            } else {
+                ""
+            }
+        } catch (e: Exception) {
+            ""
+        }
+    }
 }
 
 
@@ -761,7 +784,7 @@ class CustomLayoutManager(context: Context) : LinearLayoutManager(context) {
 
 fun convertMinutesStringToMillis(minutesString: String): Long {
     // Extract the numeric part of the string
-    val minutes = minutesString.filter { it.isDigit() }.toIntOrNull() ?: return -1L
+    val minutes = minutesString.filter { it.isDigit() }.toIntOrNull() ?: return 0L
     // Convert minutes to milliseconds
     return minutes * 60_000L
 }
@@ -906,3 +929,32 @@ fun openLink(activity: AppCompatActivity, url: String) {
     activity.startActivity(intent)
 }
 
+fun isAppIsInBackground(context: Context): Boolean {
+    var isInBackground = true
+    val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    val runningProcesses = am.runningAppProcesses
+    for (processInfo in runningProcesses) {
+        if (processInfo.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
+            for (activeProcess in processInfo.pkgList) {
+                if (activeProcess == context.packageName) {
+                    isInBackground = false
+                }
+            }
+        }
+    }
+    return isInBackground
+}
+
+fun randomHunderNumber(): Int {
+    val number = (0..1000).shuffled().last()
+    return number
+}
+
+// Helper function to format amount
+fun formatAmount(amount: Int): String {
+    return when {
+        amount >= 100000 -> "${amount / 100000}.${(amount % 100000) / 10000} Lakhs"
+        amount >= 1000 -> "${amount / 1000}K"
+        else -> amount.toString()
+    }
+}

@@ -60,7 +60,9 @@ class PracticeTestFragment : BaseFragment<FragmentPracticeTestBinding>() {
 
                             // Retrieve saved position and set the selected tab
                             val selectedTabPosition = App.app.prefManager.selectedTab
-                            binding.viewPager.setCurrentItem(selectedTabPosition, false)
+                            binding.viewPager.post {
+                                binding.viewPager.setCurrentItem(selectedTabPosition, false)
+                            }
 
                             // Save the selected tab position when a tab is selected
                             binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -187,7 +189,9 @@ class PracticeTestFragment : BaseFragment<FragmentPracticeTestBinding>() {
         /*examCategoryList()
         myTestList()*/
         val selectedTabPosition = App.app.prefManager.selectedTab
-        binding.viewPager.setCurrentItem(selectedTabPosition, false)
+        binding.viewPager.post {
+            binding.viewPager.setCurrentItem(selectedTabPosition, false)
+        }
     }
 
 

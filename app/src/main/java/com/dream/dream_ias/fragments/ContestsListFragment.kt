@@ -207,10 +207,10 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
 //                    }*/
 //                }
 
-                if (list[position].totalPrizeAmount?.toInt() == 0) {
+                if (list[position].SumofAlltotalPrizeAmount?.toInt() == 0) {
                     binding.tvTotalAmount.text = "₹ ${list[position].prizeAmount ?: 0}"
                 } else {
-                    binding.tvTotalAmount.text = "₹ ${list[position].totalPrizeAmount ?: 0}"
+                    binding.tvTotalAmount.text = "₹ ${list[position].SumofAlltotalPrizeAmount ?: 0}"
                 }
                 if (get(absoluteAdapterPosition).studentEntrySpotsNo != null) {
                     if (get(absoluteAdapterPosition).spots?.totalNoOfSpots == null) {
@@ -274,7 +274,6 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
 
                 binding.tvBottomQuestion.text = "${get(position).questions ?: 0} Question"
                 binding.tvBottomTime.text = "${get(position).duration ?: ""}"
-
 
             }
         }

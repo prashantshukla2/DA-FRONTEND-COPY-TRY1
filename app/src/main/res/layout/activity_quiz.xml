@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:background="@drawable/main_gradient_bg">
 
 
@@ -44,7 +45,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/ivBack"
         app:showText="true"
-        app:track="@drawable/track_language" />
+        app:track="@drawable/track_language"
+        tools:ignore="TouchTargetSizeCheck" />
 
     <TextView
         android:id="@+id/tvTimeRemaining"
@@ -148,7 +150,8 @@
                 android:paddingHorizontal="16dp"
                 android:text="Previous"
                 android:textAllCaps="false"
-                android:textColor="@color/white" />
+                android:textColor="@color/white"
+                tools:ignore="TouchTargetSizeCheck" />
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnNext"
@@ -160,7 +163,8 @@
                 android:paddingHorizontal="16dp"
                 android:text="Next"
                 android:textAllCaps="false"
-                android:textColor="@color/white" />
+                android:textColor="@color/white"
+                tools:ignore="TouchTargetSizeCheck" />
 
         </RelativeLayout>
 

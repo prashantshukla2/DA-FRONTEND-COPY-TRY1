@@ -75,6 +75,7 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
             streamingLink = intent.getStringExtra("streamLink") ?: ""
             contestId = intent.getStringExtra("contestId") ?: ""
             testId = intent.getStringExtra("testId") ?: ""
+            val fromAlarm = intent.getStringExtra("from") == "alarm"
             Log.e(TAG, "onCreate: " + App.app.prefManager.liveStreamLink)
 
 //            binding.tvTitleTips.setOnClickListener {
@@ -95,12 +96,8 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
 //            streamAvailabe = "no"
 
 
-            finalTime =
-                CommonUtil.convertDateeeeeToMilliseconds(startDate.toString(), startTime.toString())
-                    .toString()
-
-            var time =
-                CommonUtil.convertDateeeeeToMilliseconds(startDate.toString(), startTime.toString())
+            finalTime = CommonUtil.epochSecondsToMillis(startTime).toString()
+            var time = CommonUtil.epochSecondsToMillis(startTime)
 
 
             if (time + (2 * 60 * 1000) < System.currentTimeMillis()) {
@@ -108,31 +105,35 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
                 finish()
                 return
             }
+            startTwoMinuteTimer(time + (2 * 60 * 1000) - System.currentTimeMillis(), false)
 
-            println("===============vide0${finalTime}")
             simpleExoPlayer = ExoPlayer.Builder(this).build()
 
 
-            var timeRemaining = finalTime.toLong() - System.currentTimeMillis()
-            if (streamAvailabe == "yes") {
-                executeTaskAtFixedTime(finalTime.toLong().plus(110000))
-            }
 
-            if (timeRemaining > (2 * 60 * 1000)) {
-                // Execute Task A: Start the timer
-                var strem = false
+            /*if (fromAlarm) {
+                var timeRemaining = finalTime.toLong() - System.currentTimeMillis()
                 if (streamAvailabe == "yes") {
-                    strem = true
-                    startTwoMinuteTimer(timeRemaining, strem)
+                    executeTaskAtFixedTime(finalTime.toLong().plus(110000))
+                }
+
+                if (timeRemaining > (2 * 60 * 1000)) {
+                    startTwoMinuteTimer(timeRemaining, streamAvailabe == "yes")
                 } else {
-                    timeRemaining = timeRemaining + (2 * 60 * 1000)
-                    startTwoMinuteTimer(timeRemaining, false)
+                    setTimer()
                 }
             } else {
-                // Execute Task B: Perform other task
-                setTimer()
-                //performOtherTask()
-            }
+                var timeRemaining = finalTime.toLong() - System.currentTimeMillis()
+                if (streamAvailabe == "yes") {
+                    executeTaskAtFixedTime(finalTime.toLong().plus(110000))
+                }
+
+                if (timeRemaining > (2 * 60 * 1000)) {
+                    startTwoMinuteTimer(timeRemaining, streamAvailabe == "yes")
+                } else {
+                    setTimer()
+                }
+            }*/
 
             binding.ivBack.setOnClickListener {
                 finish()
@@ -167,50 +168,37 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
 
 
     private fun setTimer() {
-
-        // Condition1: If video is not availble then we needs to show the timer of the 2 minutes only
-
-        //Condition2: If video is availble then needs to collect the video time an decrease from the toatla time
         try {
             if (streamAvailabe == "yes") {
                 try {
-                    val time1 = liveStreamingTime.split(" ")[0].toInt()
-                    val time2 = "110 sec".split(" ")[0].toInt()
-                    Log.e(TAG, "setTimerTimee: " + time1 + ".." + time2)
-                    if (time1 >= time2) {
+                    val videoTimeSeconds = try {
+                        liveStreamingTime.replace("sec", "").trim().toInt()
+                    } catch (e: Exception) {
+                        0
+                    }
+
+                    if (videoTimeSeconds >= 110) {
                         binding.progressBar.visibility = View.GONE
                         setExoPlayer()
-                        Toast.makeText(this, "Video", Toast.LENGTH_SHORT).show()
                     } else {
-                        // Convert finalTime to milliseconds and add 2 minutes
                         val finalTimeInLong = finalTime.toLong().plus(2 * 60 * 1000)
-
-                        val streamTimeInSeconds =
-                            liveStreamingTime.replace("sec", "").trim().toLong()
-                        val streamingTimeInMillis = streamTimeInSeconds * 1000
+                        val streamingTimeInMillis = videoTimeSeconds * 1000L
                         val remainingTime = finalTimeInLong - System.currentTimeMillis()
 
                         if (remainingTime > streamingTimeInMillis) {
-                            var temp = remainingTime - streamingTimeInMillis
-                            startTwoMinuteTimer(temp, true)
-                            Toast.makeText(this, "VideoTImerrr", Toast.LENGTH_SHORT).show()
+                            startTwoMinuteTimer(remainingTime - streamingTimeInMillis, true)
                         } else {
-                            Toast.makeText(this, "VideoDirect", Toast.LENGTH_SHORT).show()
                             setExoPlayer()
                         }
-
                     }
                 } catch (e: Exception) {
                     Toast.makeText(this, e.message, Toast.LENGTH_SHORT).show()
                 }
             } else {
-                //here we needs to show the timer of two minutes for the startTest
                 val finalTimeInMillis = finalTime.toLong()
                 var timeEndTimer = finalTimeInMillis.plus(2 * 60 * 1000)
                 var time = timeEndTimer.minus(System.currentTimeMillis())
-                Toast.makeText(this, "2minutes timer", Toast.LENGTH_SHORT).show()
                 startTwoMinuteTimer(time, false)
-
             }
         } catch (e: Exception) {
             Toast.makeText(this, "errrorCatch" + e.message, Toast.LENGTH_SHORT).show()
@@ -363,13 +351,11 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
         binding.progressBar.visibility = View.VISIBLE
         binding.timerTv.visibility = View.VISIBLE
         binding.startTestTv.visibility = View.VISIBLE
-        if (isVideo) {
-            binding.startTestTv.text = "Please wait..."
-        }
+        binding.startTestTv.text = "Please wait..."
+
         timer = object : CountDownTimer(timeDifferenceInMillis, 1000L) {
             override fun onTick(millisUntilFinished: Long) {
                 try {
-                    Log.d("TIMER_QUIZ_2MIN", "onTick: ${millisUntilFinished / 1000}")
                     val f: NumberFormat = DecimalFormat("00")
                     val min = millisUntilFinished / 60000
                     val sec = millisUntilFinished / 1000 % 60
@@ -392,29 +378,24 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
             }
 
             override fun onFinish() {
-                Log.d("TIMER_QUIZ_2MIN", "2-minute timer finished")
                 try {
                     binding.tvTimer.text = "00:00"
                     binding.timerTv.text = "00:00"
                     binding.progressBar.visibility = View.GONE
                     binding.timerTv.visibility = View.GONE
                     binding.startTestTv.visibility = View.GONE
-                    // Handle the end of the 2-minute timer
-                    // Add any additional logic here if required
-                    //StartVideoHere
                     if (isVideo) {
-                        binding.progressBar.visibility = View.GONE
-                        setTimer()
+                        setExoPlayer()
                     } else {
                         //Go to the test activity because video is not available
                         startActivity(
                             Intent(
                                 this@VideoTipsActivity,
                                 QuizMoneyActivity::class.java
-                            ).putExtra("contestId", contestId).putExtra("testId", testId)
+                            ).putExtra("contestId", contestId)
+                                .putExtra("testId", testId)
                         )
                         finish()
-                        binding.progressBar.visibility = View.GONE
                     }
                 } catch (exception: Exception) {
                     exception.printStackTrace()

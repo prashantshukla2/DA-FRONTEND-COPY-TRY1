@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import com.bumptech.glide.Glide
+import com.dream.dream_ias.BuildConfig
 import com.dream.dream_ias.activity.BaseActivity
 import com.dream.dream_ias.databinding.ActivityVerifyBankAccountBinding
 import com.dream.dream_ias.network.RazorApi
@@ -174,7 +175,7 @@ class VerifyBankAccountActivity : BaseActivity<ActivityVerifyBankAccountBinding>
 
     private fun initView() {
         binding.toolbar.tvTittle.text = "Verify Bank Account"
-        val apiKey = "rzp_live_Z6mfIOD19K9z4v"
+        val apiKey = BuildConfig.RZP_LIVE
         // val apiSecret = "YOUR_API_SECRET"
         val credentials = "$apiKey"
         authHeader = "Basic " + Base64.encodeToString(credentials.toByteArray(), Base64.NO_WRAP)

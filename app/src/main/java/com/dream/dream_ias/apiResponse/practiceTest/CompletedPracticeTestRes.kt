@@ -7,7 +7,7 @@ data class CompletedPracticeTestRes(
 ) {
     data class Data(
         var result: ArrayList<Result>?,
-        val totalScore: Int,
+        val totalScore: Double,
         val negativeMarking: Int,
         val ranking: Int,
         val totalParticipants: Int

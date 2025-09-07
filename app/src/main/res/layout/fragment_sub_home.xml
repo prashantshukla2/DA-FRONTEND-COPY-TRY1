@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:descendantFocusability="blocksDescendants">
 
     <androidx.core.widget.NestedScrollView
@@ -107,7 +108,7 @@
                    app:lottie_fileName="nodata.json"
                    app:lottie_loop="true" />
 
-            <TextView
+            <!-- <TextView
                 android:id="@+id/tvUpComingTests"
                 style="@style/normaltxt_18sp_extrebold"
                 android:layout_width="wrap_content"
@@ -116,10 +117,10 @@
                 android:layout_marginTop="4dp"
                 android:text="Upcoming Practice Tests for Subscriber"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/rvUpcomingContests" />
+                app:layout_constraintTop_toBottomOf="@id/rvUpcomingContests" /> -->
 
 
-            <androidx.recyclerview.widget.RecyclerView
+            <!-- <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvUpcomingTests"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -133,8 +134,9 @@
                 android:visibility="visible"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvUpComingTests" />
-            <com.airbnb.lottie.LottieAnimationView
+                app:layout_constraintTop_toBottomOf="@id/tvUpComingTests" /> -->
+
+            <!-- <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/lottieEmptyPractice"
                 android:layout_width="wrap_content"
                 android:layout_height="150dp"
@@ -144,7 +146,7 @@
                 app:layout_constraintTop_toBottomOf="@+id/rvUpcomingTests"
                 app:lottie_autoPlay="true"
                 app:lottie_fileName="nodata.json"
-                app:lottie_loop="true" />
+                app:lottie_loop="true" /> -->
 
         </LinearLayout>
 

@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.view.Window
@@ -37,6 +38,7 @@ import com.dream.dream_ias.activity.notification.NotificationActivity
 import com.dream.dream_ias.activity.subscription.SubscriptionActivity
 import com.dream.dream_ias.activity.wallet.WalletActivity
 import com.dream.dream_ias.adapter.DrawerAdapter
+import com.dream.dream_ias.alarmutil.AlarmReceiverNew
 import com.dream.dream_ias.databinding.ActivityHomeBinding
 import com.dream.dream_ias.fragments.HomeFragment
 import com.dream.dream_ias.fragments.ProfileFragment
@@ -116,6 +118,15 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
 //            var demo = AppSignatureHelper(this)
 //            demo.appSignatures
             back()
+
+            /*App.app.prefManager.removeAllScheduledAlarmTestIds()
+            AlarmManagerHelper.setCustomAlarm(
+                this,
+                System.currentTimeMillis().plus(60000L),
+                "testing",
+                "",
+                "1232"
+            )*/
 
 
             checkForAppUpdate()
@@ -212,8 +223,9 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
         } catch (e: Exception) {
             Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
         }
-
+        App.app.prefManager.logAllScheduledAlarmTestIds().toString()
     }
+
 
     private fun checkForAppUpdate() {
         appUpdateManager = AppUpdateManagerFactory.create(this)
@@ -266,11 +278,12 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
     private fun getCurrentAppVersion(): String {
         return try {
             val packageInfo: PackageInfo = packageManager.getPackageInfo(packageName, 0)
-            packageInfo.versionName
+            packageInfo.versionName ?: "Unknown"
         } catch (e: Exception) {
             "Unknown"
         }
     }
+
 
     private fun observer() {
         viewModel.userDetail.observe(this@HomeActivity) {

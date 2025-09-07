@@ -18,6 +18,7 @@ import com.dream.dream_ias.fragments.BaseFragment
 import com.dream.dream_ias.model.Contest
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.viewModel.AuthViewModel
+import kotlin.math.roundToInt
 
 class CompletedTestFragment : BaseFragment<FragmentCompletedTestBinding>() {
     private lateinit var adapter: CompletedAdapter
@@ -180,12 +181,17 @@ class CompletedTestFragment : BaseFragment<FragmentCompletedTestBinding>() {
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            (holder as CompletedAdapter.OngoingViewHolder).apply {
-                binding.tvTitle.text = get(absoluteAdapterPosition).testTitle?:""
-                binding.tvBottomTitle.visibility = View.GONE
-//                    get(absoluteAdapterPosition)[position]. ?: ""
-                binding.tvContestCount.text =
-                    "${get(absoluteAdapterPosition).totalContestCount} Contests"
+            try {
+                (holder as CompletedAdapter.OngoingViewHolder).apply {
+                    val item = get(position)
+                    binding.tvTitle.text = item.testTitle ?: ""
+                    binding.tvContestCount.text =
+                        "${item.totalContestCount} Contests"
+                    binding.textView80.text = "MEGA ₹ ${formatAmount((item?.prize ?: 0.0).roundToInt())}"
+
+                }
+            } catch (e: Exception) {
+                Log.e("CompletedAdapter", "Error in onBindViewHolder: ${e.message}")
             }
         }
 
@@ -193,24 +199,21 @@ class CompletedTestFragment : BaseFragment<FragmentCompletedTestBinding>() {
             RecyclerView.ViewHolder(binding.root) {
             init {
                 binding.btnContinue.setOnClickListener {
-                    /*it.context.startActivity(
-                        Intent(
-                            it.context,
-                            SolutionForContestActivity::class.java
-                        ).putExtra("from","my_test_main_completed")
-                    )*/
-                    App.app.prefManager.testId =
-                        get(absoluteAdapterPosition)?.testId.toString()?: ""
-//                    App.app.prefManager.linkVideoSolution =
-//                        get(absoluteAdapterPosition)?.questionsData?.solution?.link ?: ""
-//                    App.app.prefManager.pdfSolution =
-//                        get(absoluteAdapterPosition)?.questionsData?.solution?.pdf ?: ""
-                    it.context.startActivity(
-                        Intent(
-                            it.context,
-                            ResultsActivity::class.java
-                        ).putExtra("from", "tests").putExtra("testId" ,get(absoluteAdapterPosition)?.testId.toString() )
-                    )
+                    try {
+                        val position = absoluteAdapterPosition
+                        if (position >= 0 && position < itemCount) {
+                            val item = get(position)
+                            App.app.prefManager.testId = item.testId ?: ""
+                            it.context.startActivity(
+                                Intent(
+                                    it.context,
+                                    ResultsActivity::class.java
+                                ).putExtra("from", "tests").putExtra("testId", item.testId)
+                            )
+                        }
+                    } catch (e: Exception) {
+                        Log.e("CompletedAdapter", "Error in button click: ${e.message}")
+                    }
                 }
             }
         }

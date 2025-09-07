@@ -51,8 +51,8 @@ data class NewContestResults(
         @SerializedName("totalScore")
         val totalScore: Double?,
 
-        @SerializedName("totalcorrectAnswers")
-        val totalcorrectAnswers: Int?,
+        @SerializedName("totalCorrectAnswers")
+        val totalCorrectAnswers: Int?,
 
         @SerializedName("updatedAt")
         val updatedAt: String?,
