@@ -3,7 +3,7 @@ package com.dream.dream_ias.activity.testInfo
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.Dialog
-import android.app.PendingIntent
+import android.app.NotificationManager
 import android.content.ContentValues.TAG
 import android.content.Context
 import android.content.Intent
@@ -12,8 +12,6 @@ import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.view.View
@@ -26,8 +24,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.BaseActivity
-import com.dream.dream_ias.activity.results.ResultsActivity
-import com.dream.dream_ias.alarmutil.AlarmReceiverNew
 import com.dream.dream_ias.apiResponse.TestContestListRes
 import com.dream.dream_ias.databinding.ActivityTestInfoBinding
 import com.dream.dream_ias.databinding.DialogPermissionBinding
@@ -42,7 +38,6 @@ import com.dream.dream_ias.util.ErrorUtil
 import com.dream.dream_ias.util.ErrorUtil.getError
 import com.dream.dream_ias.util.Loaders
 import com.dream.dream_ias.util.Resource
-import com.dream.dream_ias.util.ToastUtils.showToast
 import com.dream.dream_ias.util.updateProgress
 import com.dream.dream_ias.viewModel.AuthViewModel
 import com.google.android.material.tabs.TabLayoutMediator
@@ -55,6 +50,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
     var date = ""
     private val REQUEST_CODE_OVERLAY = 1001
     private var alarmPermissionGranted = false
+    private var fullScreenIntentPermissionGranted = false
     private val viewModel: AuthViewModel by lazy {
         ViewModelProvider(this)[AuthViewModel::class.java]
     }
@@ -151,9 +147,10 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             println("=======$isJoined")
             setUpView(isJoined)
             binding.btnOffer.setOnClickListener {
-                checkPermissions()
+                validatePermissionsResult()
                 /* setUpView(BundleKey.JOINED.name)*/
             }
+            validatePermissionsResult()
             observer()
         } catch (e: Exception) {
             Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
@@ -344,28 +341,52 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
     }
 
 
-    @SuppressLint("NewApi")
     private fun checkPermissions() {
         alarmPermissionGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (getSystemService(ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
         } else true
 
+        fullScreenIntentPermissionGranted = checkAndRequestFullScreenIntent(this)
+
+        Log.e("permissionss", "$alarmPermissionGranted $fullScreenIntentPermissionGranted")
+
         // Open custom dialog based on current state
-        if (!alarmPermissionGranted) {
+        if (!alarmPermissionGranted && !fullScreenIntentPermissionGranted) {
             getPermissionDialog()
         } else {
             joinContest()
         }
     }
 
+    private fun checkAndRequestFullScreenIntent(context: Context): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) { // Android 14+
+            val notificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val canUseFSI = notificationManager.canUseFullScreenIntent() // returns true/false
+            Log.e("permissionss", "$canUseFSI")
+            if (!canUseFSI) {
+                false
+            } else {
+                // Permission is already granted, proceed to trigger alarm
+                true
+            }
+        } else {
+            // For devices older than Android 14, permission is always granted
+            true
+        }
+    }
 
-    @SuppressLint("NewApi")
+
     private fun validatePermissionsResult() {
         alarmPermissionGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (getSystemService(ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
         } else true
 
-        if (alarmPermissionGranted) {
+        fullScreenIntentPermissionGranted = checkAndRequestFullScreenIntent(this)
+
+        Log.e("permissionss", "$alarmPermissionGranted $fullScreenIntentPermissionGranted")
+
+        if (alarmPermissionGranted && fullScreenIntentPermissionGranted) {
             joinContest()
         } else {
             Toast.makeText(this, "Please allow all permissions to continue.", Toast.LENGTH_SHORT)
@@ -400,9 +421,9 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
         if (alarmPermissionGranted) {
             binding.btnPermission1.visibility = View.GONE
         }
-
-        binding.btnPermission2.visibility = View.GONE
-
+        if (fullScreenIntentPermissionGranted) {
+            binding.btnPermission2.visibility = View.GONE
+        }
 
         // Click listeners
         binding.btnPermission1.setOnClickListener {
@@ -414,11 +435,15 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
         }
 
         binding.btnPermission2.setOnClickListener {
-            val intent = Intent(
+            /*val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.parse("package:$packageName")
             )
-            startActivityForResult(intent, REQUEST_CODE_OVERLAY)
+            startActivityForResult(intent, REQUEST_CODE_OVERLAY)*/
+            // Explain to user why this permission is needed, then
+            val intent = Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+            intent.data = Uri.parse("package:" + packageName)
+            startActivity(intent)
             dialog.dismiss()
         }
 
