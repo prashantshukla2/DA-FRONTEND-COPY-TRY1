@@ -1,12 +1,22 @@
 package com.dream.dream_ias.fragments
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.provider.MediaStore
+import android.provider.Settings
 import android.util.Log
 import android.view.View
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.fragment.app.viewModels
 import com.bumptech.glide.Glide
 import com.dream.dream_ias.AwsCreds
@@ -20,6 +30,7 @@ import com.dream.dream_ias.viewModel.AuthViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.io.File
 
 class UploadPhotoFragment : BaseRegistrationFragment<FragmentUploadProfileBinding>(), AWSListener {
 
@@ -27,6 +38,11 @@ class UploadPhotoFragment : BaseRegistrationFragment<FragmentUploadProfileBindin
     private var profileImage: String = ""
     val TAG = UploadPhotoFragment::class.java.name
     private val viewModel: AuthViewModel by viewModels()
+    private var cameraFile: File? = null
+    private val CAMERA_REQUEST_CODE = 1001
+    private val GALLERY_REQUEST_CODE = 1002
+    val DENIED = "denied"
+    val EXPLAINED = "explained"
 
     override fun onContinue() {
         val activity = requireActivity() as RegistrationActivity
@@ -103,19 +119,20 @@ class UploadPhotoFragment : BaseRegistrationFragment<FragmentUploadProfileBindin
         dialog.setPositiveButton(
             "Gallery"
         ) { _, _ ->
-            val intent = Intent(requireContext(), TakeImageWithCrop::class.java)
+            openPhotoPicker()
+            /*val intent = Intent(requireContext(), TakeImageWithCrop::class.java)
             intent.putExtra("from", "gallery")
-            startActivityForResult(intent, TakeImageWithCrop.GALLERY_REQUEST)
+            startActivityForResult(intent, TakeImageWithCrop.GALLERY_REQUEST)*/
         }
         dialog.setNegativeButton(
             "Camera"
         ) { _, _ ->
 
-
-            val intent = Intent(requireContext(), TakeImageWithCrop::class.java)
+            openCamera()
+           /* val intent = Intent(requireContext(), TakeImageWithCrop::class.java)
             intent.putExtra("from", "camera")
             startActivityForResult(intent, TakeImageWithCrop.CAMERA_REQUEST)
-
+*/
 
         }
         dialog.setNeutralButton(
@@ -124,25 +141,158 @@ class UploadPhotoFragment : BaseRegistrationFragment<FragmentUploadProfileBindin
         dialog.show()
     }
 
+    fun openPhotoPicker() {
+        val intent = Intent(Intent.ACTION_PICK)
+        intent.type = "*/*"
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*"))
+        startActivityForResult(intent, GALLERY_REQUEST_CODE)
+    }
+
+    private fun openCamera() {
+        if (ContextCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+
+            cameraFile = createImageFile()
+            if (cameraFile != null) {
+                val photoUri: Uri = FileProvider.getUriForFile(
+                    requireContext(),
+                    "com.dream.dream_ias",
+                    cameraFile!!
+                )
+                cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri)
+                startActivityForResult(cameraIntent, CAMERA_REQUEST_CODE)
+            }
+        } else {
+            // Request camera permission
+            requestPermissionLauncher.launch(arrayOf(Manifest.permission.CAMERA))
+        }
+    }
+
+    private fun createImageFile(): File? {
+        // Create a unique image file
+        val imageDirectory = requireContext().getExternalFilesDir(null)
+        return File.createTempFile("image_${System.currentTimeMillis()}", ".jpg", imageDirectory)
+    }
+
+
+    private val requestPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result: Map<String, Boolean> ->
+            val deniedList: List<String> = result.filter {
+                !it.value
+            }.map {
+                it.key
+            }
+
+            when {
+                deniedList.isNotEmpty() -> {
+                    val map = deniedList.groupBy { permission ->
+                        if (shouldShowRequestPermissionRationale(permission)) DENIED else EXPLAINED
+                    }
+                    try {
+                        map[DENIED]?.let {
+                            if (it.size > 0) {
+                                Log.e("Denied ", " " + it.get(0))
+                            } else {
+                                Log.e("Denied ", "not index found ")
+                            }
+                        }
+                        if (map[EXPLAINED]?.size!! > 0) {
+                            showSettingPermissionPage()
+                        }
+                    } catch (e: Exception) {
+                        showSettingPermissionPage()
+                    }
+                }
+
+                else -> {
+                    // Permissions granted, proceed with the action
+                    when {
+                        result[Manifest.permission.CAMERA] == true -> openCamera()
+                        result[Manifest.permission.READ_EXTERNAL_STORAGE] == true -> openPhotoPicker()
+                    }
+                }
+            }
+        }
+
+    private fun showSettingPermissionPage() { 
+        /*if (Build.VERSION.SDK_INT > Build.VERSION_CODES.O) {*/
+        val adb: androidx.appcompat.app.AlertDialog.Builder =
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        adb.setTitle("App Permissions")
+        adb.setMessage("Click on ok then app will redirect to app settings then please click on Other Permissions and Please Allow All")
+        adb.setPositiveButton("ok", DialogInterface.OnClickListener { dialogInterface, i ->
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            val uri: Uri = Uri.fromParts("package", requireActivity().packageName, null)
+            intent.data = uri
+            startActivity(intent)
+
+        })
+        adb.setNegativeButton("cancel",
+            DialogInterface.OnClickListener { dialogInterface, i ->
+                /*finishAffinity()*/
+                dialogInterface.dismiss()
+                Toast.makeText(
+                    requireContext(),
+                    "Can't proceed without permission. Please enable required permissions",
+                    Toast.LENGTH_LONG
+                ).show()
+            })
+        adb.show()
+        /*  }else{
+              Toast.makeText(this,"Allow required permission",Toast.LENGTH_LONG).show()
+          }*/
+    }
+
     private var currentImagePath: Uri = Uri.EMPTY
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         val path = data?.getStringExtra("filePath")
 
         if (resultCode == Activity.RESULT_OK) {
-            if (!path.isNullOrEmpty()) {
-                currentImagePath = Uri.parse(path)
-                AWSUtils(
-                    requireContext(), path, this
-                )
+            if (requestCode == CAMERA_REQUEST_CODE) {
+                // Since data is null, use photoUri from when you launched the intent
+                if (cameraFile != null) {
+                    Loaders.show(requireContext())
+                    // Build the URI again
+                    val photoUri: Uri = FileProvider.getUriForFile(
+                        requireContext(),
+                        "com.dream.dream_ias",
+                        cameraFile!!
+                    )
+                    currentImagePath = photoUri
+                    AWSUtils(requireContext(), cameraFile!!.absolutePath, this)
+                }
+            } else if (requestCode == GALLERY_REQUEST_CODE) {
+                val selectedUri = data?.data
+                if (selectedUri != null) {
+                    Loaders.show(requireContext())
+                    currentImagePath = selectedUri
+                    // If you need a file path for AWSUtils, convert Uri to file path if needed
+//                    AWSUtils(requireContext(), selectedUri.toString(), this)
+                    uploadFromContentUri(requireContext(), selectedUri)
+                }
             }
-        } else if (requestCode == TakeImageWithCrop.GALLERY_REQUEST) {
-            if (!path.isNullOrEmpty()) {
-                currentImagePath = Uri.parse(path)
-                AWSUtils(
-                    requireContext(), path, this
-                )
+        }
+    }
+
+    fun uploadFromContentUri(context: Context, uri: Uri) {
+        // Use ContentResolver to open InputStream
+        val inputStream = context.contentResolver.openInputStream(uri)
+        if (inputStream != null) {
+            // Create a temporary file
+            val tempFile = File.createTempFile("upload_img", ".jpg", context.cacheDir)
+            tempFile.outputStream().use { output ->
+                inputStream.copyTo(output)
             }
+            // Now upload tempFile with AWSUtils or your upload logic
+            AWSUtils(context, tempFile.absolutePath, this)
+        } else {
+            // Handle error: couldn't open stream
+            Toast.makeText(context, "Unable to access selected image", Toast.LENGTH_SHORT).show()
         }
     }
 
