@@ -19,6 +19,7 @@ import com.dream.dream_ias.util.Constants
 import com.dream.dream_ias.util.ErrorUtil
 import com.dream.dream_ias.util.Loaders
 import com.dream.dream_ias.util.Resource
+import com.dream.dream_ias.util.WalletManager
 import com.dream.dream_ias.viewModel.AuthViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +51,13 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
 
     private fun getAmountAPI() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
+        
+        // Use WalletManager to prevent duplicate calls
+        if (WalletManager.isRefreshing()) {
+            Log.d("WalletActivity", "Wallet refresh already in progress, skipping...")
+            return
+        }
+        
         CoroutineScope(Dispatchers.Main).launch {
             viewModel._getAmount(token)
         }
@@ -58,6 +66,20 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
     private fun initView() {
         binding.rcy.layoutManager = LinearLayoutManager(this)
         binding.rcy.adapter = adapter
+        
+        // Set up wallet update callback
+        WalletManager.setWalletUpdateCallback {
+            updateWalletUI()
+        }
+    }
+    
+    private fun updateWalletUI() {
+        val totalAmount = WalletManager.getCurrentWalletAmount() + WalletManager.getCurrentWinningAmount()
+        binding.textView16.text = "₹ $totalAmount"
+        binding.winningAmountTv.text = "₹ ${WalletManager.getCurrentWinningAmount()}"
+        binding.depositAmountTv.text = "₹ ${WalletManager.getCurrentWalletAmount()}"
+        wallet_amt = WalletManager.getCurrentWalletAmount()
+        winngsAmount = WalletManager.getCurrentWinningAmount()
     }
 
     @SuppressLint("SetTextI18n")
@@ -79,19 +101,9 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
                             binding.llNoTransactions.visibility = View.VISIBLE
 
                         }
-                        val totalAmount = (it.value.data?.totalAmount?.getOrNull(0)?.amount?.toInt()
-                            ?: 0) + (it.value.data?.totalAmount?.getOrNull(1)?.amount?.toInt() ?: 0)
-                        binding.textView16.text = "₹ $totalAmount"
-
-                        val totalAmountList = it.value.data?.totalAmount ?: emptyList()
-                        App.app.prefManager.wallect_amt = totalAmount
-
-
-                        binding.winningAmountTv.text = "₹ ${it.value.data.totalAmount[1].amount}"
-                        binding.depositAmountTv.text = "₹ ${it.value.data.totalAmount[0].amount}"
-                        wallet_amt =  it.value.data.totalAmount[0].amount?.toInt()?: 0
-                        winngsAmount = it.value.data.totalAmount[1].amount?.toInt()?: 0
-
+                        
+                        // Use WalletManager to update UI consistently
+                        updateWalletUI()
 
                     } else {
                         Loaders.hide()
@@ -187,6 +199,16 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
 
     override fun onResumeFragments() {
         super.onResumeFragments()
-        getAmountAPI()
+        
+        // Only refresh if not already refreshing and data is stale
+        if (!WalletManager.isRefreshing()) {
+            getAmountAPI()
+        }
+    }
+    
+    override fun onDestroy() {
+        super.onDestroy()
+        // Clear callback to prevent memory leaks
+        WalletManager.clearCallback()
     }
 }

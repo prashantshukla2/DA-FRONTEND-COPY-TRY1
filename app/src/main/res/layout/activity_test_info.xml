@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:background="@color/white"
     android:layout_width="match_parent"
+    android:fitsSystemWindows="true"
     android:layout_height="match_parent">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -87,6 +88,7 @@
                 android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="4dp"
                 android:progress="40"
+                android:visibility="gone"
                 app:circularflow_radiusInDP="2dp"
                 app:indicatorColor="@color/colorSecondary"
                 app:layout_constraintTop_toBottomOf="@id/tvTotalAmount"
@@ -101,6 +103,7 @@
                 android:layout_marginStart="20dp"
                 android:layout_marginTop="4dp"
                 android:gravity="top"
+                android:visibility="gone"
                 android:text="6,11,540 Spots Left"
                 android:textColor="@color/colorSecondary"
                 app:layout_constraintStart_toStartOf="parent"
@@ -114,6 +117,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginEnd="20dp"
                 android:gravity="top"
+                android:visibility="gone"
                 android:text="13,60,554 Spots"
                 android:textColor="#939393"
                 app:layout_constraintEnd_toEndOf="parent"

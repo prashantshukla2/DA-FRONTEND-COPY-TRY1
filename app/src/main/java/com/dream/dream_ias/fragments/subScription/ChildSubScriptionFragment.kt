@@ -15,6 +15,7 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.dream.dream_ias.BuildConfig
 import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.HomeActivity
 import com.dream.dream_ias.activity.proMember.ProMemberActivity
@@ -26,6 +27,7 @@ import com.dream.dream_ias.fragments.BaseFragment
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.util.CommonUtil.shortToast
 import com.dream.dream_ias.util.ErrorUtil.getError
+import com.dream.dream_ias.util.WalletManager
 import com.dream.dream_ias.viewModel.AuthViewModel
 import com.razorpay.Checkout
 import com.razorpay.PaymentResultListener
@@ -85,6 +87,13 @@ class ChildSubScriptionFragment : BaseFragment<FragmentChildSubScriptionBinding>
 
     private fun getAmountAPI() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
+        
+        // Use WalletManager to prevent duplicate calls
+        if (WalletManager.isRefreshing()) {
+            Log.d("ChildSubScriptionFragment", "Wallet refresh already in progress, skipping...")
+            return
+        }
+        
         CoroutineScope(Dispatchers.Main).launch {
             viewModel._getAmount(token)
         }
@@ -288,41 +297,36 @@ class ChildSubScriptionFragment : BaseFragment<FragmentChildSubScriptionBinding>
                     Loaders.show(requireContext())
                     Log.d("TAG", "observer: Loading")
                 }
-
                 is Resource.Success -> {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
-                        val amount1 = it.value.data?.totalAmount?.getOrNull(0)?.amount?.toInt() ?: 0
-                        val amount2 = it.value.data?.totalAmount?.getOrNull(1)?.amount?.toInt() ?: 0
-                        val totalAmount = amount1 + amount2
-                        binding.textView25.text = "₹ ${totalAmount}"
+                        // Use WalletManager data for consistent display
+                        val totalAmount = WalletManager.getCurrentWalletAmount() + WalletManager.getCurrentWinningAmount()
+                        binding.textView25.text = "₹ $totalAmount"
                         wallet_amt = totalAmount
+                    } else {
                         Loaders.hide()
                         CommonUtil.showSnackBar(
-                            binding.root.context,
+                            requireContext(),
                             it.value?.message,
                             android.R.color.holo_red_light
                         )
                     }
                 }
-
                 is Resource.Failure -> {
                     Loaders.hide()
                     ErrorUtil.handlerGeneralError(binding.root, it.throwable)
                 }
-
                 is Resource.Error -> {
-                    Loaders.hide()
                     CommonUtil.showSnackBar(
-                        binding.root.context,
+                        requireContext(),
                         it.throwable?.getError(requireContext())?.message.toString(),
                         android.R.color.holo_red_light
                     )
                 }
-
                 else -> {
                     Loaders.hide()
-                    requireActivity().shortToast("Something Went Wrong")
+                    //shortToast("Something Went Wrong")
                 }
             }
         }
@@ -482,7 +486,7 @@ class ChildSubScriptionFragment : BaseFragment<FragmentChildSubScriptionBinding>
 
     private fun initiateRazorpayPayment() {
         val checkout = Checkout()
-        checkout.setKeyID("rzp_live_Z6mfIOD19K9z4v")
+        checkout.setKeyID(BuildConfig.RZP_LIVE)
         try {
             val options = JSONObject()
             options.put("name", "Dream Aspirant")

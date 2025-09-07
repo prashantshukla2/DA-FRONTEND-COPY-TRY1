@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.dream.dream_ias.BuildConfig
 import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.BaseActivity
 import com.dream.dream_ias.activity.subscription.SubscriptionActivity
@@ -17,6 +18,7 @@ import com.dream.dream_ias.databinding.ActivityProMemberBinding
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.util.CommonUtil.shortToast
 import com.dream.dream_ias.util.ErrorUtil.getError
+import com.dream.dream_ias.util.WalletManager
 import com.dream.dream_ias.viewModel.AuthViewModel
 import com.razorpay.Checkout
 import com.razorpay.PaymentResultListener
@@ -71,6 +73,13 @@ class ProMemberActivity : BaseActivity<ActivityProMemberBinding>(), PaymentResul
 
     private fun getAmountAPI() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
+        
+        // Use WalletManager to prevent duplicate calls
+        if (WalletManager.isRefreshing()) {
+            Log.d("ProMemberActivity", "Wallet refresh already in progress, skipping...")
+            return
+        }
+        
         CoroutineScope(Dispatchers.Main).launch {
             viewModel._getAmount(token)
         }
@@ -187,8 +196,10 @@ class ProMemberActivity : BaseActivity<ActivityProMemberBinding>(), PaymentResul
                 is Resource.Success -> {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
-                        binding.textView25.text = "₹ ${it.value.data?.totalAmount?.get(0)?.amount ?: 0+ it.value.data?.totalAmount?.get(1)?.amount!! ?: 0}"
-                        wallet_amt = it.value.data?.totalAmount?.get(0)?.amount?.toInt() ?: 0+ it.value.data?.totalAmount?.get(1)?.amount!!.toInt() ?: 0
+                        // Use WalletManager data for consistent display
+                        val totalAmount = WalletManager.getCurrentWalletAmount() + WalletManager.getCurrentWinningAmount()
+                        binding.textView25.text = "₹ $totalAmount"
+                        wallet_amt = totalAmount
                     } else {
                         Loaders.hide()
                         CommonUtil.showSnackBar(
@@ -264,7 +275,7 @@ class ProMemberActivity : BaseActivity<ActivityProMemberBinding>(), PaymentResul
 
     private fun initiateRazorpayPayment() {
         val checkout = Checkout()
-        checkout.setKeyID("rzp_live_Z6mfIOD19K9z4v")
+        checkout.setKeyID(BuildConfig.RZP_LIVE)
 
 
         try {

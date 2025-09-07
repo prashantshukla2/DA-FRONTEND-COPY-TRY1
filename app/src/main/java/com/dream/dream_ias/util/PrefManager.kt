@@ -183,6 +183,59 @@ class PrefManager private constructor(private val context: Context) {
         editor.clear().apply()
     }
 
+    // Practice test alarm toggle state management
+    fun setPracticeTestAlarmState(testId: String, enabled: Boolean) {
+        editor.putBoolean("practice_alarm_$testId", enabled).apply()
+    }
+
+    fun isPracticeTestAlarmEnabled(testId: String): Boolean {
+        return sharedPref.getBoolean("practice_alarm_$testId", false)
+    }
+
+    fun removePracticeTestAlarmState(testId: String) {
+        editor.remove("practice_alarm_$testId").apply()
+    }
+
+    // Save a testId to the scheduled alarm list
+    fun addScheduledAlarmTestId(testId: String) {
+        val currentSet = sharedPref.getStringSet("scheduled_alarm_ids", mutableSetOf())?.toMutableSet() ?: mutableSetOf()
+        if (!currentSet.contains(testId)) {
+            currentSet.add(testId)
+            editor.putStringSet("scheduled_alarm_ids", currentSet).apply()
+        }
+    }
+
+    // Check if a testId is already scheduled
+    fun isAlarmAlreadyScheduled(testId: String): Boolean {
+        val currentSet = sharedPref.getStringSet("scheduled_alarm_ids", emptySet()) ?: emptySet()
+        return currentSet.contains(testId)
+    }
+
+    // Remove a testId from scheduled alarm list
+    fun removeScheduledAlarmTestId(testId: String) {
+        val currentSet = sharedPref.getStringSet("scheduled_alarm_ids", mutableSetOf())?.toMutableSet() ?: mutableSetOf()
+        if (currentSet.contains(testId)) {
+            currentSet.remove(testId)
+            editor.putStringSet("scheduled_alarm_ids", currentSet).apply()
+        }
+    }
+
+
+    fun removeAllScheduledAlarmTestIds() {
+        editor.remove("scheduled_alarm_ids").apply()
+    }
+
+
+    fun logAllScheduledAlarmTestIds(tag: String = "AlarmLog") {
+        val scheduledSet = sharedPref.getStringSet("scheduled_alarm_ids", emptySet()) ?: emptySet()
+        for (id in scheduledSet) {
+            android.util.Log.d(tag, "Scheduled Test ID: $id")
+        }
+        android.util.Log.d(tag, "Total Scheduled Alarms: ${scheduledSet.size}")
+    }
+
+
+
     companion object {
         fun get(context: Context) = PrefManager(context)
     }

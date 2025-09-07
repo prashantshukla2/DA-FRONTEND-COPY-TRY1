@@ -85,7 +85,9 @@ class SubScriptionFragment : BaseFragment<FragmentSubScriptionBinding>() {
 
                             // Retrieve saved position and set the selected tab
                             val selectedTabPosition = App.app.prefManager.selectedTab
-                            binding.viewPager.setCurrentItem(selectedTabPosition, false)
+                            binding.viewPager.post {
+                                binding.viewPager.setCurrentItem(selectedTabPosition, false)
+                            }
 
                             // Save the selected tab position when a tab is selected
                             binding.tabLayout.addOnTabSelectedListener(object :
@@ -144,7 +146,9 @@ class SubScriptionFragment : BaseFragment<FragmentSubScriptionBinding>() {
         try {
             //examCategoryList()
             val selectedTabPosition = App.app.prefManager.selectedTab
-            binding.viewPager.setCurrentItem(selectedTabPosition, false)
+            binding.viewPager.post {
+                binding.viewPager.setCurrentItem(selectedTabPosition, false)
+            }
         } catch (e: Exception) {
             Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} " + e.message)
         }

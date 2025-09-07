@@ -10,6 +10,7 @@ import com.dream.dream_ias.activity.kycDocument.PanVerificationRequest
 import com.dream.dream_ias.apiResponse.*
 import com.dream.dream_ias.apiResponse.leaderBoard.ChildLeaderBoardList
 import com.dream.dream_ias.apiResponse.leaderBoard.ContestMainLeaderBoardRes
+import com.dream.dream_ias.apiResponse.leaderBoard.NewLeaderboardModel
 import com.dream.dream_ias.apiResponse.plan.AddPlanHomeRes
 import com.dream.dream_ias.apiResponse.plan.HomePlanRes
 import com.dream.dream_ias.apiResponse.plan.SideSubscriptionRes
@@ -24,10 +25,16 @@ import com.dream.dream_ias.model.kycModel.BankVerifyResponse
 import com.dream.dream_ias.model.kycModel.PanVerificationResponse
 import com.dream.dream_ias.repository.AuthRepository
 import com.dream.dream_ias.util.Resource
+import com.dream.dream_ias.util.WalletManager
 import com.google.android.gms.auth.api.Auth
 import kotlinx.coroutines.launch
 
 class AuthViewModel : ViewModel() {
+
+    // Add flag to prevent multiple simultaneous wallet API calls
+    private var isWalletApiCallInProgress = false
+    private var lastWalletApiCallTime = 0L
+    private val WALLET_API_COOLDOWN = 2000L // 2 seconds cooldown
 
     private val _userLogin: MutableLiveData<Resource<LoginResponse?>?> = MutableLiveData()
     val userLogin: LiveData<Resource<LoginResponse?>?> get() = _userLogin
@@ -187,12 +194,12 @@ class AuthViewModel : ViewModel() {
     private val _getMyContestCompletedResultList: MutableLiveData<Resource<NewContestResults?>?> =
         MutableLiveData()
     val _getMyContestCompletedResultLiveData: MutableLiveData<Resource<NewContestResults?>?> get() = _getMyContestCompletedResultList
-    fun _getMyContestCompletedResult(token: String, contestId: String) {
+    fun _getMyContestCompletedResult(token: String, contestId: String, testId: String) {
         viewModelScope.launch {
             _getMyContestCompletedResultList.value = Resource.Loading
             try {
                 _getMyContestCompletedResultList.value =
-                    AuthRepository.getCompletedTestResult(token,  contestId)
+                    AuthRepository.getCompletedTestResult(token,  contestId, testId)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }
@@ -275,12 +282,37 @@ class AuthViewModel : ViewModel() {
         MutableLiveData()
     val _getAmountLiveData: MutableLiveData<Resource<GetAmountRes?>?> get() = _getAmount
     fun _getAmount(token: String) {
+        // Prevent multiple simultaneous calls
+        if (isWalletApiCallInProgress) {
+            Log.d("WalletAPI", "Wallet API call already in progress, skipping...")
+            return
+        }
+        
+        // Check cooldown period
+        val currentTime = System.currentTimeMillis()
+        if (currentTime - lastWalletApiCallTime < WALLET_API_COOLDOWN) {
+            Log.d("WalletAPI", "Wallet API call within cooldown period, skipping...")
+            return
+        }
+        
+        isWalletApiCallInProgress = true
+        lastWalletApiCallTime = currentTime
+        
         viewModelScope.launch {
             _getAmount.value = Resource.Loading
             try {
-                _getAmount.value = AuthRepository.getAmount(token)
+                Log.d("WalletAPI", "Making wallet API call...")
+                val result = AuthRepository.getAmount(token)
+                _getAmount.value = result
+                
+                // Update WalletManager with the result
+                if (result is Resource.Success) {
+                    WalletManager.updateWalletData(result.value)
+                }
             } catch (e: Exception) {
                 Log.e("error", "$e")
+            } finally {
+                isWalletApiCallInProgress = false
             }
         }
     }
@@ -429,14 +461,14 @@ class AuthViewModel : ViewModel() {
         }
     }
 
-    private val _contestLeaderBoardList: MutableLiveData<Resource<ContestMainLeaderBoardRes?>?> =
+    private val _contestLeaderBoardList: MutableLiveData<Resource<NewLeaderboardModel?>?> =
         MutableLiveData()
-    val _contestLeaderBoardliveData: MutableLiveData<Resource<ContestMainLeaderBoardRes?>?> get() = _contestLeaderBoardList
-    fun contestLeaderBoard(token: String, contestId: String) {
+    val _contestLeaderBoardliveData: MutableLiveData<Resource<NewLeaderboardModel?>?> get() = _contestLeaderBoardList
+    fun contestLeaderBoard(token: String, contestId: String, testId: String) {
         viewModelScope.launch {
             _contestLeaderBoardList.value = Resource.Loading
             try {
-                _contestLeaderBoardList.value = AuthRepository.contestLeaderBoard(token, contestId)
+                _contestLeaderBoardList.value = AuthRepository.contestLeaderBoard(token, contestId, testId)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }

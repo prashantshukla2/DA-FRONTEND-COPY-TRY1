@@ -64,8 +64,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
                             // Retrieve saved position and set the selected tab
                             val selectedTabPosition = App.app.prefManager.selectedTab
                             val safePosition = if (selectedTabPosition in list.indices) selectedTabPosition else 0
-                            binding.viewPager.setCurrentItem(safePosition, false)
-
+                            binding.viewPager.post {
+                                binding.viewPager.setCurrentItem(safePosition, false)
+                            }
 
                             // Save the selected tab position when a tab is selected
                             binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -123,6 +124,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
         // Uncomment if you want to re-fetch the data every time
         // examCategoryList()
         val selectedTabPosition = App.app.prefManager.selectedTab
-        binding.viewPager.setCurrentItem(selectedTabPosition, false)
+        binding.viewPager.post {
+            binding.viewPager.setCurrentItem(selectedTabPosition, false)
+        }
     }
 }

@@ -10,6 +10,9 @@ abstract class BaseAdapter<itemType> : RecyclerView.Adapter<ViewHolder>() {
     }
 
     fun get(position: Int): itemType {
+        if (position < 0 || position >= itemList.size) {
+            throw IndexOutOfBoundsException("Position $position is out of bounds for list of size ${itemList.size}")
+        }
         return itemList[position]
     }
 

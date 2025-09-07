@@ -55,33 +55,58 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
             liveStreamTime = intent.getStringExtra("videoTime") ?: ""
             streamAvailabe = intent.getStringExtra("videoAvailabe") ?: ""
             contestId = intent.getStringExtra("contestId") ?: ""
+            val fromAlarm = intent.getStringExtra("from") == "alarm"
 
 
 //        isTestStarted = isTimeGreaterThanCurrentTime(finalTime)
             println("===============vide0Sending${finalTime}")
 
+//          Video playing logic
 
-            binding.btnContinue.setOnClickListener {
-                if (isTestStarted) {
+//            binding.btnContinue.setOnClickListener {
+//                if (isTestStarted) {
 //                    startActivity(Intent(this@InstructionActivity, QuizMoneyActivity::class.java))
 //                    finish()
-                } else {
-                    println("===============vide0Checking${System.currentTimeMillis() + 40 * 1000}")
+//                } else {
+//                    println("===============vide0Checking${System.currentTimeMillis() + 40 * 1000}")
 //                    finalTime = System.currentTimeMillis().toString()
-                    startActivity(
-                        Intent(this, VideoTipsActivity::class.java)
-                            .putExtra("finalTime", finalTime)
-                            .putExtra("videoTime", liveStreamTime)
-                            .putExtra("startTime", list[0].testData?.conteststartTime.toString())
-                            .putExtra("startDate", list[0].testData?.startDate.toString())
-                            .putExtra("videoAvailabe", streamAvailabe)
-                            .putExtra("streamLink", list[0].liveStreamingLink)
-                            .putExtra("contestId", contestId)
-                            .putExtra("testId", list[0].testId)
-                    )
-                    finish()
-                }
+//                    startActivity(
+//                        Intent(this, VideoTipsActivity::class.java)
+//                            .putExtra("finalTime", finalTime)
+//                            .putExtra("videoTime", liveStreamTime)
+//                            .putExtra("startTime", list[0].testData?.conteststartTime.toString())
+//                            .putExtra("startDate", list[0].testData?.startDate.toString())
+//                            .putExtra("videoAvailabe", streamAvailabe)
+//                            .putExtra("streamLink", list[0].liveStreamingLink)
+//                            .putExtra("contestId", contestId)
+//                            .putExtra("testId", list[0].testId)
+//                            .putExtra("from", if (fromAlarm) "alarm" else "normal")
+//                    )
+//                    finish()
+//                }
+//            }
+
+//          Start test after 2 min timer
+
+            binding.btnContinue.setOnClickListener {
+                println("===============vide0Checking${System.currentTimeMillis() + 40 * 1000}")
+                finalTime = System.currentTimeMillis().toString()
+                startActivity(
+                    Intent(this, VideoTipsActivity::class.java)
+                        .putExtra("finalTime", finalTime)
+                        .putExtra("videoTime", liveStreamTime)
+                        .putExtra("startTime", list[0].testData?.conteststartTime.toString())
+                        .putExtra("startDate", list[0].testData?.startDate.toString())
+                        .putExtra("videoAvailabe", streamAvailabe)
+                        .putExtra("streamLink", list[0].liveStreamingLink)
+                        .putExtra("contestId", contestId)
+                        .putExtra("testId", list[0].testId)
+                        .putExtra("from", if (fromAlarm) "alarm" else "normal")
+                )
+                finish()
             }
+
+
             binding.ivBack.setOnClickListener {
                 finish()
             }
@@ -173,25 +198,27 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                             binding.rvInstuction.adapter = adapter
                             adapter.set(list)
 
-                            val time = convertTimeStringToMillis(
-                                list[0].testData?.conteststartTime ?: ""
-                            ) + convertMinutesStringToMillis(
-                                list[0].liveStreamingTime ?: ""
-                            ) - getCurrentMillisSinceStartOfDay()
-                            println("============current${getCurrentMillisSinceStartOfDay()}")
-                            println("============time${time}")
-                            var time1 = convertTimeStringToMillis(
-                                list[0].testData?.conteststartTime ?: ""
-                            ) - getCurrentMillisSinceStartOfDay()
-                            if (time > 0) {
-                                startTimer(time1, (time - time1))
+                            val startMillis =
+                                CommonUtil.epochSecondsToMillis(list[0].testData?.conteststartTime)
+                            var time1 = (startMillis - System.currentTimeMillis()).plus(120000)
+                            if (time1 > 0) {
+                                startTimer(time1)
                             } else {
-                                binding.btnContinue.visibility = View.VISIBLE
+                                binding.btnContinue.visibility = View.GONE
                             }
 
                             //App.app.prefManager.contesntTime = ((time - time1).toString())
                             App.app.prefManager.liveStreamLink = list[0].liveStreamingLink ?: ""
                             App.app.prefManager.contestName = list[0].testTitle ?: ""
+
+                            val currentMillis = System.currentTimeMillis()
+                            Log.e(
+                                "sockett", "${
+                                    (list.get(0).questionsData?.testQues?.get(0)?.epochEndTime ?: currentMillis).minus(
+                                        currentMillis
+                                    )
+                                }"
+                            )
                         } else {
                             shortToast("Data Not Found!!")
                         }
@@ -272,13 +299,13 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
 
     }
 
-    private fun startTimer(timeValue1: Long, time: Long) {
+    private fun startTimer(timeValue1: Long) {
         timer?.cancel()
         timer = object : CountDownTimer(timeValue1, 1000L) {
             override fun onTick(millisUntilFinished: Long) {
                 try {
                     /*App.app.prefManager.liveStreamTime = millisUntilFinished.toString()*/
-                    Log.d("TIMER_QUIZ", "onTick: ${millisUntilFinished / 1000}")
+                    Log.d("TIMER_QUIZ", "onTick: $millisUntilFinished")
                     val f: NumberFormat = DecimalFormat("00")
                     val hours = millisUntilFinished / 3600000
                     val min = millisUntilFinished / 60000 % 60
@@ -298,18 +325,13 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                             f.format(sec)
                         )
                     }
-                    val twoMinutesTimes = 60 * 60 * 1000
                     when (millisUntilFinished / 1000) {
-                        in 0L..twoMinutesTimes -> {
-                            if (timeValue1 > 0) {
-                                binding.btnContinue.visibility = View.VISIBLE
-                            } else {
-                                binding.btnContinue.visibility = View.VISIBLE
-                            }
+                        in 0L..300 -> {
+                            binding.btnContinue.visibility = View.VISIBLE
                         }
 
                         else -> {
-
+                            binding.btnContinue.visibility = View.GONE
                         }
 
                     }
@@ -324,18 +346,7 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                 Log.d("TIMER_QUIZ", "fiished: ")
                 try {
                     binding.tvTimeLeftIntro.text = "00:00"
-                    /*var time1 = convertTimeStringToMillis(
-                        finalTime ?: ""
-                    ) - getCurrentMillisSinceStartOfDay()*/
-                    var time = finalTime.toLong().minus(System.currentTimeMillis())
-                    // startTimerLiveStream(time)
-                    binding.btnContinue.visibility = View.VISIBLE
-
-                    if (timeValue1 > 0) {
-                        binding.btnContinue.visibility = View.VISIBLE
-                    } else {
-                        binding.btnContinue.visibility = View.VISIBLE
-                    }
+                    binding.btnContinue.visibility = View.GONE
 //                    binding.btnContinue.visibility = View.VISIBLE
 
                 } catch (exception: Exception) {
@@ -371,7 +382,7 @@ class InstructionActivity : BaseActivity<ActivityTestInstructionBinding>() {
                 try {
                     binding.tvTimeLeftIntro.text = "00:00"
 //                    if (timeValue < 0) {
-                    binding.btnContinue.visibility = View.VISIBLE
+                    binding.btnContinue.visibility = View.GONE
 //                    }
                 } catch (exception: Exception) {
                     exception.printStackTrace()

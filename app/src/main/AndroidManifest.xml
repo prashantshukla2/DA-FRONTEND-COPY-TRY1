@@ -9,7 +9,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
@@ -21,6 +20,8 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
 
 
 
@@ -44,13 +45,10 @@
         <activity
             android:name=".activity.AlarmActivity"
             android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|keyboard|locale|layoutDirection"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTask"
             android:showOnLockScreen="true"
             android:turnScreenOn="true" >
-            <intent-filter>
-                <action android:name="com.dream.dream_ias.REMINDER_ALARM" />
-            </intent-filter>
         </activity>
         <activity
             android:name=".activity.InformationActivity"
@@ -192,17 +190,6 @@
             android:name=".activity.testInfo.TestInfoActivity"
             android:screenOrientation="portrait" />
 
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="com.dream.dream_ias.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true"
-            tools:replace="android:authorities">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
-
         <activity
             android:name=".util.TakeImageWithCrop"
             android:screenOrientation="portrait" />
@@ -226,7 +213,7 @@
 
         <meta-data
             android:name="com.razorpay.APIKEY"
-            android:value="rzp_live_Z6mfIOD19K9z4v" />
+            android:value="${RZP_LIVE}" />
 
 
         <service
@@ -236,14 +223,25 @@
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Broadcast Receiver -->
-        <receiver
+        <!--<receiver
             android:name=".util.AlarmWorker"
             android:enabled="true"
             android:exported="false"
             android:permission="android.permission.WAKE_LOCK">
-<!--        <intent-filter>-->
-<!--            <action android:name="com.example.alarmmanagerintegration.ALARM_TRIGGERED" />-->
-<!--        </intent-filter>-->
+&lt;!&ndash;        <intent-filter>&ndash;&gt;
+&lt;!&ndash;            <action android:name="com.example.alarmmanagerintegration.ALARM_TRIGGERED" />&ndash;&gt;
+&lt;!&ndash;        </intent-filter>&ndash;&gt;
+        </receiver>-->
+
+        <!-- Broadcast Receiver -->
+        <receiver
+            android:name=".alarmutil.AlarmReceiverNew"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="com.example.alarmmanagerintegration.ALARM_TRIGGERED" />
+            </intent-filter>
         </receiver>
 
         <receiver android:name=".util.ReminderReceiver"
@@ -258,6 +256,17 @@
                 <action android:name="com.google.android.gms.auth.api.phone.SMS_RETRIEVED" />
             </intent-filter>
         </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.dream.dream_ias"
+            android:exported="false"
+            android:grantUriPermissions="true"
+            tools:replace="android:authorities">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths" />
+        </provider>
 
     </application>
 

@@ -15,16 +15,48 @@
         <TextView
             android:id="@+id/tvTitle"
             style="@style/normaltxt_14sp_bold"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:background="@color/colorVariantHighlight"
             android:paddingHorizontal="@dimen/dp_10"
             android:paddingVertical="6dp"
-
             android:textColor="@color/textBlackSecondary"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/alarmSliderContainer"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Alarm Slider Container -->
+        <LinearLayout
+            android:id="@+id/alarmSliderContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            app:layout_constraintBottom_toBottomOf="@id/tvTitle"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tvTitle">
+
+            <!-- Alarm Icon -->
+            <ImageView
+                android:id="@+id/ivAlarmIcon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/clock"
+                android:visibility="visible" />
+
+            <!-- Alarm Toggle Switch -->
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchAlarm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="false"
+                app:thumbTint="@color/switch_thumb_color"
+                app:trackTint="@color/switch_track_color"
+                android:visibility="visible" />
+
+        </LinearLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -105,7 +137,7 @@
                     android:drawableStart="@drawable/marks_right_icon"
                     android:drawablePadding="4dp"
                     android:gravity="top"
-                    android:text="0 Marks"
+                    android:text=""
                     android:textColor="@color/white" />
 
                 <View
@@ -121,7 +153,7 @@
                     android:layout_marginEnd="10dp"
                     android:drawablePadding="4dp"
                     android:gravity="top"
-                    android:text="0 Questions"
+                    android:text=""
                     android:textColor="@color/white"
                     app:drawableStartCompat="@drawable/question_mark" />
 
