@@ -22,3 +22,5 @@ Dream_IAS.iml
 Dream_IAS.app.*.iml
 dependencies-accessors.lock
 buildOutputCleanup.lock
+.gradle/
+.idea/
