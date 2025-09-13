@@ -195,7 +195,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                                 it.value?.data?.result?.get(0)?.testData?.startDate ?: "",
                                 it.value.data?.result?.get(0)?.testData?.teststartTime ?: ""
                             )
-                            startTime = start.plus(2 * 60 * 1000)
+                            startTime = start // Don't add 2 minutes to start time
                             list.addAll(it.value.data?.result?.get(0)?.questionsData?.testQues!!)
                             questionAdapter.set(list)
 //                            binding.tvProgressEnd.text =
@@ -204,7 +204,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
                             binding.tvtotalQuestion.text = list.size.toString()
                             // binding.progressIndicatorQuestion.max = list.size
                             var time = list.size * list.get(0).timeforContest?.toInt()!! ?: 1
-                            var totalTime = startTime.plus(2 * 60 * 1000) + time * 1000
+                            var totalTime = startTime + time * 1000 // Don't add extra 2 minutes here
                             startTimer()
 
                             //changeProgress()

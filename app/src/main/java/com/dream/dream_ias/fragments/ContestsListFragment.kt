@@ -21,6 +21,8 @@ import com.dream.dream_ias.viewModel.AuthViewModel
 import kotlin.math.log
 
 class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
+    private val TAG = "ContestsListFragment"
+    
     private var id: String = ""
     private var list = ArrayList<TestContestListRes.Data.Result>()
 
@@ -49,7 +51,7 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
         }
     }
 
-    private fun myTestContestList() {
+    fun myTestContestList() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
         viewModel._myTestContest(token, id)
     }
@@ -161,6 +163,9 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             (holder as ContestsListAdapter.ViewHolder).apply {
+                // Reset all views first to prevent ViewHolder reuse issues
+                binding.tvDreamCandidatePrize.visibility = View.GONE
+                binding.tvDreamCandidatePrize.text = ""
 
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 if (get(absoluteAdapterPosition).hasUserEntered) {
@@ -252,28 +257,32 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
                 )
 
                 if (get(absoluteAdapterPosition)?.prizeType?.equals("crosscutOff") == true) {
-                    if (get(absoluteAdapterPosition).dreamCandidatePrizeAmount.isNullOrEmpty()) {
-                        binding.tvBottomPrice.text =
-                            "₹${get(absoluteAdapterPosition)?.prizeRanges?.get(0)?.prizeAmount ?: 0}"
+                    // For crosscutOff contests, prioritize crosscutOff prize over Dream Aspirant amount
+                    val crosscutPrize = get(absoluteAdapterPosition)?.prizeRanges?.get(0)?.prizeAmount
+                    if (crosscutPrize != null && crosscutPrize != 0) {
+                        binding.tvBottomPrice.text = "₹$crosscutPrize"
                     } else {
-                        binding.tvBottomPrice.text =
-                            "₹${get(absoluteAdapterPosition)?.dreamCandidatePrizeAmount ?: 0}"
+                        // For non-Dream contests, don't show Dream Aspirant amounts even as fallback
+                        binding.tvBottomPrice.text = "₹0"
                     }
                 } else if (get(absoluteAdapterPosition)?.prizeType?.equals("custom") == true) {
+                    // For custom contests, show regular prize amount, not Dream Aspirant amount
                     binding.tvBottomPrice.text =
-                        "₹${get(absoluteAdapterPosition)?.dreamCandidatePrizeAmount ?: 0}"
+                        "₹${get(absoluteAdapterPosition)?.prizeAmount ?: 0}"
                 } else {
-                    if (get(absoluteAdapterPosition).dreamCandidatePrizeAmount?.toInt() == 0) {
-                        binding.tvBottomPrice.text =
-                            "₹${get(absoluteAdapterPosition)?.prizeAmount ?: 0}"
-                    } else {
-                        binding.tvBottomPrice.text =
-                            "₹${get(absoluteAdapterPosition)?.dreamCandidatePrizeAmount ?: 0}"
-                    }
+                    // For non-Dream contests, never show Dream Aspirant amounts in tvBottomPrice
+                    // Only show regular prize amounts
+                    binding.tvBottomPrice.text = "₹${get(absoluteAdapterPosition)?.prizeAmount ?: 0}"
                 }
 
-                binding.tvBottomQuestion.text = "${get(position).questions ?: 0} Question"
-                binding.tvBottomTime.text = "${get(position).duration ?: ""}"
+                // Handle Dream Aspirant prize display in the middle section
+                val isDreamContest = get(absoluteAdapterPosition)?.prizeType?.equals("dreamcandidate") == true
+                if (isDreamContest) {
+                    binding.tvDreamCandidatePrize.visibility = View.VISIBLE
+                    binding.tvDreamCandidatePrize.text = "₹${get(absoluteAdapterPosition)?.dreamCandidatePrizeAmount ?: 0}"
+                } else {
+                    binding.tvDreamCandidatePrize.visibility = View.GONE
+                }
 
             }
         }
@@ -285,22 +294,18 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
 
                     try {
 
-                        it.context.startActivity(
-                            Intent(
-                                it.context,
-                                TestInfoActivity::class.java
-                            ).apply {
-                                /*if (adapterPosition % 2 != 0)
-                                putExtra(BundleKey.TYPE.name, BundleKey.CONTEST_JOINED.name)
-                            else putExtra(BundleKey.TYPE.name, BundleKey.NOT_JOINED.name)
-                            putExtra("list", get(absoluteAdapterPosition))*/
-                                if (get(absoluteAdapterPosition)?.hasUserEntered ?: false) {
-                                    putExtra(BundleKey.TYPE.name, BundleKey.JOINED.name)
-                                } else putExtra(BundleKey.TYPE.name, BundleKey.NOT_JOINED.name)
+                        val intent = Intent(
+                            it.context,
+                            TestInfoActivity::class.java
+                        ).apply {
+                            if (get(absoluteAdapterPosition)?.hasUserEntered ?: false) {
+                                putExtra(BundleKey.TYPE.name, BundleKey.JOINED.name)
+                            } else putExtra(BundleKey.TYPE.name, BundleKey.NOT_JOINED.name)
 
-                                putExtra("list", get(absoluteAdapterPosition))
-                            }
-                        )
+                            putExtra("list", get(absoluteAdapterPosition))
+                        }
+                        
+                        it.context.startActivity(intent)
                     } catch (e: Exception) {
                         Log.e(TAG, "Errrorrr: " + e.message)
                     }
@@ -339,5 +344,6 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
             Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} " + e.message)
         }
     }
+
 
 }

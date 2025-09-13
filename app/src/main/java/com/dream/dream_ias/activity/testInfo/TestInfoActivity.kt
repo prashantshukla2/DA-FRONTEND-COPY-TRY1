@@ -30,6 +30,7 @@ import com.dream.dream_ias.activity.results.ResultsActivity
 import com.dream.dream_ias.alarmutil.AlarmReceiverNew
 import com.dream.dream_ias.apiResponse.TestContestListRes
 import com.dream.dream_ias.databinding.ActivityTestInfoBinding
+import com.dream.dream_ias.databinding.DialogInsufficientFundsBinding
 import com.dream.dream_ias.databinding.DialogPermissionBinding
 import com.dream.dream_ias.fragments.testinfo.LeaderboardTestFragment
 import com.dream.dream_ias.fragments.testinfo.WinningsTestFragment
@@ -44,8 +45,13 @@ import com.dream.dream_ias.util.Loaders
 import com.dream.dream_ias.util.Resource
 import com.dream.dream_ias.util.ToastUtils.showToast
 import com.dream.dream_ias.util.updateProgress
+import com.dream.dream_ias.util.WalletManager
 import com.dream.dream_ias.viewModel.AuthViewModel
+import com.dream.dream_ias.activity.wallet.WalletActivity
 import com.google.android.material.tabs.TabLayoutMediator
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
     private var list: TestContestListRes.Data.Result? = null
@@ -70,7 +76,17 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             list = intent.getSerializableExtra("list") as TestContestListRes.Data.Result?
             Log.e(TAG, "onCreateData: " + list)
 
+            // Call setupUI to handle all the UI setup
+            setupUI()
+        } catch (e: Exception) {
+            Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
 
+        }
+    }
+    
+    private fun setupUI() {
+        // Move all the UI setup logic here
+        try {
             /////fetch Data
             binding.tvTitle.text = list!!.testTitle ?: ""
             binding.tvTittle.text = list!!.testTitle ?: ""
@@ -78,16 +94,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             val totalAmount = list?.SumofAlltotalPrizeAmount ?: list?.prizeAmount?.toIntOrNull() ?: 0
             amount = totalAmount
             binding.tvTotalAmount.text = "₹ $totalAmount"
-            /*if (list!!.rangeAmount?.get(0)?.amount != null) {
-            for (amt in list!!.rangeAmount!!) {
-                amount += amt.amount ?: 0
-            }
-            binding.tvTotalAmount.text = "₹ $amount"
-        } else {
-            amount = list!!.dreamCandidateAmount ?: 0
-            binding.tvTotalAmount.text = "₹ ${list!!.dreamCandidateAmount ?: 0}"
-        }*/
-
+            
             list?.spots?.totalNoOfSpots?.let {
                 binding.tvSpotCount.text = "${list!!.spots?.totalNoOfSpots ?: 0} Spots"
                 var totalSport = list!!.spots?.totalNoOfSpots ?: 0
@@ -98,18 +105,20 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                 binding.tvSpotLeft.visibility = View.VISIBLE
                 binding.tvSpotCount.visibility = View.VISIBLE
             }
-//        binding.tvbottomPrice.text = "Dream Aspirant ₹ ${list!!.dreamCandidateAmount ?: 0}"
 
+            // Check if this is a Dream Aspirant contest - ONLY for prizeType "dreamcandidate"
+            val isDreamAspirantContest = list?.prizeType?.equals("dreamcandidate", ignoreCase = true) == true
+            
             if (list?.prizeType?.equals("crosscutOff") == true) {
-                if (list?.dreamCandidateAmount == 0) {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.crosscutOff?.get(0)?.prizeAmount ?: 0}"
-                } else {
+                if (isDreamAspirantContest && list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
                     binding.tvbottomPrice.text =
                         "₹${list?.dreamCandidatePrizeAmount ?: 0}"
+                } else {
+                    binding.tvbottomPrice.text =
+                        "₹${list?.crosscutOff?.get(0)?.prizeAmount ?: 0}"
                 }
             } else if (list?.prizeType?.equals("dreamcandidate") == true) {
-                if (list?.dreamCandidatePrizeAmount?.toInt() != 0) {
+                if (isDreamAspirantContest && list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
                     binding.tvbottomPrice.text =
                         "₹${list?.dreamCandidatePrizeAmount ?: 0}"
                 } else {
@@ -117,47 +126,93 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                         "₹${list?.prizeAmount ?: 0}"
                 }
             } else {
-                if (list?.dreamCandidateAmount == 0) {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.rangeAmount?.get(0)?.amount ?: 0}"
-                } else {
+                if (isDreamAspirantContest && list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
                     binding.tvbottomPrice.text =
                         "₹${list?.dreamCandidatePrizeAmount ?: 0}"
+                } else {
+                    binding.tvbottomPrice.text =
+                        "₹${list?.rangeAmount?.get(0)?.amount ?: 0}"
                 }
             }
 
-
-            binding.tvbottomQuestion.text = "${list!!.questions ?: 0} Questions"
-            binding.tvbottomtime.text = list!!.duration ?: ""
+            // Handle Dream Aspirant Prize in llInfo section
+            // Only show Dream Aspirant Prize when it's specifically a Dream Aspirant contest
+            if (isDreamAspirantContest && 
+                list?.dreamCandidatePrizeAmount != null && 
+                list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
+                binding.tvDreamAspirantPrize.visibility = View.VISIBLE
+                binding.tvDreamAspirantPrize.text = "₹${list?.dreamCandidatePrizeAmount}"
+            } else {
+                binding.tvDreamAspirantPrize.visibility = View.GONE
+            }
+            
+            // Test duration removed - replaced with info button
             binding.btnOffer.text =
                 "Join ₹${(list!!.entryFee?.entryFee ?: 0) - (list!!.entryFee?.discount ?: 0)}"
             binding.indicator.progress = updateProgress(
                 list?.spots?.totalNoOfSpots ?: 0,
                 list?.studentEntrySpotsNo ?: 0
             )
+            
+            // Populate spots information
+            val totalSpots = list?.spots?.totalNoOfSpots ?: 0
+            val filledSpots = list?.studentEntrySpotsNo ?: 0
+            val leftSpots = totalSpots - filledSpots
+            
+            if (totalSpots > 0) {
+                binding.indicator.visibility = View.VISIBLE
+                binding.tvSpotLeft.visibility = View.VISIBLE
+                binding.tvSpotCount.visibility = View.VISIBLE
+                binding.tvSpotLeft.text = "$leftSpots Spots Left"
+                binding.tvSpotCount.text = "$totalSpots Spots"
+            } else {
+                binding.indicator.visibility = View.GONE
+                binding.tvSpotLeft.visibility = View.GONE
+                binding.tvSpotCount.visibility = View.GONE
+            }
+            
             binding.ivBack.setOnClickListener {
                 finish()
             }
+            
             binding.viewPager.adapter = ViewPagerAdapter()
             TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
                 tab.text = when (position) {
-                    0 -> "Winnings"
-                    else -> "Leaderboard"
+                    0 -> "Prizes"
+                    else -> "Participants"
                 }
             }.attach()
-
 
             val isJoined = intent.getStringExtra(BundleKey.TYPE.name) ?: ""
             println("=======$isJoined")
             setUpView(isJoined)
-            binding.btnOffer.setOnClickListener {
-                checkPermissions()
-                /* setUpView(BundleKey.JOINED.name)*/
+            
+            // Only set click listener for not joined contests
+            if (isJoined != BundleKey.JOINED.name && isJoined != BundleKey.CONTEST_JOINED.name) {
+                binding.btnOffer.setOnClickListener {
+                    checkPermissions()
+                }
             }
+            
+            // Set up wallet display and click listeners
+            setupWalletDisplay()
+            setupWalletObserver()
+            
+            // Set up info button click listener
+            binding.tvInfo.setOnClickListener {
+                // Navigate to InformationActivity with contest details
+                val intent = Intent(this, com.dream.dream_ias.activity.InformationActivity::class.java)
+                intent.putExtra("instruction", list?.Instructions ?: "")
+                intent.putExtra("test_id", list?.testId ?: "")
+                intent.putExtra("examId", list?.examId ?: "")
+                intent.putExtra("contestName", list?.testTitle ?: "")
+                startActivity(intent)
+            }
+            
             observer()
+            
         } catch (e: Exception) {
-            Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
-
+            Log.e("CatchException", "setupUI: ${e.message}")
         }
     }
 
@@ -166,8 +221,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
         if (App.app.prefManager.wallect_amt < ((list!!.entryFee?.entryFee
                 ?: 0) - (list!!.entryFee?.discount ?: 0))
         ) {
-            Toast.makeText(this, "Please Add Amount in Wallet", Toast.LENGTH_SHORT)
-                .show()
+            showInsufficientFundsDialog()
         } else {
             val token = App.app.prefManager.loginData?.jwtToken.toString()
             val params = HashMap<String, String>()
@@ -226,6 +280,8 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
 
                         println("Start time in milliseconds: $startTimeMillis")
+                        
+                        // Contest joined successfully - just go back
                         onBackPressed()
                         finish()
 
@@ -292,30 +348,60 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
     private fun setUpView(joinStatus: String) {
         when (joinStatus) {
             BundleKey.CONTEST_JOINED.name -> {
-                binding.clAlreadyJoined.visibility = View.VISIBLE
-                binding.clJoin.visibility = View.GONE
-                binding.tvPricePoolValue.text = "₹ $amount"
-                binding.tvSpotsValue.text = "${list!!.spots?.totalNoOfSpots ?: 0}"
-                binding.tvEntryValue.text =
-                    "₹${(list!!.entryFee?.entryFee ?: 0) - (list!!.entryFee?.discount ?: 0)}"
+                // Show the same content as NOT_JOINED but with modified button
+                binding.clAlreadyJoined.visibility = View.GONE
+                binding.clJoin.visibility = View.VISIBLE
+                
+                // Set button to show "Joined" with orange background and make it unclickable
+                binding.btnOffer.isEnabled = false
+                binding.btnOffer.text = "Joined"
+                binding.btnOffer.background = ContextCompat.getDrawable(this, R.drawable.button_bg_orange)
+                binding.btnOffer.setTextColor(ContextCompat.getColor(this, android.R.color.white))
             }
 
             BundleKey.JOINED.name -> {
+                // Show the same content as NOT_JOINED but with modified button
                 binding.clAlreadyJoined.visibility = View.GONE
+                binding.clJoin.visibility = View.VISIBLE
+                
+                // Set button to show "Joined" with orange background and make it unclickable
                 binding.btnOffer.isEnabled = false
                 binding.btnOffer.text = "Joined"
-                binding.btnOffer.setTextColor(
-                    ContextCompat.getColor(
-                        this,
-                        R.color.textBlackSecondary
-                    )
-                )
-                binding.clJoin.visibility = View.VISIBLE
+                binding.btnOffer.background = ContextCompat.getDrawable(this, R.drawable.button_bg_orange)
+                binding.btnOffer.setTextColor(ContextCompat.getColor(this, android.R.color.white))
             }
 
             BundleKey.NOT_JOINED.name -> {
                 binding.clAlreadyJoined.visibility = View.GONE
                 binding.clJoin.visibility = View.VISIBLE
+                
+                // Reset button to default state for joining
+                binding.btnOffer.isEnabled = true
+                binding.btnOffer.background = ContextCompat.getDrawable(this, R.drawable.button_bg_green)
+                binding.btnOffer.setTextColor(ContextCompat.getColor(this, android.R.color.white))
+            }
+        }
+    }
+    
+    private fun setupWalletObserver() {
+        viewModel._getAmountLiveData.observe(this) {
+            when (it) {
+                is Resource.Loading -> {
+                    // Don't show loader for wallet updates
+                }
+                is Resource.Success -> {
+                    if (it.value?.status == Constants.SUCCESS) {
+                        // Update wallet display
+                        val totalAmount = WalletManager.getCurrentWalletAmount() + WalletManager.getCurrentWinningAmount()
+                        binding.tvWallet.text = "₹ $totalAmount"
+                    }
+                }
+                is Resource.Failure -> {
+                    Log.e("WalletObserver", "Failed to update wallet: ${it.throwable?.message}")
+                }
+                else -> {
+                    Log.e("WalletObserver", "Something went wrong with wallet update")
+                }
             }
         }
     }
@@ -327,21 +413,70 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
         override fun createFragment(position: Int): Fragment {
             return when (position) {
-                0 -> WinningsTestFragment().apply {
+                0 -> WinningsTestFragment().apply {  // Prizes tab
                     arguments = Bundle().apply {
                         putSerializable("list_winning", list)
                     }
                 }
 
-                else -> LeaderboardTestFragment().apply {
+                else -> LeaderboardTestFragment().apply {  // Participants tab
                     arguments = Bundle().apply {
                         putSerializable("contestId", list?._id)
                     }
                 }
             }
         }
-
     }
+    
+    private fun setupWalletDisplay() {
+        try {
+            // Get wallet amount from WalletManager
+            val totalAmount = WalletManager.getCurrentWalletAmount() + WalletManager.getCurrentWinningAmount()
+            binding.tvWallet.text = "₹ $totalAmount"
+            
+            // Set up wallet click listener
+            binding.llWallet.setOnClickListener {
+                startActivity(
+                    Intent(
+                        this,
+                        WalletActivity::class.java
+                    ).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK and Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                )
+            }
+            
+            // Set up add wallet button click listener
+            binding.btnAddWallet.setOnClickListener {
+                startActivity(
+                    Intent(
+                        this,
+                        WalletActivity::class.java
+                    ).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK and Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                )
+            }
+            
+            // Refresh wallet data
+            getAmountAPI()
+            
+        } catch (e: Exception) {
+            Log.e("CatchException", "setupWalletDisplay: ${e.message}")
+        }
+    }
+    
+    private fun getAmountAPI() {
+        val token = App.app.prefManager.loginData?.jwtToken.toString()
+        
+        // Use WalletManager to prevent duplicate calls
+        if (WalletManager.isRefreshing()) {
+            Log.d("TestInfoActivity", "Wallet refresh already in progress, skipping...")
+            return
+        }
+        
+        CoroutineScope(Dispatchers.Main).launch {
+            viewModel._getAmount(token)
+        }
+    }
+
+
 
 
     @SuppressLint("NewApi")
@@ -431,6 +566,24 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             dialog.dismiss()
         }
 
+        dialog.show()
+    }
+
+    
+    private fun showInsufficientFundsDialog() {
+        val dialog = Dialog(this)
+        val binding = DialogInsufficientFundsBinding.inflate(layoutInflater)
+        dialog.setContentView(binding.root)
+        dialog.setCancelable(true)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        
+        binding.btnAddMoney.setOnClickListener {
+            // Navigate to WalletActivity
+            val intent = Intent(this, com.dream.dream_ias.activity.wallet.WalletActivity::class.java)
+            startActivity(intent)
+            dialog.dismiss()
+        }
+        
         dialog.show()
     }
 

@@ -11,7 +11,7 @@ data class StartTestPracticeRes(
         data class ExistingMessage(
             val userId: String,
             val practiceTestId: String,
-            val totalcorrectAnswers: Int,
+            val totalCorrectAnswers: Int,
             val totalIncorrect: Int,
             val totalScore: Double,
             val ranking: Int,
