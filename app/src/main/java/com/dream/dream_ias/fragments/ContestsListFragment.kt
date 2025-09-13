@@ -277,11 +277,25 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
 
                 // Handle Dream Aspirant prize display in the middle section
                 val isDreamContest = get(absoluteAdapterPosition)?.prizeType?.equals("dreamcandidate") == true
-                if (isDreamContest) {
+                
+                // Log contest details for debugging
+                Log.d("DreamAspirantDebug", "=== CONTESTS LIST FRAGMENT DEBUG ===")
+                Log.d("DreamAspirantDebug", "Contest: ${get(absoluteAdapterPosition)?.testTitle}")
+                Log.d("DreamAspirantDebug", "Prize Type: ${get(absoluteAdapterPosition)?.prizeType}")
+                Log.d("DreamAspirantDebug", "Is Dream Contest: $isDreamContest")
+                Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount: ${get(absoluteAdapterPosition)?.dreamCandidatePrizeAmount}")
+                Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount (int): ${get(absoluteAdapterPosition)?.dreamCandidatePrizeAmount?.toIntOrNull()}")
+                
+                val shouldShowDreamPrize = isDreamContest
+                Log.d("DreamAspirantDebug", "Should show dream prize: $shouldShowDreamPrize")
+                
+                if (shouldShowDreamPrize) {
                     binding.tvDreamCandidatePrize.visibility = View.VISIBLE
                     binding.tvDreamCandidatePrize.text = "₹${get(absoluteAdapterPosition)?.dreamCandidatePrizeAmount ?: 0}"
+                    Log.d("DreamAspirantDebug", "✅ SHOWING Dream Aspirant Prize: ₹${get(absoluteAdapterPosition)?.dreamCandidatePrizeAmount ?: 0}")
                 } else {
                     binding.tvDreamCandidatePrize.visibility = View.GONE
+                    Log.d("DreamAspirantDebug", "❌ HIDING Dream Aspirant Prize")
                 }
 
             }

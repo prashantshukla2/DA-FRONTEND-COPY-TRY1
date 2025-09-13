@@ -7,11 +7,13 @@ import android.util.Log
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.dream.dream_ias.activity.BaseActivity
 import com.dream.dream_ias.activity.kycDocument.VerifyAccountActivity
 import com.dream.dream_ias.adapter.WalletAdapter
 import com.dream.dream_ias.databinding.ActivityWalletBinding
+import com.dream.dream_ias.fragments.wallet.WalletTransactionsFragment
 import com.dream.dream_ias.util.App
 import com.dream.dream_ias.util.CommonUtil
 import com.dream.dream_ias.util.CommonUtil.shortToast
@@ -21,6 +23,7 @@ import com.dream.dream_ias.util.Loaders
 import com.dream.dream_ias.util.Resource
 import com.dream.dream_ias.util.WalletManager
 import com.dream.dream_ias.viewModel.AuthViewModel
+import com.google.android.material.tabs.TabLayoutMediator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -28,9 +31,6 @@ import kotlinx.coroutines.launch
 class WalletActivity : BaseActivity<ActivityWalletBinding>() {
 
     private val viewModel: AuthViewModel by viewModels()
-    private val adapter: WalletAdapter by lazy {
-        WalletAdapter(this)
-    }
     private var wallet_amt: Int = 0
     private var winngsAmount = 0
     override fun getLayout(): ActivityWalletBinding {
@@ -64,13 +64,26 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
     }
 
     private fun initView() {
-        binding.rcy.layoutManager = LinearLayoutManager(this)
-        binding.rcy.adapter = adapter
-        
         // Set up wallet update callback
         WalletManager.setWalletUpdateCallback {
             updateWalletUI()
         }
+        
+        // Set up ViewPager2 and TabLayout
+        setupViewPager()
+    }
+    
+    private fun setupViewPager() {
+        binding.viewPager.adapter = WalletViewPagerAdapter()
+        TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
+            tab.text = when (position) {
+                0 -> "Deposits"
+                1 -> "Winnings"
+                2 -> "Entry Fee"
+                3 -> "Withdraws"
+                else -> ""
+            }
+        }.attach()
     }
     
     private fun updateWalletUI() {
@@ -91,17 +104,6 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
                         Loaders.hide()
-                        if (!it.value.data.data.isNullOrEmpty()) {
-                            adapter.set(it.value.data.data)
-                            binding.rcy.visibility = View.VISIBLE
-                            binding.llNoTransactions.visibility = View.GONE
-
-                        } else {
-                            binding.rcy.visibility = View.GONE
-                            binding.llNoTransactions.visibility = View.VISIBLE
-
-                        }
-                        
                         // Use WalletManager to update UI consistently
                         updateWalletUI()
 
@@ -124,6 +126,21 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
                     Loaders.hide()
                     shortToast("Something Went Wrong")
                 }
+            }
+        }
+    }
+    
+    
+    inner class WalletViewPagerAdapter : androidx.viewpager2.adapter.FragmentStateAdapter(this) {
+        override fun getItemCount(): Int = 4
+        
+        override fun createFragment(position: Int): Fragment {
+            return when (position) {
+                0 -> WalletTransactionsFragment.newInstance("deposits")
+                1 -> WalletTransactionsFragment.newInstance("winnings")
+                2 -> WalletTransactionsFragment.newInstance("entryfee")
+                3 -> WalletTransactionsFragment.newInstance("withdraws")
+                else -> WalletTransactionsFragment.newInstance("all")
             }
         }
     }
@@ -168,11 +185,7 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
         binding.imageView5.setOnClickListener {
             finish()
         }
-        binding.tvFilter.setOnClickListener {
-            FilterWalletBottomSheet().apply {
-                show(this@WalletActivity.supportFragmentManager, FilterWalletBottomSheet.TAG)
-            }
-        }
+        // Filter functionality replaced with tabs - no longer needed
     }
 
     private fun showAlertDialog() {
