@@ -179,6 +179,9 @@
             android:name=".activity.testInfo.InstructionActivity"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".activity.testInfo.UnifiedTestActivity"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".activity.testInfo.VideoTipsActivity"
             android:screenOrientation="portrait" />
         <activity

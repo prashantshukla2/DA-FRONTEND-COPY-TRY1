@@ -64,6 +64,17 @@ class WinningsTestFragment : BaseFragment<FragmentTestWinningsBinding>() {
 
             }
             adapter.set(winningAmtList)
+            
+            // Show Dream Aspirant Prize at the top if it exists
+            // Only show Dream Aspirant Prize for actual Dream Aspirant contests or when there's a specific DA prize
+            if (list?.prizeType?.equals("dreamcandidate") == true || 
+                (list?.dreamCandidatePrizeAmount != null && list?.dreamCandidatePrizeAmount?.toInt() != 0 && 
+                 list?.dreamCandidatePrizeAmount?.toInt() != list?.prizeAmount?.toIntOrNull())) {
+                binding.tvDreamAspirantPrize.visibility = View.VISIBLE
+                binding.tvDreamAspirantPrize.text = "🏆 Dream Aspirant Prize: ₹${list?.dreamCandidatePrizeAmount}"
+            } else {
+                binding.tvDreamAspirantPrize.visibility = View.GONE
+            }
         } catch (e: Exception) {
             Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} " + e.message)
         }

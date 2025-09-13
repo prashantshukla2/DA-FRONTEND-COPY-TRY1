@@ -482,7 +482,7 @@ data class MyTestListRes(
             var testData: TestData?,
             var testId: String?,
             var totalIncorrect: Int?,
-            var totalcorrectAnswers: Int?,
+            var totalCorrectAnswers: Int?,
             var updatedAt: String?,
             var userId: String?
         ) {

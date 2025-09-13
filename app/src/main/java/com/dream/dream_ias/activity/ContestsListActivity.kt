@@ -10,14 +10,12 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.wallet.WalletActivity
 import com.dream.dream_ias.databinding.ActivityContestsListBinding
-import com.dream.dream_ias.fragments.ContestsListFragment
-import com.dream.dream_ias.fragments.GuideFragment
 import com.dream.dream_ias.fragments.MyContestsFragment
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.util.CommonUtil.shortToast
 import com.dream.dream_ias.util.WalletManager
 import com.dream.dream_ias.viewModel.AuthViewModel
-import com.google.android.material.tabs.TabLayoutMediator
+
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -82,17 +80,20 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
                     ).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK and Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 )
             }
+
+            binding.btnAddWallet.setOnClickListener {
+                startActivity(
+                    Intent(
+                        this,
+                        WalletActivity::class.java
+                    ).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK and Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                )
+            }
             /*(${if (!App.app.prefManager.myContesntSize.isNullOrEmpty()) App.app.prefManager.myContesntSize else 0})*/
             binding.viewPager.adapter = ViewPagerAdapter()
-            TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
-                tab.text = when (position) {
-                    0 -> "Contests"
-                    1 -> "My Contests"
-                    else -> "Guide"
-                }
-            }.attach()
-
-            binding.viewPager.setCurrentItem(tabPos, false)
+            // Hide tab layout since we only have one tab now
+            binding.tabLayout.visibility = android.view.View.GONE
+            binding.viewPager.setCurrentItem(0, false)
         }catch (e:Exception){
             Log.e("CatchException", "${this::class.java.simpleName} "+e.message)
         }
@@ -152,28 +153,14 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
 
     inner class ViewPagerAdapter : FragmentStateAdapter(this) {
         override fun getItemCount(): Int {
-            return 3
+            return 1
         }
 
         override fun createFragment(position: Int): Fragment {
-            return when (position) {
-                0 -> ContestsListFragment().apply {
-                    arguments = Bundle().apply {
-                        putString("id", contestid)
-                    }
-                }
-
-                1 -> MyContestsFragment().apply {
-                    arguments = Bundle().apply {
-                        putString("examId", examid)
-                        putString("contestId", contestid)
-                    }
-                }
-
-                else -> GuideFragment().apply {
-                    arguments = Bundle().apply {
-                        putString("id", contestid)
-                    }
+            return MyContestsFragment().apply {
+                arguments = Bundle().apply {
+                    putString("examId", examid)
+                    putString("contestId", contestid)
                 }
             }
         }
@@ -230,4 +217,5 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
             Log.e("CatchException", "${this::class.java.simpleName} "+e.message)
         }
     }
+    
 }

@@ -23,6 +23,7 @@ import com.dream.dream_ias.activity.ContestsListActivity
 import com.dream.dream_ias.activity.HomeActivity
 import com.dream.dream_ias.activity.InformationActivity
 import com.dream.dream_ias.activity.testInfo.InstructionActivity
+import com.dream.dream_ias.activity.testInfo.UnifiedTestActivity
 import com.dream.dream_ias.adapter.BaseAdapter
 import com.dream.dream_ias.apiResponse.MyTestListRes
 import com.dream.dream_ias.databinding.FragmentSubHomeBinding
@@ -262,10 +263,25 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 // Info icon click can be set here if needed
                 // Start Test button logic
                 val contestStartTime = get(position).testData?.conteststartTime
+                val testDuration = get(position).testData?.duration
                 val currentMillis = System.currentTimeMillis()
                 val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
                 val timeLeft = startMillis - currentMillis
-                if (timeLeft in 1..180000) {
+                
+                // Calculate test end time and 2-minute buffer period
+                val testDurationMillis = testDuration?.toLongOrNull()?.times(1000) ?: 0L
+                val testEndTime = startMillis + testDurationMillis
+                val bufferStartTime = testEndTime
+                val bufferEndTime = testEndTime + (2 * 60 * 1000) // 2 minutes buffer
+                val currentTime = currentMillis
+                
+                // Show button if:
+                // 1. 1-3 minutes before test starts, OR
+                // 2. During 2-minute buffer period after test ends
+                val isBeforeTestStart = timeLeft in 1..180000
+                val isDuringBuffer = currentTime >= bufferStartTime && currentTime <= bufferEndTime
+                
+                if (isBeforeTestStart || isDuringBuffer) {
                     binding.btnStartQuiz.visibility = View.VISIBLE
                 } else {
                     binding.btnStartQuiz.visibility = View.GONE
@@ -304,37 +320,24 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                     val currentMillis = System.currentTimeMillis()
                     val conData = get(absoluteAdapterPosition).conData
                     val testId = get(absoluteAdapterPosition).testId
-                    // Before contest start time: keep current flow (show instructions)
+                    
                     it.context.startActivity(
                         Intent(
                             it.context,
-                            InstructionActivity::class.java
+                            UnifiedTestActivity::class.java
                         ).putExtra("contestId", conData?._id)
-                            .putExtra("list_size", itemCount)
-                            .putExtra("time_value", contestStartTime ?: "")
-                            .putExtra("tabPos", "1")
-                            .putExtra("videoAvailabe", conData?.liveStreaming)
-                            .putExtra("videoTime", conData?.liveStreamingTime)
+                            .putExtra("testId", testId)
+                            .putExtra("isPracticeTest", false)
+                            .putExtra("videoTime", conData?.liveStreamingTime ?: "")
+                            .putExtra("videoAvailabe", conData?.liveStreaming ?: "")
+                            .putExtra("finalTime", contestStartTime ?: "")
                     )
-
-                    it.context.startActivity(
-                        Intent(
-                            it.context, InstructionActivity::class.java
-                        ).putExtra(
-                            "videoTime",
-                            get(absoluteAdapterPosition).conData?.liveStreamingTime ?: ""
-                        ).putExtra(
-                            "videoAvailabe",
-                            get(absoluteAdapterPosition).conData?.liveStreaming ?: ""
-                        )
-                            .putExtra("contestId", get(absoluteAdapterPosition).contestId)
-                    )
+                    
                     println("========${get(absoluteAdapterPosition).contestId ?: ""}")
                     App.app.prefManager.contestId = get(absoluteAdapterPosition).contestId ?: ""
                     App.app.prefManager.testId = get(absoluteAdapterPosition).testId ?: ""
                     App.app.prefManager.questionId = get(absoluteAdapterPosition).questionId ?: ""
                     App.app.prefManager.userId = get(absoluteAdapterPosition).userId ?: ""
-
                 }
             }
 
@@ -372,7 +375,23 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                                 title?.text = tit
                             }
 
-                            if (millisUntilFinished in 1..180000) {
+                            // Calculate test end time and buffer period for timer updates
+                            val contestStartTime = get(absoluteAdapterPosition).testData?.conteststartTime
+                            val testDuration = get(absoluteAdapterPosition).testData?.duration
+                            val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
+                            val testDurationMillis = testDuration?.toLongOrNull()?.times(1000) ?: 0L
+                            val testEndTime = startMillis + testDurationMillis
+                            val bufferStartTime = testEndTime
+                            val bufferEndTime = testEndTime + (2 * 60 * 1000)
+                            val currentTime = System.currentTimeMillis()
+                            
+                            // Show button if:
+                            // 1. 1-3 minutes before test starts, OR
+                            // 2. During 2-minute buffer period after test ends
+                            val isBeforeTestStart = millisUntilFinished in 1..180000
+                            val isDuringBuffer = currentTime >= bufferStartTime && currentTime <= bufferEndTime
+                            
+                            if (isBeforeTestStart || isDuringBuffer) {
                                 binding.btnStartQuiz.visibility = View.VISIBLE
                             } else {
                                 binding.btnStartQuiz.visibility = View.GONE
