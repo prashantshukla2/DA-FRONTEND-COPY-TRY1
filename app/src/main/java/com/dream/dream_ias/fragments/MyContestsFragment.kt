@@ -42,6 +42,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
     var availableContestList: ArrayList<TestContestListRes.Data.Result>? = ArrayList()
     private var startTestTimer: CountDownTimer? = null
     private var countdownTimer: CountDownTimer? = null
+    private var isButtonVisibilityTimerRunning = false
     private val activity: ContestsListActivity by lazy {
         requireActivity() as ContestsListActivity
     }
@@ -286,10 +287,6 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         }
 
         private fun ViewHolder.bindJoinedContest(contest: MyTestMainFragListRes.Data.Result) {
-            // Reset all views first to prevent ViewHolder reuse issues
-            binding.tvDreamCandidatePrize.visibility = View.GONE
-            binding.tvDreamCandidatePrize.text = ""
-            
             binding.tvTotalAmount.text = "₹ ${contest.SumofAlltotalPrizeAmount ?: 0}"
 
             if (contest.contestData?.studentEntrySpotsNo != null) {
@@ -343,74 +340,58 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             val contestData = contest.contestData
             val isDreamContest = contestData?.prizeType?.equals("dreamcandidate") == true
 
+            // Log contest details for debugging
             Log.d("DreamAspirantDebug", "=== JOINED CONTEST DEBUG ===")
             Log.d("DreamAspirantDebug", "Contest: ${contest.testData?.testTitle}")
             Log.d("DreamAspirantDebug", "Prize Type: ${contestData?.prizeType}")
             Log.d("DreamAspirantDebug", "Is Dream Contest: $isDreamContest")
             Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount: ${contestData?.dreamCandidatePrizeAmount}")
             Log.d("DreamAspirantDebug", "Regular Prize Amount: ${contestData?.prizeAmount}")
-            Log.d("DreamAspirantDebug", "CrosscutOff Prize: ${contestData?.crosscutOff?.firstOrNull()?.prizeAmount}")
-            Log.d("DreamAspirantDebug", "Range Amount: ${contestData?.rangeAmount?.firstOrNull()?.amount}")
+            Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount (int): ${contestData?.dreamCandidatePrizeAmount?.toIntOrNull()}")
 
-            // Show dream candidate prize in middle if it's a dream contest
-            if (isDreamContest) {
-                Log.d("DreamAspirantDebug", "Setting Dream Contest UI - showing Dream Candidate Prize")
+            // Show dream candidate prize in middle only if it's a dream contest
+            val shouldShowDreamPrize = isDreamContest
+            Log.d("DreamAspirantDebug", "Should show dream prize: $shouldShowDreamPrize")
+            
+            if (shouldShowDreamPrize) {
                 binding.tvDreamCandidatePrize.visibility = View.VISIBLE
                 binding.tvDreamCandidatePrize.text =
                     "₹${contestData?.dreamCandidatePrizeAmount ?: 0}"
                 // Show regular prize amount on the left
                 binding.tvBottomPrice.text = "₹${contestData?.prizeAmount ?: 0}"
+                Log.d("DreamAspirantDebug", "SHOWING Dream Aspirant Prize: ₹${contestData?.dreamCandidatePrizeAmount ?: 0}")
             } else {
-                Log.d("DreamAspirantDebug", "Setting Non-Dream Contest UI - hiding Dream Candidate Prize")
-                // Simple approach: just ensure it's hidden
                 binding.tvDreamCandidatePrize.visibility = View.GONE
+                Log.d("DreamAspirantDebug", "HIDING Dream Aspirant Prize")
                 // Show regular prize logic for non-dream contests
                 if (contestData?.prizeType?.equals("crosscutOff") == true) {
-                    // For crosscutOff contests, prioritize crosscutOff prize over dream candidate amount
-                    val crosscutPrize = contestData.crosscutOff?.firstOrNull()?.prizeAmount
-                    val dreamPrize = contestData.dreamCandidatePrizeAmount
-                    
-                    if (crosscutPrize != null && crosscutPrize != 0) {
-                        Log.d("DreamAspirantDebug", "CrosscutOff - using crosscutOff prize: $crosscutPrize")
-                        binding.tvBottomPrice.text = "₹$crosscutPrize"
+                    if (contestData.dreamCandidatePrizeAmount.isNullOrEmpty()) {
+                        binding.tvBottomPrice.text =
+                            "₹${contestData.crosscutOff?.firstOrNull()?.prizeAmount ?: 0}"
+                        Log.d("DreamAspirantDebug", "CrosscutOff - using crosscutOff prize: ₹${contestData.crosscutOff?.firstOrNull()?.prizeAmount ?: 0}")
                     } else {
-                        // For non-Dream contests, don't show Dream Aspirant amounts even as fallback
-                        Log.d("DreamAspirantDebug", "CrosscutOff - no valid crosscutOff prize found, showing 0 instead of Dream Aspirant amount")
-                        binding.tvBottomPrice.text = "₹0"
+                        binding.tvBottomPrice.text =
+                            "₹${contestData.dreamCandidatePrizeAmount ?: 0}"
+                        Log.d("DreamAspirantDebug", "CrosscutOff - using dream candidate prize: ₹${contestData.dreamCandidatePrizeAmount ?: 0}")
                     }
                 } else if (contestData?.prizeType == "custom") {
-                    // For custom contests, prioritize regular prize amount over dream candidate amount
-                    val regularPrize = contestData.prizeAmount
-                    val dreamPrize = contestData.dreamCandidatePrizeAmount
-                    
-                    if (!regularPrize.isNullOrEmpty() && regularPrize != "0") {
-                        Log.d("DreamAspirantDebug", "Custom - using regular prizeAmount: $regularPrize")
-                        binding.tvBottomPrice.text = "₹$regularPrize"
-                    } else {
-                        // For non-Dream contests, don't show Dream Aspirant amounts even as fallback
-                        Log.d("DreamAspirantDebug", "Custom - no valid regular prize found, showing 0 instead of Dream Aspirant amount")
-                        binding.tvBottomPrice.text = "₹0"
-                    }
+                    binding.tvBottomPrice.text = "₹${contestData.dreamCandidatePrizeAmount ?: 0}"
+                    Log.d("DreamAspirantDebug", "Custom - using dream candidate prize: ₹${contestData.dreamCandidatePrizeAmount ?: 0}")
                 } else {
-                    // For non-Dream contests, never show Dream Aspirant amounts in tvBottomPrice
-                    // Only show regular prize amounts or range amounts
-                    Log.d("DreamAspirantDebug", "Default - using rangeAmount: ${contestData?.rangeAmount?.firstOrNull()?.amount}")
-                    binding.tvBottomPrice.text = "₹${contestData?.rangeAmount?.firstOrNull()?.amount ?: 0}"
+                    if (contestData?.dreamCandidatePrizeAmount.isNullOrEmpty()) {
+                        binding.tvBottomPrice.text =
+                            "₹${contestData?.rangeAmount?.firstOrNull()?.amount ?: 0}"
+                        Log.d("DreamAspirantDebug", "Default - using range amount: ₹${contestData?.rangeAmount?.firstOrNull()?.amount ?: 0}")
+                    } else {
+                        binding.tvBottomPrice.text =
+                            "₹${contestData?.dreamCandidatePrizeAmount ?: 0}"
+                        Log.d("DreamAspirantDebug", "Default - using dream candidate prize: ₹${contestData?.dreamCandidatePrizeAmount ?: 0}")
+                    }
                 }
             }
-            
-            // Final logging to verify the state
-            Log.d("DreamAspirantDebug", "=== FINAL STATE FOR JOINED CONTEST ===")
-            Log.d("DreamAspirantDebug", "Contest: ${contest.testData?.testTitle}")
-            Log.d("DreamAspirantDebug", "tvBottomPrice text: ${binding.tvBottomPrice.text}")
-            Log.d("DreamAspirantDebug", "tvDreamCandidatePrize visibility: ${binding.tvDreamCandidatePrize.visibility}")
         }
 
         private fun ViewHolder.bindAvailableContest(contest: TestContestListRes.Data.Result) {
-            // Reset all views first to prevent ViewHolder reuse issues
-            binding.tvDreamCandidatePrize.visibility = View.GONE
-            binding.tvDreamCandidatePrize.text = ""
-            
             binding.tvTotalAmount.text = "₹ ${contest.SumofAlltotalPrizeAmount ?: 0}"
 
             val spots = contest.spots
@@ -452,63 +433,52 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             // Handle prize display logic for available contests
             val isDreamContest = contest.prizeType?.equals("dreamcandidate") == true
 
+            // Log contest details for debugging
             Log.d("DreamAspirantDebug", "=== AVAILABLE CONTEST DEBUG ===")
             Log.d("DreamAspirantDebug", "Contest: ${contest.testTitle}")
             Log.d("DreamAspirantDebug", "Prize Type: ${contest.prizeType}")
             Log.d("DreamAspirantDebug", "Is Dream Contest: $isDreamContest")
             Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount: ${contest.dreamCandidatePrizeAmount}")
             Log.d("DreamAspirantDebug", "Regular Prize Amount: ${contest.prizeAmount}")
-            Log.d("DreamAspirantDebug", "CrosscutOff Prize: ${contest.crosscutOff?.firstOrNull()?.prizeAmount}")
-            Log.d("DreamAspirantDebug", "Range Amount: ${contest.rangeAmount?.firstOrNull()?.amount}")
+            Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount (int): ${contest.dreamCandidatePrizeAmount?.toIntOrNull()}")
 
-            if (isDreamContest) {
-                Log.d("DreamAspirantDebug", "Setting Dream Contest UI - showing Dream Candidate Prize")
+            val shouldShowDreamPrize = isDreamContest
+            Log.d("DreamAspirantDebug", "Should show dream prize: $shouldShowDreamPrize")
+
+            if (shouldShowDreamPrize) {
                 binding.tvDreamCandidatePrize.visibility = View.VISIBLE
                 binding.tvDreamCandidatePrize.text = "₹${contest.dreamCandidatePrizeAmount ?: 0}"
                 binding.tvBottomPrice.text = "₹${contest.prizeAmount ?: 0}"
+                Log.d("DreamAspirantDebug", "✅ SHOWING Dream Aspirant Prize: ₹${contest.dreamCandidatePrizeAmount ?: 0}")
             } else {
-                Log.d("DreamAspirantDebug", "Setting Non-Dream Contest UI - hiding Dream Candidate Prize")
-                // Simple approach: just ensure it's hidden
                 binding.tvDreamCandidatePrize.visibility = View.GONE
+                Log.d("DreamAspirantDebug", "❌ HIDING Dream Aspirant Prize")
                 if (contest.prizeType?.equals("crosscutOff") == true) {
-                    // For crosscutOff contests, prioritize crosscutOff prize over dream candidate amount
-                    val crosscutPrize = contest.crosscutOff?.firstOrNull()?.prizeAmount
-                    val dreamPrize = contest.dreamCandidatePrizeAmount
-                    
-                    if (crosscutPrize != null && crosscutPrize != 0) {
-                        Log.d("DreamAspirantDebug", "CrosscutOff - using crosscutOff prize: $crosscutPrize")
-                        binding.tvBottomPrice.text = "₹$crosscutPrize"
+                    if (contest.dreamCandidatePrizeAmount.isNullOrEmpty()) {
+                        binding.tvBottomPrice.text =
+                            "₹${contest.crosscutOff?.firstOrNull()?.prizeAmount ?: 0}"
+                        Log.d("DreamAspirantDebug", "CrosscutOff - using crosscutOff prize: ₹${contest.crosscutOff?.firstOrNull()?.prizeAmount ?: 0}")
                     } else {
-                        // For non-Dream contests, don't show Dream Aspirant amounts even as fallback
-                        Log.d("DreamAspirantDebug", "CrosscutOff - no valid crosscutOff prize found, showing 0 instead of Dream Aspirant amount")
-                        binding.tvBottomPrice.text = "₹0"
+                        binding.tvBottomPrice.text = "₹${contest.dreamCandidatePrizeAmount ?: 0}"
+                        Log.d("DreamAspirantDebug", "CrosscutOff - using dream candidate prize: ₹${contest.dreamCandidatePrizeAmount ?: 0}")
                     }
                 } else if (contest.prizeType == "custom") {
-                    // For custom contests, prioritize regular prize amount over dream candidate amount
-                    val regularPrize = contest.prizeAmount
-                    val dreamPrize = contest.dreamCandidatePrizeAmount
-                    
-                    if (!regularPrize.isNullOrEmpty() && regularPrize != "0") {
-                        Log.d("DreamAspirantDebug", "Custom - using regular prizeAmount: $regularPrize")
-                        binding.tvBottomPrice.text = "₹$regularPrize"
-                    } else {
-                        // For non-Dream contests, don't show Dream Aspirant amounts even as fallback
-                        Log.d("DreamAspirantDebug", "Custom - no valid regular prize found, showing 0 instead of Dream Aspirant amount")
-                        binding.tvBottomPrice.text = "₹0"
-                    }
+                    binding.tvBottomPrice.text = "₹${contest.dreamCandidatePrizeAmount ?: 0}"
+                    Log.d("DreamAspirantDebug", "Custom - using dream candidate prize: ₹${contest.dreamCandidatePrizeAmount ?: 0}")
                 } else {
-                    // For non-Dream contests, never show Dream Aspirant amounts in tvBottomPrice
-                    // Only show regular prize amounts or range amounts
-                    Log.d("DreamAspirantDebug", "Default - using rangeAmount: ${contest.rangeAmount?.firstOrNull()?.amount}")
-                    binding.tvBottomPrice.text = "₹${contest.rangeAmount?.firstOrNull()?.amount ?: 0}"
+                    // Only show Dream Aspirant Prize for non-dream contests when there's a specific DA prize different from regular prize
+                    if (contest.dreamCandidatePrizeAmount != null && contest.dreamCandidatePrizeAmount?.toInt() != 0 &&
+                        contest.dreamCandidatePrizeAmount?.toInt() != contest.prizeAmount?.toIntOrNull()
+                    ) {
+                        binding.tvBottomPrice.text = "₹${contest.dreamCandidatePrizeAmount ?: 0}"
+                        Log.d("DreamAspirantDebug", "Default - using dream candidate prize (different from regular): ₹${contest.dreamCandidatePrizeAmount ?: 0}")
+                    } else {
+                        binding.tvBottomPrice.text =
+                            "₹${contest.rangeAmount?.firstOrNull()?.amount ?: 0}"
+                        Log.d("DreamAspirantDebug", "Default - using range amount: ₹${contest.rangeAmount?.firstOrNull()?.amount ?: 0}")
+                    }
                 }
             }
-            
-            // Final logging to verify the state
-            Log.d("DreamAspirantDebug", "=== FINAL STATE FOR AVAILABLE CONTEST ===")
-            Log.d("DreamAspirantDebug", "Contest: ${contest.testTitle}")
-            Log.d("DreamAspirantDebug", "tvBottomPrice text: ${binding.tvBottomPrice.text}")
-            Log.d("DreamAspirantDebug", "tvDreamCandidatePrize visibility: ${binding.tvDreamCandidatePrize.visibility}")
         }
 
         inner class ViewHolder(val binding: ItemMyContestListBinding) :
@@ -567,7 +537,6 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                                 if (absoluteAdapterPosition == 0) absoluteAdapterPosition + 1 else absoluteAdapterPosition
                             )
                                 .putExtra("examId", contest.examId ?: "")
-                                .putExtra("contestName", contest.contestData?.testTitle ?: "")
                         )
                     } else {
                         // Available contest - show contest instructions
@@ -586,7 +555,6 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                                 if (absoluteAdapterPosition == 0) absoluteAdapterPosition + 1 else absoluteAdapterPosition
                             )
                                 .putExtra("examId", contest.examId ?: "")
-                                .putExtra("contestName", contest.testTitle ?: "")
                         )
                     }
                 }
@@ -599,11 +567,8 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         try {
             // Refresh data when fragment becomes visible
             refreshData()
-            // Also update button visibility when fragment resumes
-            Log.d("StartButton", "Calling updateStartTestButtonVisibility from onResume")
-            updateStartTestButtonVisibility()
-            // Restart countdown timer when fragment resumes
-            startCountdownTimer()
+            // Note: updateStartTestButtonVisibility() will be called from setupAdapter() after data is loaded
+            // This prevents race conditions where button visibility is updated before data is available
         } catch (e: Exception) {
             Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} " + e.message)
         }
@@ -614,6 +579,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         // Cancel timers when fragment is paused
         startTestTimer?.cancel()
         countdownTimer?.cancel()
+        isButtonVisibilityTimerRunning = false
     }
 
     override fun onDestroy() {
@@ -621,6 +587,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         // Cancel timers when fragment is destroyed
         startTestTimer?.cancel()
         countdownTimer?.cancel()
+        isButtonVisibilityTimerRunning = false
     }
 
     fun refreshData() {
@@ -635,6 +602,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         val hasJoinedContest = !contestList.isNullOrEmpty()
         Log.d("StartButton", "Has joined contest: $hasJoinedContest")
         Log.d("StartButton", "Contest list size: ${contestList?.size ?: 0}")
+        Log.d("StartButton", "Available contest list size: ${availableContestList?.size ?: 0}")
 
         if (!hasJoinedContest) {
             // Hide button if no contests are joined
@@ -672,9 +640,16 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                 actualContestStartTime = parsedTime.toString()
                 Log.d("StartButton", "Parsed formatted time: $formattedStartTime -> $actualContestStartTime")
             } else {
-                Log.d("StartButton", "Could not parse formatted time, hiding button")
-                binding.btnStartTest.visibility = View.GONE
-                return
+                // If we can't determine the start time and available contest list is not loaded yet,
+                // don't hide the button - wait for data to be loaded
+                if (availableContestList.isNullOrEmpty()) {
+                    Log.d("StartButton", "Could not parse formatted time and available contest list is empty, keeping current button state")
+                    return
+                } else {
+                    Log.d("StartButton", "Could not parse formatted time and no available contests found, hiding button")
+                    binding.btnStartTest.visibility = View.GONE
+                    return
+                }
             }
         }
 
@@ -737,6 +712,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
     private fun startButtonVisibilityTimer(timeLeft: Long) {
         // Cancel existing timer
         startTestTimer?.cancel()
+        isButtonVisibilityTimerRunning = false
 
         // Get test duration to calculate total timer duration
         val contest = contestList?.firstOrNull()
@@ -772,6 +748,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         Log.d("StartButton", "Button visibility timer - total duration: ${totalTimerDuration}ms")
 
         if (totalTimerDuration > 0) {
+            isButtonVisibilityTimerRunning = true
             startTestTimer = object : CountDownTimer(totalTimerDuration, 1000) {
                 override fun onTick(millisUntilFinished: Long) {
                     // Get current time for calculations
@@ -824,10 +801,15 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                 override fun onFinish() {
                     // Hide button when 2-minute buffer period ends
                     Log.d("StartButton", "Button visibility timer finished, hiding button")
+                    isButtonVisibilityTimerRunning = false
                     binding.btnStartTest.visibility = View.GONE
                 }
             }
             startTestTimer?.start()
+        } else {
+            // If timer duration is 0 or negative, hide the button immediately
+            Log.d("StartButton", "Timer duration is 0 or negative, hiding button immediately")
+            binding.btnStartTest.visibility = View.GONE
         }
     }
 
@@ -844,8 +826,6 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         var nextContestTitle: String? = null
         var earliestTime = Long.MAX_VALUE
 
-        val currentTime = System.currentTimeMillis()
-
         // Check joined contests
         contestList?.forEach { contest ->
             // Use finalTime (epoch timestamp) for joined contests instead of conteststartTime (formatted string)
@@ -858,10 +838,8 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             
             if (!contestStartTime.isNullOrEmpty()) {
                 val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
-                Log.d("CountdownTimer", "  - Using finalTime: $contestStartTime, startMillis: $startMillis, currentTime: $currentTime")
-                
-                // Only consider contests that haven't started yet
-                if (startMillis > currentTime && startMillis < earliestTime) {
+                Log.d("CountdownTimer", "  - Using finalTime: $contestStartTime, startMillis: $startMillis")
+                if (startMillis < earliestTime) {
                     earliestTime = startMillis
                     nextContestStartTime = contestStartTime
                     nextContestTitle = contest.testData?.testTitle ?: "Test"
@@ -878,10 +856,8 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                     Log.d("CountdownTimer", "  - Found fallback from available contest: $fallbackStartTime")
                     if (!fallbackStartTime.isNullOrEmpty()) {
                         val startMillis = CommonUtil.epochSecondsToMillis(fallbackStartTime)
-                        Log.d("CountdownTimer", "  - Using fallback: $fallbackStartTime, startMillis: $startMillis, currentTime: $currentTime")
-                        
-                        // Only consider contests that haven't started yet
-                        if (startMillis > currentTime && startMillis < earliestTime) {
+                        Log.d("CountdownTimer", "  - Using fallback: $fallbackStartTime, startMillis: $startMillis")
+                        if (startMillis < earliestTime) {
                             earliestTime = startMillis
                             nextContestStartTime = fallbackStartTime
                             nextContestTitle = contest.testData?.testTitle ?: "Test"
@@ -893,11 +869,9 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                     // Try to parse the formatted time string as a last resort
                     val parsedTime = parseFormattedTime(formattedStartTime)
                     if (parsedTime != null) {
-                        Log.d("CountdownTimer", "  - Parsed formatted time: $formattedStartTime -> $parsedTime, currentTime: $currentTime")
+                        Log.d("CountdownTimer", "  - Parsed formatted time: $formattedStartTime -> $parsedTime")
                         val startMillis = parsedTime
-                        
-                        // Only consider contests that haven't started yet
-                        if (startMillis > currentTime && startMillis < earliestTime) {
+                        if (startMillis < earliestTime) {
                             earliestTime = startMillis
                             nextContestStartTime = parsedTime.toString()
                             nextContestTitle = contest.testData?.testTitle ?: "Test"
@@ -915,10 +889,8 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             val contestStartTime = contest.conteststartTime
             if (!contestStartTime.isNullOrEmpty()) {
                 val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
-                Log.d("CountdownTimer", "Available contest: ${contest.testTitle}, startTime: $contestStartTime, startMillis: $startMillis, currentTime: $currentTime")
-                
-                // Only consider contests that haven't started yet
-                if (startMillis > currentTime && startMillis < earliestTime) {
+                Log.d("CountdownTimer", "Available contest: ${contest.testTitle}, startTime: $contestStartTime, startMillis: $startMillis")
+                if (startMillis < earliestTime) {
                     earliestTime = startMillis
                     nextContestStartTime = contestStartTime
                     nextContestTitle = contest.testTitle ?: "Test"
@@ -1053,18 +1025,15 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                 calendar.set(java.util.Calendar.SECOND, 0)
                 calendar.set(java.util.Calendar.MILLISECOND, 0)
                 
-                // For contests, assume they are for today unless the time has already passed
-                // Only move to tomorrow if the time has clearly passed (more than 1 hour ago)
-                val currentTime = System.currentTimeMillis()
-                val timeDifference = currentTime - calendar.timeInMillis
-                
-                // If the contest time has passed more than 1 hour ago, assume it's for tomorrow
-                // This prevents the 24-hour restart issue
-                if (timeDifference > 60 * 60 * 1000) { // More than 1 hour ago
+                // For contests, assume they are for today unless it's very early morning
+                // Only move to tomorrow if it's past midnight and the contest time is early morning
+                val currentHour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+                if (currentHour >= 0 && currentHour < 6 && hour24 >= 0 && hour24 < 6) {
+                    // If it's early morning (0-6 AM) and contest is also early morning, assume it's for today
+                    // Don't add a day
+                } else if (calendar.timeInMillis <= System.currentTimeMillis()) {
+                    // Only move to tomorrow if the time has clearly passed
                     calendar.add(java.util.Calendar.DAY_OF_MONTH, 1)
-                    Log.d("CountdownTimer", "Contest time has passed more than 1 hour ago, moving to tomorrow")
-                } else {
-                    Log.d("CountdownTimer", "Contest time is for today or recently passed (within 1 hour)")
                 }
                 
                 val result = calendar.timeInMillis
@@ -1089,9 +1058,6 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         var nextContestStartTime: String? = null
         var nextContestTitle: String? = null
         var earliestTime = Long.MAX_VALUE
-        val currentTime = System.currentTimeMillis()
-
-        Log.d("CountdownTimer", "checkForUpcomingContests: Checking for upcoming contests...")
 
         // Check joined contests
         contestList?.forEach { contest ->
@@ -1099,52 +1065,40 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             val contestStartTime = contest.finalTime?.toString()
             if (!contestStartTime.isNullOrEmpty()) {
                 val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
-                Log.d("CountdownTimer", "Joined contest: ${contest.testData?.testTitle}, startMillis: $startMillis, currentTime: $currentTime")
-                
-                // Only consider contests that haven't started yet
-                if (startMillis > currentTime && startMillis < earliestTime) {
+                if (startMillis < earliestTime) {
                     earliestTime = startMillis
                     nextContestStartTime = contestStartTime
                     nextContestTitle = contest.testData?.testTitle ?: "Test"
-                    Log.d("CountdownTimer", "Found upcoming joined contest: $nextContestTitle")
                 }
-            } else {
-                // Try to find the same test in available contests to get the epoch timestamp
-                val sameTestContest = availableContestList?.find { availableContest ->
-                    availableContest.testId == contest.testId
-                }
-                if (sameTestContest != null) {
-                    val fallbackStartTime = sameTestContest.conteststartTime
-                    if (!fallbackStartTime.isNullOrEmpty()) {
-                        val startMillis = CommonUtil.epochSecondsToMillis(fallbackStartTime)
-                        Log.d("CountdownTimer", "Joined contest (fallback): ${contest.testData?.testTitle}, startMillis: $startMillis, currentTime: $currentTime")
-                        
-                        // Only consider contests that haven't started yet
-                        if (startMillis > currentTime && startMillis < earliestTime) {
-                            earliestTime = startMillis
-                            nextContestStartTime = fallbackStartTime
-                            nextContestTitle = contest.testData?.testTitle ?: "Test"
-                            Log.d("CountdownTimer", "Found upcoming joined contest (fallback): $nextContestTitle")
-                        }
-                    }
                 } else {
-                    // Try to parse the formatted time string as a last resort
-                    val formattedStartTime = contest.testData?.conteststartTime
-                    val parsedTime = parseFormattedTime(formattedStartTime)
-                    if (parsedTime != null) {
-                        val startMillis = parsedTime
-                        Log.d("CountdownTimer", "Joined contest (parsed): ${contest.testData?.testTitle}, startMillis: $startMillis, currentTime: $currentTime")
-                        
-                        // Only consider contests that haven't started yet
-                        if (startMillis > currentTime && startMillis < earliestTime) {
-                            earliestTime = startMillis
-                            nextContestStartTime = parsedTime.toString()
-                            nextContestTitle = contest.testData?.testTitle ?: "Test"
-                            Log.d("CountdownTimer", "Found upcoming joined contest (parsed): $nextContestTitle")
+                    // Try to find the same test in available contests to get the epoch timestamp
+                    val sameTestContest = availableContestList?.find { availableContest ->
+                        availableContest.testId == contest.testId
+                    }
+                    if (sameTestContest != null) {
+                        val fallbackStartTime = sameTestContest.conteststartTime
+                        if (!fallbackStartTime.isNullOrEmpty()) {
+                            val startMillis = CommonUtil.epochSecondsToMillis(fallbackStartTime)
+                            if (startMillis < earliestTime) {
+                                earliestTime = startMillis
+                                nextContestStartTime = fallbackStartTime
+                                nextContestTitle = contest.testData?.testTitle ?: "Test"
+                            }
+                        }
+                    } else {
+                        // Try to parse the formatted time string as a last resort
+                        val formattedStartTime = contest.testData?.conteststartTime
+                        val parsedTime = parseFormattedTime(formattedStartTime)
+                        if (parsedTime != null) {
+                            val startMillis = parsedTime
+                            if (startMillis < earliestTime) {
+                                earliestTime = startMillis
+                                nextContestStartTime = parsedTime.toString()
+                                nextContestTitle = contest.testData?.testTitle ?: "Test"
+                            }
                         }
                     }
                 }
-            }
         }
 
         // Check available contests
@@ -1152,30 +1106,22 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             val contestStartTime = contest.conteststartTime
             if (!contestStartTime.isNullOrEmpty()) {
                 val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
-                Log.d("CountdownTimer", "Available contest: ${contest.testTitle}, startMillis: $startMillis, currentTime: $currentTime")
-                
-                // Only consider contests that haven't started yet
-                if (startMillis > currentTime && startMillis < earliestTime) {
+                if (startMillis < earliestTime) {
                     earliestTime = startMillis
                     nextContestStartTime = contestStartTime
                     nextContestTitle = contest.testTitle ?: "Test"
-                    Log.d("CountdownTimer", "Found upcoming available contest: $nextContestTitle")
                 }
             }
         }
 
         if (nextContestStartTime != null) {
-            val time = CommonUtil.epochSecondsToMillis(nextContestStartTime) - currentTime
+            val time = CommonUtil.epochSecondsToMillis(nextContestStartTime) - System.currentTimeMillis()
             
             if (time > 0) {
                 // Found a contest that should show countdown, restart the countdown timer
-                Log.d("CountdownTimer", "Found upcoming contest, restarting countdown: ${time}ms for $nextContestTitle")
+                Log.d("CountdownTimer", "Found upcoming contest, restarting countdown: ${time}ms")
                 startTimer1(time, nextContestTitle ?: "Test")
-            } else {
-                Log.d("CountdownTimer", "No upcoming contests found, staying on Live")
             }
-        } else {
-            Log.d("CountdownTimer", "No upcoming contests found, staying on Live")
         }
     }
 

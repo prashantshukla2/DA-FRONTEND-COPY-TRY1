@@ -281,6 +281,10 @@ class AuthViewModel : ViewModel() {
     private val _getAmount: MutableLiveData<Resource<GetAmountRes?>?> =
         MutableLiveData()
     val _getAmountLiveData: MutableLiveData<Resource<GetAmountRes?>?> get() = _getAmount
+    
+    private val _getWalletByCategory: MutableLiveData<Resource<GetAmountRes?>?> =
+        MutableLiveData()
+    val _getWalletByCategoryLiveData: MutableLiveData<Resource<GetAmountRes?>?> get() = _getWalletByCategory
     fun _getAmount(token: String) {
         // Prevent multiple simultaneous calls
         if (isWalletApiCallInProgress) {
@@ -313,6 +317,20 @@ class AuthViewModel : ViewModel() {
                 Log.e("error", "$e")
             } finally {
                 isWalletApiCallInProgress = false
+            }
+        }
+    }
+    
+    fun _getWalletByCategory(token: String, category: String) {
+        viewModelScope.launch {
+            _getWalletByCategory.value = Resource.Loading
+            try {
+                Log.d("WalletAPI", "Making wallet by category API call for: $category")
+                val result = AuthRepository.getWalletByCategory(token, category)
+                _getWalletByCategory.value = result
+            } catch (e: Exception) {
+                Log.e("error", "$e")
+                _getWalletByCategory.value = Resource.Failure(e)
             }
         }
     }
