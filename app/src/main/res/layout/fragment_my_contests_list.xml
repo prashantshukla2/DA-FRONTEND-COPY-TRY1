@@ -7,6 +7,43 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
    >
+    <!-- Heading Section -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/headingSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <!-- Competitions Title -->
+        <TextView
+            android:id="@+id/tvCompetitionsTitle"
+            style="@style/normaltxt_18sp_extrebold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Competitions"
+            android:textColor="@color/black"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+        <!-- Orange Countdown Timer -->
+        <TextView
+            android:id="@+id/tvCountdownTimer"
+            style="@style/normaltxt_14sp_Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0m 00s"
+            android:textColor="@color/colorSecondary"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:layout_width="match_parent"
         android:id="@+id/rvList"
@@ -17,7 +54,7 @@
         android:paddingHorizontal="16dp"
         android:paddingVertical="20dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/headingSection"
         app:layout_constraintBottom_toTopOf="@id/btnStartTest"
         tools:itemCount="2"
         tools:listitem="@layout/item_my_contest_list"/>

@@ -35,7 +35,7 @@ data class Contestt(
     val paymentStatus: String,
     val isParticipate: Boolean,
     val isProcessed: Boolean,
-    val totalcorrectAnswers: Int,
+    val totalCorrectAnswers: Int,
     val totalIncorrect: Int,
     val totalScore: Double,
     val ranking: Int,

@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.testInfo.PracticeInstructionActivity
+import com.dream.dream_ias.activity.testInfo.UnifiedTestActivity
 import com.dream.dream_ias.adapter.BaseAdapter
 import com.dream.dream_ias.apiResponse.practiceTest.OngoingPracticeTestRes
 import com.dream.dream_ias.databinding.FragmentUpcomingTestBinding
@@ -321,8 +322,9 @@ class UpcommingPracticeFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                 
                 binding.btnContinue.setOnClickListener {
                     val testId = get(absoluteAdapterPosition)?._id ?: ""
-                    val intent = Intent(it.context, PracticeInstructionActivity::class.java)
-                    intent.putExtra("id", testId)
+                    val intent = Intent(it.context, UnifiedTestActivity::class.java)
+                    intent.putExtra("testId", testId)
+                    intent.putExtra("isPracticeTest", true)
                     intent.putExtra("fromPractice", true)
                     it.context.startActivity(intent)
                 }

@@ -443,7 +443,7 @@ class TopUpActivity : BaseActivity<ActivityTopUpBinding>(), PaymentResultListene
         )
 
         val htmlContent = """<ul>
-  <li> Minimum Withdrawal:You can withdraw only if the amount is ₹200 or more. </li>
+  <li> You can only withdraw if amount is 200 or more in your winnings of your wallet. </li>
   <li>Processing Time: Withdrawals are usually credited within 24 hours, but sometimes, it may take 2 to 3 working days.</li>
 </ul>
 """

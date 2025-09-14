@@ -64,6 +64,26 @@ class WinningsTestFragment : BaseFragment<FragmentTestWinningsBinding>() {
 
             }
             adapter.set(winningAmtList)
+            
+            // Show Dream Aspirant Prize at the top if it exists
+            // Only show Dream Aspirant Prize for actual Dream Aspirant contests
+            Log.d("DreamAspirantDebug", "=== WINNINGS FRAGMENT DEBUG ===")
+            Log.d("DreamAspirantDebug", "Contest: ${list?.testTitle}")
+            Log.d("DreamAspirantDebug", "Prize Type: ${list?.prizeType}")
+            Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount: ${list?.dreamCandidatePrizeAmount}")
+            Log.d("DreamAspirantDebug", "Regular Prize Amount: ${list?.prizeAmount}")
+            
+            val shouldShowDreamPrize = list?.prizeType?.equals("dreamcandidate") == true
+            Log.d("DreamAspirantDebug", "Should show dream prize in winnings: $shouldShowDreamPrize")
+            
+            if (shouldShowDreamPrize) {
+                binding.tvDreamAspirantPrize.visibility = View.VISIBLE
+                binding.tvDreamAspirantPrize.text = "🏆 Dream Aspirant Prize: ₹${list?.dreamCandidatePrizeAmount}"
+                Log.d("DreamAspirantDebug", "✅ SHOWING Dream Aspirant Prize in winnings: ₹${list?.dreamCandidatePrizeAmount}")
+            } else {
+                binding.tvDreamAspirantPrize.visibility = View.GONE
+                Log.d("DreamAspirantDebug", "❌ HIDING Dream Aspirant Prize in winnings")
+            }
         } catch (e: Exception) {
             Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} " + e.message)
         }

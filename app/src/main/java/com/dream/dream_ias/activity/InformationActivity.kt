@@ -46,6 +46,7 @@ class InformationActivity : BaseActivity<ActivityContestsListBinding>() {
     private var timer: CountDownTimer? = null
     private var from: String = ""
     private var instructionData: String = ""
+    private var contestName: String = ""
     private val viewModel: AuthViewModel by viewModels()
 
 
@@ -62,9 +63,13 @@ class InformationActivity : BaseActivity<ActivityContestsListBinding>() {
             examid = intent.getStringExtra("examId") ?: ""
 //        time_value = intent.getStringExtra("time_value") ?: ""
             instructionData = intent.getStringExtra("instruction") ?: ""
+            contestName = intent.getStringExtra("contestName") ?: ""
             println("========$time_value")
             /*var timer = convertTimeStringToMillis(time_value) - getCurrentMillisSinceStartOfDay()
         startTimer(timer)*/
+
+            // Set the contest name in the header, fallback to "Information" if empty
+            binding.tvTittle.text = if (contestName.isNotEmpty()) contestName else "Information"
 
             observer()
             binding.ivBack.setOnClickListener {

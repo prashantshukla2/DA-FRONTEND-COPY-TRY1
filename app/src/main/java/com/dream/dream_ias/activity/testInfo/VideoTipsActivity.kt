@@ -99,13 +99,16 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
             finalTime = CommonUtil.epochSecondsToMillis(startTime).toString()
             var time = CommonUtil.epochSecondsToMillis(startTime)
 
-
-            if (time + (2 * 60 * 1000) < System.currentTimeMillis()) {
+            // Check if test has already started (without adding 2 minutes)
+            if (time < System.currentTimeMillis()) {
                 Toast.makeText(this, "Test already started....", Toast.LENGTH_SHORT).show()
                 finish()
                 return
             }
-            startTwoMinuteTimer(time + (2 * 60 * 1000) - System.currentTimeMillis(), false)
+            
+            // Start 2-minute timer that runs AFTER the test time ends
+            // The 2-minute timer should start when the test time ends, not consume the last 2 minutes
+            startTwoMinuteTimer(time - System.currentTimeMillis(), false)
 
             simpleExoPlayer = ExoPlayer.Builder(this).build()
 
@@ -181,7 +184,7 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
                         binding.progressBar.visibility = View.GONE
                         setExoPlayer()
                     } else {
-                        val finalTimeInLong = finalTime.toLong().plus(2 * 60 * 1000)
+                        val finalTimeInLong = finalTime.toLong() // Don't add 2 minutes here
                         val streamingTimeInMillis = videoTimeSeconds * 1000L
                         val remainingTime = finalTimeInLong - System.currentTimeMillis()
 
@@ -196,8 +199,8 @@ class VideoTipsActivity : BaseActivity<ActivityVideoTipsBinding>() {
                 }
             } else {
                 val finalTimeInMillis = finalTime.toLong()
-                var timeEndTimer = finalTimeInMillis.plus(2 * 60 * 1000)
-                var time = timeEndTimer.minus(System.currentTimeMillis())
+                // Don't add 2 minutes to the final time - the 2-minute timer should run AFTER test ends
+                var time = finalTimeInMillis.minus(System.currentTimeMillis())
                 startTwoMinuteTimer(time, false)
             }
         } catch (e: Exception) {

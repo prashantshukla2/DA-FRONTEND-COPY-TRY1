@@ -22,7 +22,7 @@ data class ResultsListRes(
              var noOfAttempts: Int?,
              var testId: String?,
              var totalIncorrect: Int?,
-             var totalcorrectAnswers: Int?,
+             var totalCorrectAnswers: Int?,
              var updatedAt: String?,
              var userId: String?
          ) {
@@ -51,7 +51,7 @@ data class ResultsListRes(
             var noOfAttempts: Int?,
             var testId: String?,
             var totalIncorrect: Int?,
-            var totalcorrectAnswers: Int?,
+            var totalCorrectAnswers: Int?,
             var updatedAt: String?,
             var userId: String?,
             var ranking: Int?,

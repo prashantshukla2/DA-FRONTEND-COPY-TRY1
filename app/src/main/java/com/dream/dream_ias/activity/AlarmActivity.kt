@@ -12,6 +12,7 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import com.dream.dream_ias.activity.testInfo.InstructionActivity
 import com.dream.dream_ias.activity.testInfo.PracticeInstructionActivity
+import com.dream.dream_ias.activity.testInfo.UnifiedTestActivity
 import com.dream.dream_ias.activity.testInfo.VideoTipsActivity
 import com.dream.dream_ias.databinding.ActivityAlarmBinding
 import com.dream.dream_ias.util.App
@@ -78,18 +79,19 @@ class AlarmActivity : AppCompatActivity() {
             handler.postDelayed(timeoutRunnable, timeoutDuration)
             
             if (type == "practice_test") {
-                // Navigate to practice test instruction activity
+                // Navigate to unified test activity for practice test
                 startActivity(
-                    Intent(this, PracticeInstructionActivity::class.java)
-                        .putExtra("id", testId)
+                    Intent(this, UnifiedTestActivity::class.java)
+                        .putExtra("testId", testId)
+                        .putExtra("isPracticeTest", true)
                         .putExtra("from", "alarm")
-                        .putExtra("type", "practice_test")
                 )
             } else {
-                // Navigate to contest (existing logic)
+                // Navigate to unified test activity for contest
                 startActivity(
-                    Intent(this, InstructionActivity::class.java)
+                    Intent(this, UnifiedTestActivity::class.java)
                         .putExtra("contestId", testId)
+                        .putExtra("isPracticeTest", false)
                         .putExtra("from", "alarm")
                 )
             }

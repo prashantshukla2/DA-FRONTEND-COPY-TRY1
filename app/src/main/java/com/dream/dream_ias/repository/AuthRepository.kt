@@ -96,6 +96,7 @@ object AuthRepository : BaseRepository() {
         RestClient().getApi().withDrowAmount(token, amount, upiId).intoSafe()
 
     suspend fun getAmount(token: String) = RestClient().getApi().getAmount(token).intoSafe()
+    suspend fun getWalletByCategory(token: String, category: String) = RestClient().getApi().getWalletByCategory(token, category).intoSafe()
     suspend fun detailsQuestion(token: String, contestId: String) =
         RestClient().getApi().detailsQuestion(token, contestId).intoSafe()
 

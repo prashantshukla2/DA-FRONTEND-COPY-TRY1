@@ -182,8 +182,8 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             
                             binding.rcy.adapter = ResultsAdapter(
                                 this, prepareList(
-                                    it.value.data?.get(0)?.totalCorrectAnswers ?: 0.also {
-                                    Log.d("RESULTS_DEBUG", "ResultsAdapter correctAnswers: $it") 
+                                                                    it.value.data?.get(0)?.totalCorrectAnswers ?: 0.also {
+                                    Log.d("RESULTS_DEBUG", "ResultsAdapter correctAnswers: $it")
                                 },
                                     it.value.data?.get(0)?.totalIncorrect ?: 0,
                                     totalUnattemptedFromAPI ?: 0,
@@ -461,7 +461,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
 //                        binding.rcy.layoutManager = GridLayoutManager(this, 2)
 //                        binding.rcy.adapter = ResultsAdapter(
 //                            this, prepareList(
-//                                it.value.data?.result?.get(0)?.totalcorrectAnswers ?: 0,
+//                                it.value.data?.result?.get(0)?.totalCorrectAnswers ?: 0,
 //                                it.value.data?.result?.get(0)?.totalIncorrect ?: 0,
 //                                ((it.value.data?.result?.get(0)?.answers?.size
 //                                    ?: 0) - (it.value.data?.result?.get(

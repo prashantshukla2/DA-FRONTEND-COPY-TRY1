@@ -7,7 +7,6 @@ import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.dream.dream_ias.databinding.FragmentSubTestsBinding
 import com.dream.dream_ias.fragments.BaseFragment
-import com.google.android.material.tabs.TabLayoutMediator
 
 class SubTestsFragment : BaseFragment<FragmentSubTestsBinding>() {
 private var examid: String = ""
@@ -23,22 +22,11 @@ private var examid: String = ""
             println("=======Test$id")
 //        binding.viewPager.isUserInputEnabled = false
 //        binding.viewPager.offscreenPageLimit = 1
-
-            TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
-                tab.text = "Completed"/*when (position) {
-                    0 -> "Upcoming"
-                    else -> "Completed"
-                }*/
-            }.attach()
         }catch (e:Exception){
             Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} "+e.message)
         }
     }
 
-    /**
-     * Created only for sub fragments
-     * To change viewPager Position
-     * */
     fun moveToPosition(position: Int) {
         binding.viewPager.currentItem = position
     }
@@ -52,18 +40,6 @@ private var examid: String = ""
                     putString("test_completed_exam_id", examid)
                 }
             }
-            /*return when (position) {
-                0 -> UpcomingTestsFragment().apply {
-                    arguments = Bundle().apply {
-                        putString("test_upcoming_exam_id", examid)
-                    }
-                }
-                else -> CompletedTestFragment().apply {
-                    arguments = Bundle().apply {
-                        putString("test_completed_exam_id", examid)
-                    }
-                }
-            }*/
         }
 
     }

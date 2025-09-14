@@ -112,7 +112,7 @@ data class CompletedPracticeTestRes(
                 var ranking: Int?,
                 var totalIncorrect: Int?,
                 var totalScore: Double?,
-                var totalcorrectAnswers: Int?,
+                var totalCorrectAnswers: Int?,
                 var updatedAt: String?,
                 var userId: String?
             ) {
