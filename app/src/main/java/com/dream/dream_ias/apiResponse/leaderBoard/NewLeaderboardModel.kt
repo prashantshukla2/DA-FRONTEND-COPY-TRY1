@@ -45,7 +45,7 @@ data class Absentee(
     @SerializedName("totalScore")
     val totalScore: Double?,
     @SerializedName("totalCorrectAnswers")
-    val totalcorrectAnswers: Int?,
+    val totalCorrectAnswers: Int?,
     @SerializedName("totalCorrect")
     val totalCorrect: Int?,
     @SerializedName("unAttempts")
@@ -181,7 +181,7 @@ data class Leaderboard(
     @SerializedName("totalScore")
     val totalScore: Double?,
     @SerializedName("totalCorrectAnswers")
-    val totalcorrectAnswers: Int?,
+    val totalCorrectAnswers: Int?,
     @SerializedName("totalCorrect")
     val totalCorrect: Int?,
     @SerializedName("unAttempts")

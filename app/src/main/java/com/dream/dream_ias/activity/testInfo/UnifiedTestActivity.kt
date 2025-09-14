@@ -1,0 +1,486 @@
+package com.dream.dream_ias.activity.testInfo
+
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.os.Bundle
+import android.os.CountDownTimer
+import android.os.Handler
+import android.os.Looper
+import android.text.Html
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.recyclerview.widget.RecyclerView
+import com.dream.dream_ias.R
+import com.dream.dream_ias.activity.BaseActivity
+import com.dream.dream_ias.activity.quiz.QuizActivity
+import com.dream.dream_ias.activity.quiz.QuizMoneyActivity
+import com.dream.dream_ias.activity.wallet.WalletActivity
+import com.dream.dream_ias.adapter.BaseAdapter
+import com.dream.dream_ias.apiResponse.DetailsQuestionList
+import com.dream.dream_ias.apiResponse.practiceTest.DetailPracticeTestRes
+import com.dream.dream_ias.databinding.ActivityUnifiedTestBinding
+import com.dream.dream_ias.databinding.ItemInstructionsBinding
+import com.dream.dream_ias.util.App
+import com.dream.dream_ias.util.CommonUtil
+import com.dream.dream_ias.util.CommonUtil.shortToast
+import com.dream.dream_ias.util.Constants
+import com.dream.dream_ias.util.ErrorUtil
+import com.dream.dream_ias.util.ErrorUtil.getError
+import com.dream.dream_ias.util.Loaders
+import com.dream.dream_ias.util.Resource
+import com.dream.dream_ias.util.convertMinutesStringToMillis
+import com.dream.dream_ias.util.convertTimeStringToMillis
+import com.dream.dream_ias.util.getCurrentMillisSinceStartOfDay
+import com.dream.dream_ias.viewModel.AuthViewModel
+import com.google.android.exoplayer2.ExoPlayer
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.PlaybackException
+import com.google.android.exoplayer2.Player
+import java.text.DecimalFormat
+import java.text.NumberFormat
+
+class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
+    private val viewModel: AuthViewModel by viewModels()
+    private var list = ArrayList<DetailsQuestionList.Data.Result>()
+    private var practiceList = ArrayList<DetailPracticeTestRes.Data.Result>()
+    private lateinit var adapter: InstructionsAdapter
+    private var timer: CountDownTimer? = null
+    private var simpleExoPlayer: ExoPlayer? = null
+    private var finalTime: String = ""
+    private var liveStreamTime: String = ""
+    private var streamAvailabe: String = ""
+    private var contestId: String = ""
+    private var testId: String = ""
+    private var isPracticeTest: Boolean = false
+    private var fromAlarm: Boolean = false
+    private var scheduledRunnable: Runnable? = null
+    private val handler = Handler(Looper.getMainLooper())
+
+    override fun getLayout(): ActivityUnifiedTestBinding {
+        return ActivityUnifiedTestBinding.inflate(layoutInflater)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        try {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            
+            // Get intent data
+            contestId = intent.getStringExtra("contestId") ?: ""
+            testId = intent.getStringExtra("testId") ?: ""
+            isPracticeTest = intent.getBooleanExtra("isPracticeTest", false)
+            fromAlarm = intent.getStringExtra("from") == "alarm"
+            finalTime = intent.getStringExtra("finalTime") ?: ""
+            liveStreamTime = intent.getStringExtra("videoTime") ?: ""
+            streamAvailabe = intent.getStringExtra("videoAvailabe") ?: ""
+            
+            initView()
+            
+            if (isPracticeTest) {
+                loadPracticeTestData()
+            } else {
+                loadContestData()
+            }
+        } catch (e: Exception) {
+            Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
+        }
+    }
+
+    private fun initView() {
+        // Setup header functionality
+        setupHeader()
+        
+        // Initialize ExoPlayer for video
+        simpleExoPlayer = ExoPlayer.Builder(this).build()
+        simpleExoPlayer?.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                when (playbackState) {
+                    Player.STATE_ENDED -> {
+                        // Video ended, start 10-second countdown
+                        startTenSecondTimer(10 * 1000L)
+                    }
+                }
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                Log.e("ExoPlayer", "Error: ${error.message}")
+                // If video fails, start 10-second countdown
+                startTenSecondTimer(10 * 1000L)
+            }
+        })
+        
+        binding.videoView.player = simpleExoPlayer
+    }
+
+    private fun setupHeader() {
+        // Set title
+        binding.tvTittle.text = if (!App.app.prefManager.contestName.isNullOrEmpty()) {
+            App.app.prefManager.contestName
+        } else {
+            "Test Information"
+        }
+        
+        // Set wallet amount
+        val walletAmount = App.app.prefManager.wallect_amt
+        binding.tvWallet.text = "₹ $walletAmount"
+        
+        // Back button click listener
+        binding.ivBack.setOnClickListener {
+            finish()
+        }
+        
+        // Add wallet button click listener
+        binding.btnAddWallet.setOnClickListener {
+            startActivity(Intent(this, WalletActivity::class.java))
+        }
+        
+        // Wallet section click listener
+        binding.llEndOptions.setOnClickListener {
+            startActivity(Intent(this, WalletActivity::class.java))
+        }
+    }
+
+    private fun loadPracticeTestData() {
+        val token = App.app.prefManager.loginData?.jwtToken.toString()
+        viewModel.practiceDetails(token, testId)
+        
+        viewModel._practiceDetailsliveData.observe(this) { result ->
+            when (result) {
+                is Resource.Loading -> {
+                    Loaders.show(this)
+                }
+                is Resource.Error -> {
+                    Loaders.hide()
+                    shortToast(result.throwable?.getError(this)?.message?.toString() ?: "Error occurred")
+                }
+                is Resource.Success -> {
+                    Loaders.hide()
+                    if (result.value?.status == Constants.SUCCESS) {
+                        practiceList.clear()
+                        practiceList.addAll(result.value.data?.result!!)
+                        
+                        if (practiceList.isNotEmpty()) {
+                            setupPracticeTestUI()
+                            startPracticeTestTimer()
+                        }
+                    }
+                }
+                is Resource.Failure -> {
+                    Loaders.hide()
+                    shortToast(result.throwable?.message ?: "Network error")
+                }
+                else -> {
+                    Loaders.hide()
+                }
+            }
+        }
+    }
+
+    private fun loadContestData() {
+        val token = App.app.prefManager.loginData?.jwtToken.toString()
+        viewModel._detailsQuestion(token, contestId)
+        
+        viewModel._detailsQuestionLiveData.observe(this) { result ->
+            when (result) {
+                is Resource.Loading -> {
+                    Loaders.show(this)
+                }
+                is Resource.Error -> {
+                    Loaders.hide()
+                    shortToast(result.throwable?.getError(this)?.message?.toString() ?: "Error occurred")
+                }
+                is Resource.Success -> {
+                    Loaders.hide()
+                    if (result.value?.status == Constants.SUCCESS) {
+                        list.clear()
+                        list.addAll(result.value.data?.result!!)
+                        
+                        if (list.isNotEmpty()) {
+                            setupContestUI()
+                            startContestTimer()
+                        }
+                    }
+                }
+                is Resource.Failure -> {
+                    Loaders.hide()
+                    shortToast(result.throwable?.message ?: "Network error")
+                }
+                else -> {
+                    Loaders.hide()
+                }
+            }
+        }
+    }
+
+    private fun setupPracticeTestUI() {
+        val testData = practiceList[0]
+        // Removed toolbar and blue section UI elements - no longer needed
+        
+        adapter = InstructionsAdapter()
+        binding.rvInstuction.adapter = adapter
+        adapter.set(practiceList)
+    }
+
+    private fun setupContestUI() {
+        val testData = list[0]
+        // Removed toolbar and blue section UI elements - no longer needed
+        
+        adapter = InstructionsAdapter()
+        binding.rvInstuction.adapter = adapter
+        adapter.set(list)
+    }
+
+    private fun startPracticeTestTimer() {
+        val testData = practiceList[0]
+        val startTimeString = testData.testData?.teststartTime ?: ""
+        val startDateString = testData.testData?.startDate ?: ""
+        
+        try {
+            val startTimeMillis = CommonUtil.convertDateeeeeToMilliseconds(startDateString, startTimeString)
+            val currentTimeMillis = System.currentTimeMillis()
+            
+            if (startTimeMillis > 0) {
+                val timeUntilStart = startTimeMillis - currentTimeMillis
+                if (timeUntilStart > 0) {
+                    startCountdownTimer(timeUntilStart)
+                } else {
+                    // Test should start immediately
+                    startTest()
+                }
+            } else {
+                // Fallback: start test immediately
+                startTest()
+            }
+        } catch (e: Exception) {
+            Log.e("Timer", "Error starting timer: ${e.message}")
+            startTest()
+        }
+    }
+
+    private fun startContestTimer() {
+        val testData = list[0]
+        val startMillis = CommonUtil.epochSecondsToMillis(testData.testData?.conteststartTime)
+        val currentMillis = System.currentTimeMillis()
+        val timeUntilStart = startMillis - currentMillis
+        
+        // Simple logic: timer runs until test start time + 2 minutes extra
+        val bufferTime = 2 * 60 * 1000L // 2 minutes in milliseconds
+        val totalTimerDuration = timeUntilStart + bufferTime
+        
+        Log.d("UnifiedTimer", "Test start: $startMillis, current: $currentMillis")
+        Log.d("UnifiedTimer", "Time until start: $timeUntilStart, total duration: $totalTimerDuration")
+        
+        if (totalTimerDuration > 0) {
+            if (streamAvailabe == "yes") {
+                // Show video
+                setupVideo()
+            } else {
+                // Show countdown for test start time + 2 minutes
+                startFullDurationTimer(totalTimerDuration, startMillis)
+            }
+        } else {
+            // Test and buffer period are over
+            startTest()
+        }
+    }
+
+    private fun startCountdownTimer(timeUntilStart: Long) {
+        binding.progressBar.visibility = View.VISIBLE
+        binding.timerTv.visibility = View.VISIBLE
+        binding.videoView.visibility = View.GONE
+        
+        timer?.cancel()
+        timer = object : CountDownTimer(timeUntilStart, 1000L) {
+            override fun onTick(millisUntilFinished: Long) {
+                val f: NumberFormat = DecimalFormat("00")
+                val hours = millisUntilFinished / 3600000
+                val min = millisUntilFinished / 60000 % 60
+                val sec = millisUntilFinished / 1000 % 60
+                
+                if (hours > 0) {
+                    binding.timerTv.text = binding.root.context.getString(
+                        R.string.hour_min_sec,
+                        f.format(hours),
+                        f.format(min),
+                        f.format(sec)
+                    )
+                } else {
+                    binding.timerTv.text = binding.root.context.getString(
+                        R.string.min_sec,
+                        f.format(min),
+                        f.format(sec)
+                    )
+                }
+                
+                // Update progress
+                val totalTime = timeUntilStart
+                val progress = ((totalTime - millisUntilFinished) * 100 / totalTime).toInt()
+                binding.progressBar.progress = progress
+            }
+
+            override fun onFinish() {
+                binding.progressBar.visibility = View.GONE
+                binding.timerTv.visibility = View.GONE
+                startTest()
+            }
+        }
+        timer?.start()
+    }
+
+    private fun startFullDurationTimer(totalDuration: Long, testStartTime: Long) {
+        binding.progressBar.visibility = View.VISIBLE
+        binding.timerTv.visibility = View.VISIBLE
+        binding.videoView.visibility = View.GONE
+        
+        timer?.cancel()
+        timer = object : CountDownTimer(totalDuration, 1000L) {
+            override fun onTick(millisUntilFinished: Long) {
+                val currentTime = System.currentTimeMillis()
+                val timeUntilTestStart = testStartTime - currentTime
+                
+                val f: NumberFormat = DecimalFormat("00")
+                val hours = millisUntilFinished / 3600000
+                val min = millisUntilFinished / 60000 % 60
+                val sec = millisUntilFinished / 1000 % 60
+                
+                if (hours > 0) {
+                    binding.timerTv.text = binding.root.context.getString(
+                        R.string.hour_min_sec,
+                        f.format(hours),
+                        f.format(min),
+                        f.format(sec)
+                    )
+                } else {
+                    binding.timerTv.text = binding.root.context.getString(
+                        R.string.min_sec,
+                        f.format(min),
+                        f.format(sec)
+                    )
+                }
+                
+                // Update progress
+                val progress = ((totalDuration - millisUntilFinished) * 100 / totalDuration).toInt()
+                binding.progressBar.progress = progress
+            }
+
+            override fun onFinish() {
+                binding.progressBar.visibility = View.GONE
+                binding.timerTv.visibility = View.GONE
+                startTest()
+            }
+        }
+        timer?.start()
+    }
+
+    private fun setupVideo() {
+        val testData = list[0]
+        val videoUrl = testData.liveStreamingLink ?: ""
+        
+        if (videoUrl.isNotEmpty()) {
+            binding.videoView.visibility = View.VISIBLE
+            binding.progressBar.visibility = View.GONE
+            binding.timerTv.visibility = View.GONE
+            
+            val mediaItem = MediaItem.fromUri(videoUrl)
+            simpleExoPlayer?.setMediaItem(mediaItem)
+            simpleExoPlayer?.prepare()
+            simpleExoPlayer?.play()
+        } else {
+            // No video URL, start countdown for test start time + 2 minutes
+            val startMillis = CommonUtil.epochSecondsToMillis(testData.testData?.conteststartTime)
+            val currentMillis = System.currentTimeMillis()
+            val timeUntilStart = startMillis - currentMillis
+            val bufferTime = 2 * 60 * 1000L // 2 minutes
+            val totalTimerDuration = timeUntilStart + bufferTime
+            startFullDurationTimer(totalTimerDuration, startMillis)
+        }
+    }
+
+    private fun startTenSecondTimer(duration: Long) {
+        binding.progressBar.visibility = View.VISIBLE
+        binding.timerTv.visibility = View.VISIBLE
+        binding.videoView.visibility = View.GONE
+        simpleExoPlayer?.stop()
+        
+        timer?.cancel()
+        timer = object : CountDownTimer(duration, 1000L) {
+            override fun onTick(millisUntilFinished: Long) {
+                val sec = millisUntilFinished / 1000
+                binding.timerTv.text = "$sec sec"
+                
+                // Update progress
+                val progress = ((duration - millisUntilFinished) * 100 / duration).toInt()
+                binding.progressBar.progress = progress
+            }
+
+            override fun onFinish() {
+                binding.progressBar.visibility = View.GONE
+                binding.timerTv.visibility = View.GONE
+                startTest()
+            }
+        }
+        timer?.start()
+    }
+
+    private fun startTest() {
+        if (isPracticeTest) {
+            startActivity(Intent(this, QuizActivity::class.java)
+                .putExtra("id", testId)
+                .putExtra("endTest", ""))
+        } else {
+            startActivity(Intent(this, QuizMoneyActivity::class.java)
+                .putExtra("contestId", contestId)
+                .putExtra("testId", testId))
+        }
+        finish()
+    }
+
+    class InstructionsAdapter : BaseAdapter<Any>() {
+        inner class InstructionViewHolder(val binding: ItemInstructionsBinding) :
+            RecyclerView.ViewHolder(binding.root)
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            return InstructionViewHolder(
+                ItemInstructionsBinding.inflate(
+                    LayoutInflater.from(parent.context),
+                    parent,
+                    false
+                )
+            )
+        }
+
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            (holder as InstructionViewHolder).apply {
+                val item = get(absoluteAdapterPosition)
+                val htmlAsString = when (item) {
+                    is DetailPracticeTestRes.Data.Result -> item.testData?.instructions ?: ""
+                    is DetailsQuestionList.Data.Result -> item.testData?.instructions ?: ""
+                    else -> ""
+                }
+                val htmlAsSpanned = Html.fromHtml(htmlAsString)
+                binding.tvInstruction.text = htmlAsSpanned
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Update wallet amount in case it changed
+        val walletAmount = App.app.prefManager.wallect_amt
+        binding.tvWallet.text = "₹ $walletAmount"
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        timer?.cancel()
+        timer = null
+        simpleExoPlayer?.release()
+        simpleExoPlayer = null
+        scheduledRunnable?.let { handler.removeCallbacks(it) }
+    }
+}

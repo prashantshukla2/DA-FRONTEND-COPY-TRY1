@@ -20,7 +20,7 @@ data class ResultsPracticeRes(
             var noOfAttempts: Int?,
             var praticeTestId: String?,
             var totalIncorrect: Int?,
-            var totalcorrectAnswers: Int?,
+            var totalCorrectAnswers: Int?,
             var updatedAt: String?,
             var userId: String?
         ) {

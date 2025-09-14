@@ -2,14 +2,13 @@ package com.dream.dream_ias.util
 
 object Constants {
 
-    //    const val BASE_URL = "http://3.141.119.175:3200/api/"
+    //    const val BASE_URL = "http://65.0.2.208:3400/api/"
 
     //Zoom.One base Url for kyc documents Check
     const val ZOOM_ONE_BASE_URL = "https://live.zoop.one/api/v1/"
     const val ZOOM_ONE_PAN_VERIFY = "in/identity/pan/lite"
     const val ZOOM_ONE_BANK_ACCOUNT_VERIFY = "in/financial/bav/advance"
 
-//    const val BASE_URL = "http://3.141.119.175:3200/api/"
 //    const val BASE_URL = "https://dreamaspirantbackend.onrender.com/api/"
     const val RAZOR_BASE_URL = "https://api.razorpay.com/v1/"
     const val PREF_NAME = "app_data"
@@ -29,6 +28,7 @@ object Constants {
     const val ADD_AMOUNT = "user/wallet/add-amount"
     const val CHECK_ACCOUNT = "user/check_account"
     const val AMOUNT = "user/wallet/amount"
+    const val WALLET_BY_CATEGORY = "user/wallet/walletByCategory"
     const val DETAILS = "user/contest/detail"
     const val CHILD_LEADER_BOARD = "user/contest/leaderboard-list"
     const val CONTEST_RESULTS_SET = "user/contest/result"

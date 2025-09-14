@@ -110,90 +110,58 @@
             style="@style/normaltxt_10sp_Medium"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="8dp"
             android:background="@color/colorVariantHighlight"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="horizontal"
-            android:padding="10dp"
+            android:padding="6dp"
+            android:minHeight="32dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvSpotCount">
 
             <TextView
                 android:id="@+id/tvBottomPrice"
-                style="@style/normaltxt_11sp_Regular"
-                android:layout_width="wrap_content"
+                style="@style/normaltxt_10sp_Regular"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
                 android:layout_weight="1"
                 android:layout_gravity="center"
                 android:drawableStart="@drawable/trophy"
-                android:drawablePadding="4dp"
+                android:drawablePadding="1dp"
                 android:drawableTint="#00527D"
-                android:gravity="top"
+                android:gravity="center"
                 android:text="₹1000"
                 android:textColor="#00527D" />
 
             <TextView
-                android:id="@+id/tvBottomQuestion"
-                style="@style/normaltxt_11sp_Regular"
-                android:layout_width="wrap_content"
+                android:id="@+id/tvDreamCandidatePrize"
+                style="@style/normaltxt_10sp_Regular"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:drawablePadding="4dp"
                 android:layout_weight="1"
                 android:layout_gravity="center"
+                android:drawableStart="@drawable/trophy"
+                android:drawablePadding="1dp"
                 android:drawableTint="#00527D"
-                android:gravity="top"
-                android:text="30 Questions"
+                android:gravity="center"
+                android:text="₹500"
                 android:textColor="#00527D"
-                app:drawableStartCompat="@drawable/question_mark" />
+                android:visibility="gone" />
 
-
-            <TextView
-                android:id="@+id/tvBottomTime"
-                style="@style/normaltxt_11sp_Regular"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:drawablePadding="4dp"
-                android:layout_weight="1"
-                android:layout_gravity="center"
-                android:drawableTint="#00527D"
-                android:gravity="top"
-                android:text="10 Mins"
-                android:textColor="#00527D"
-                app:drawableStartCompat="@drawable/clock" />
-
-<!--
-            <TextView
-                android:id="@+id/tvWinPercentage"
-                style="@style/normaltxt_11sp_Regular"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:drawablePadding="4dp"
-                android:drawableTint="#00527D"
-                android:gravity="top"
-                android:text="60%"
-                android:textColor="#00527D"
-                app:drawableStartCompat="@drawable/trophy_ranking" />
--->
             <TextView
                 android:id="@+id/tv_info"
-                style="@style/normaltxt_11sp_Regular"
-                android:layout_width="wrap_content"
+                style="@style/normaltxt_10sp_Regular"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:drawablePadding="4dp"
                 android:layout_weight="1"
                 android:layout_gravity="center"
+                android:drawablePadding="1dp"
                 android:drawableTint="#00527D"
-                android:gravity="top"
+                android:gravity="center"
                 android:text="info"
                 android:textColor="@color/dark_blue"
                 app:drawableStartCompat="@drawable/ic_information" />
-
 
         </LinearLayout>
 

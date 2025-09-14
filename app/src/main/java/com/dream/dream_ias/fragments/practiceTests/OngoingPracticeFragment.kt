@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.HomeActivity
 import com.dream.dream_ias.activity.testInfo.PracticeInstructionActivity
+import com.dream.dream_ias.activity.testInfo.UnifiedTestActivity
 import com.dream.dream_ias.adapter.BaseAdapter
 import com.dream.dream_ias.apiResponse.practiceTest.OngoingPracticeTestRes
 import com.dream.dream_ias.databinding.FragmentOngoingTestBinding
@@ -183,8 +184,9 @@ class OngoingPracticeFragment : BaseFragment<FragmentOngoingTestBinding>() {
                     it.context.startActivity(
                         Intent(
                             it.context,
-                            PracticeInstructionActivity::class.java
-                        ).putExtra("id", get(absoluteAdapterPosition)._id)
+                            UnifiedTestActivity::class.java
+                        ).putExtra("testId", get(absoluteAdapterPosition)._id)
+                        .putExtra("isPracticeTest", true)
                         .putExtra("endTest", get(absoluteAdapterPosition).testData?.endTest ?: "")
                     )
                 }

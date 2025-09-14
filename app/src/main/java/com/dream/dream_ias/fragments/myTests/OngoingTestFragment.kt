@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.ContestsListActivity
 import com.dream.dream_ias.activity.testInfo.InstructionActivity
+import com.dream.dream_ias.activity.testInfo.UnifiedTestActivity
 import com.dream.dream_ias.adapter.BaseAdapter
 import com.dream.dream_ias.apiResponse.MyTestMainFragListRes
 import com.dream.dream_ias.databinding.FragmentOngoingTestBinding
@@ -177,12 +178,13 @@ class OngoingTestFragment : BaseFragment<FragmentOngoingTestBinding>() {
 
                         it.context.startActivity(
                             Intent(
-                                it.context, InstructionActivity::class.java
-                            ).putExtra("finalTime", get(absoluteAdapterPosition).finalTime ?: "").putExtra(
-                                "videoTime",
-                                get(absoluteAdapterPosition).contestData?.liveStreamingTime ?: ""
-                            ).putExtra("videoAvailabe" , get(absoluteAdapterPosition).contestData?.liveStreaming?:"")
-                                .putExtra("contestId" , get(absoluteAdapterPosition).contestId)
+                                it.context, UnifiedTestActivity::class.java
+                            ).putExtra("contestId", get(absoluteAdapterPosition).contestId)
+                                .putExtra("testId", get(absoluteAdapterPosition).testId)
+                                .putExtra("isPracticeTest", false)
+                                .putExtra("finalTime", get(absoluteAdapterPosition).finalTime ?: "")
+                                .putExtra("videoTime", get(absoluteAdapterPosition).contestData?.liveStreamingTime ?: "")
+                                .putExtra("videoAvailabe", get(absoluteAdapterPosition).contestData?.liveStreaming ?: "")
                         )
                         println("========${get(absoluteAdapterPosition).contestId ?: ""}")
                         App.app.prefManager.contestId = get(absoluteAdapterPosition).contestId ?: ""
