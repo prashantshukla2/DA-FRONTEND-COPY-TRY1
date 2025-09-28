@@ -171,20 +171,35 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             val noOfAttempts = it.value.data?.get(0)?.noOfAttempts ?: 0
                             val calculatedUnattempted = totalAnswers - noOfAttempts
                             val totalUnattemptedFromAPI = it.value.data?.get(0)?.totalUnattempted
-                            
-                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "=== TOTAL UNATTEMPTED CALCULATION DEBUG ===")
+
+                            Log.d(
+                                "TOTAL_UNATTEMPTED_CALCULATION",
+                                "=== TOTAL UNATTEMPTED CALCULATION DEBUG ==="
+                            )
                             Log.d("TOTAL_UNATTEMPTED_CALCULATION", "Total answers: $totalAnswers")
                             Log.d("TOTAL_UNATTEMPTED_CALCULATION", "noOfAttempts: $noOfAttempts")
-                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "Calculated unattempted: $calculatedUnattempted")
-                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "totalUnattempted from API: $totalUnattemptedFromAPI")
-                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "Do they match? ${calculatedUnattempted == totalUnattemptedFromAPI}")
-                            Log.d("TOTAL_UNATTEMPTED_CALCULATION", "=== TOTAL UNATTEMPTED CALCULATION DEBUG END ===")
-                            
+                            Log.d(
+                                "TOTAL_UNATTEMPTED_CALCULATION",
+                                "Calculated unattempted: $calculatedUnattempted"
+                            )
+                            Log.d(
+                                "TOTAL_UNATTEMPTED_CALCULATION",
+                                "totalUnattempted from API: $totalUnattemptedFromAPI"
+                            )
+                            Log.d(
+                                "TOTAL_UNATTEMPTED_CALCULATION",
+                                "Do they match? ${calculatedUnattempted == totalUnattemptedFromAPI}"
+                            )
+                            Log.d(
+                                "TOTAL_UNATTEMPTED_CALCULATION",
+                                "=== TOTAL UNATTEMPTED CALCULATION DEBUG END ==="
+                            )
+
                             binding.rcy.adapter = ResultsAdapter(
                                 this, prepareList(
-                                                                    it.value.data?.get(0)?.totalCorrectAnswers ?: 0.also {
-                                    Log.d("RESULTS_DEBUG", "ResultsAdapter correctAnswers: $it")
-                                },
+                                    it.value.data?.get(0)?.totalCorrectAnswers ?: 0.also {
+                                        Log.d("RESULTS_DEBUG", "ResultsAdapter correctAnswers: $it")
+                                    },
                                     it.value.data?.get(0)?.totalIncorrect ?: 0,
                                     totalUnattemptedFromAPI ?: 0,
                                     it.value.data?.get(0)?.answers?.size ?: 0,
@@ -305,15 +320,27 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                         Log.d("RESULTS_DEBUG", "API Response Message: ${it.value?.message}")
                         Log.d("RESULTS_DEBUG", "Data array size: ${it.value?.data?.size}")
                         Log.d("RESULTS_DEBUG", "First data object: ${it.value?.data?.get(0)}")
-                        Log.d("RESULTS_DEBUG", "totalcorrectAnswers: ${it.value?.data?.get(0)?.totalCorrectAnswers}")
-                        Log.d("RESULTS_DEBUG", "totalcorrectAnswers type: ${it.value?.data?.get(0)?.totalCorrectAnswers?.javaClass}")
-                        Log.d("RESULTS_DEBUG", "totalIncorrect: ${it.value?.data?.get(0)?.totalIncorrect}")
+                        Log.d(
+                            "RESULTS_DEBUG",
+                            "totalcorrectAnswers: ${it.value?.data?.get(0)?.totalCorrectAnswers}"
+                        )
+                        Log.d(
+                            "RESULTS_DEBUG",
+                            "totalcorrectAnswers type: ${it.value?.data?.get(0)?.totalCorrectAnswers?.javaClass}"
+                        )
+                        Log.d(
+                            "RESULTS_DEBUG",
+                            "totalIncorrect: ${it.value?.data?.get(0)?.totalIncorrect}"
+                        )
                         Log.d("RESULTS_DEBUG", "totalScore: ${it.value?.data?.get(0)?.totalScore}")
                         Log.d("RESULTS_DEBUG", "ranking: ${it.value?.data?.get(0)?.ranking}")
                         Log.d("RESULTS_DEBUG", "=== RESULTS DEBUG END ===")
                         val correctAnswersValue = it.value?.data?.get(0)?.totalCorrectAnswers ?: 0
                         val correctAnswersText = "$correctAnswersValue questions"
-                        Log.d("RESULTS_DEBUG", "Setting correctQuestionsTv text to: '$correctAnswersText'")
+                        Log.d(
+                            "RESULTS_DEBUG",
+                            "Setting correctQuestionsTv text to: '$correctAnswersText'"
+                        )
                         binding.correctQuestionsTv.text = correctAnswersText
                         binding.wrongQuestionsTv.text =
                             (it.value?.data?.get(0)?.totalIncorrect?.toString()
@@ -321,13 +348,25 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                         // Add comprehensive logging for totalUnattempted
                         val totalUnattemptedValue = it.value?.data?.get(0)?.totalUnattempted
                         Log.d("TOTAL_UNATTEMPTED_DEBUG", "=== TOTAL UNATTEMPTED DEBUG START ===")
-                        Log.d("TOTAL_UNATTEMPTED_DEBUG", "Raw totalUnattempted value: $totalUnattemptedValue")
-                        Log.d("TOTAL_UNATTEMPTED_DEBUG", "totalUnattempted type: ${totalUnattemptedValue?.javaClass}")
-                        Log.d("TOTAL_UNATTEMPTED_DEBUG", "totalUnattempted is null: ${totalUnattemptedValue == null}")
-                        Log.d("TOTAL_UNATTEMPTED_DEBUG", "Full contest result object: ${it.value?.data?.get(0)}")
+                        Log.d(
+                            "TOTAL_UNATTEMPTED_DEBUG",
+                            "Raw totalUnattempted value: $totalUnattemptedValue"
+                        )
+                        Log.d(
+                            "TOTAL_UNATTEMPTED_DEBUG",
+                            "totalUnattempted type: ${totalUnattemptedValue?.javaClass}"
+                        )
+                        Log.d(
+                            "TOTAL_UNATTEMPTED_DEBUG",
+                            "totalUnattempted is null: ${totalUnattemptedValue == null}"
+                        )
+                        Log.d(
+                            "TOTAL_UNATTEMPTED_DEBUG",
+                            "Full contest result object: ${it.value?.data?.get(0)}"
+                        )
                         Log.d("TOTAL_UNATTEMPTED_DEBUG", "API Response: ${it.value}")
                         Log.d("TOTAL_UNATTEMPTED_DEBUG", "=== TOTAL UNATTEMPTED DEBUG END ===")
-                        
+
                         binding.unattemptQuestionsTv.text =
                             (totalUnattemptedValue?.toString() ?: "0") + " questions"
                         binding.completionQuestionsTv.text =
@@ -396,7 +435,12 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             // The overall performance will be updated when individual contest results are loaded
                             hasWonAnyContest = false
                             updateOverallPerformanceCard(hasWonAnyContest, 0.0)
-                            
+
+                            App.app.prefManager.pdfSolution =
+                                contests?.get(0)?.solutionData?.solution?.pdf ?: ""
+                            App.app.prefManager.linkVideoSolution =
+                                contests?.get(0)?.solutionData?.solution?.link ?: ""
+
                             Log.d("API_DEBUG", "=== ResultsActivity: Contest list received ===")
                             Log.d("API_DEBUG", "Number of contests: ${contests.size}")
                             contests.forEachIndexed { index, contest ->
@@ -454,10 +498,10 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                         listPracticeAnswer.clear()
                         listPracticeAnswer.addAll(it.value.data?.result?.get(0)?.answers!!)
                         println("=======${it.value.data?.result!!}")
-//                        App.app.prefManager.pdfSolution =
-//                            it.value.data?.result?.get(0)?.solutionData?.solution?.pdf ?: ""
-//                        App.app.prefManager.linkVideoSolution =
-//                            it.value.data?.result?.get(0)?.solutionData?.solution?.link ?: ""
+                        App.app.prefManager.pdfSolution =
+                            it.value.data?.result?.get(0)?.solutionData?.solution?.pdf ?: ""
+                        App.app.prefManager.linkVideoSolution =
+                            it.value.data?.result?.get(0)?.solutionData?.solution?.link ?: ""
 //                        binding.rcy.layoutManager = GridLayoutManager(this, 2)
 //                        binding.rcy.adapter = ResultsAdapter(
 //                            this, prepareList(
@@ -481,17 +525,30 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             (it.value?.data?.result!!.get(0)?.totalIncorrect?.toString()
                                 ?: "0") + " questions"
                         // Calculate unattempted questions for practice test
-                        val practiceTotalAnswers = it.value?.data?.result?.get(0)?.answers?.size ?: 0
+                        val practiceTotalAnswers =
+                            it.value?.data?.result?.get(0)?.answers?.size ?: 0
                         val practiceNoOfAttempts = it.value?.data?.result?.get(0)?.noOfAttempts ?: 0
                         val practiceUnattempted = practiceTotalAnswers - practiceNoOfAttempts
-                        
+
                         Log.d("PRACTICE_UNATTEMPTS_DEBUG", "=== PRACTICE UNATTEMPTS DEBUG ===")
-                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "Practice total answers: $practiceTotalAnswers")
-                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "Practice noOfAttempts: $practiceNoOfAttempts")
-                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "Practice calculated unattempted: $practiceUnattempted")
-                        Log.d("PRACTICE_UNATTEMPTS_DEBUG", "Practice result data: ${it.value?.data?.result?.get(0)}")
+                        Log.d(
+                            "PRACTICE_UNATTEMPTS_DEBUG",
+                            "Practice total answers: $practiceTotalAnswers"
+                        )
+                        Log.d(
+                            "PRACTICE_UNATTEMPTS_DEBUG",
+                            "Practice noOfAttempts: $practiceNoOfAttempts"
+                        )
+                        Log.d(
+                            "PRACTICE_UNATTEMPTS_DEBUG",
+                            "Practice calculated unattempted: $practiceUnattempted"
+                        )
+                        Log.d(
+                            "PRACTICE_UNATTEMPTS_DEBUG",
+                            "Practice result data: ${it.value?.data?.result?.get(0)}"
+                        )
                         Log.d("PRACTICE_UNATTEMPTS_DEBUG", "=== PRACTICE UNATTEMPTS DEBUG END ===")
-                        
+
                         binding.unattemptQuestionsTv.text =
                             "$practiceUnattempted questions"
                         binding.completionQuestionsTv.text =
@@ -573,7 +630,10 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         Log.d("API_DEBUG", "First test contestId: ${tests[0].contestId}")
         Log.d("API_DEBUG", "First test testId: ${tests[0].testId}")
         Log.d("API_DEBUG", "Tests array size: ${tests.size}")
-        Log.d("API_DEBUG", "Tests array: ${tests.map { "testId: ${it.testId}, contestId: ${it.contestId}" }}")
+        Log.d(
+            "API_DEBUG",
+            "Tests array: ${tests.map { "testId: ${it.testId}, contestId: ${it.contestId}" }}"
+        )
 //        viewModel._getMyContestCompletedResult(token, tests[0].contestId)
         startPolling(token, tests[0].contestId, testId)
         binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -586,12 +646,15 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                 val selectedContestId = selectedContest.contestId
                 val selectedTestId = testId
                 val token = App.app.prefManager.loginData?.jwtToken.toString()
-                
+
                 Log.d("API_DEBUG", "Selected index: $selectedIndex")
                 Log.d("API_DEBUG", "Selected contest contestId: $selectedContestId")
                 Log.d("API_DEBUG", "Selected contest testId: $selectedTestId")
                 Log.d("API_DEBUG", "Tests array size: ${tests.size}")
-                Log.d("API_DEBUG", "Tests array: ${tests.map { "testId: ${it.testId}, contestId: ${it.contestId}" }}")
+                Log.d(
+                    "API_DEBUG",
+                    "Tests array: ${tests.map { "testId: ${it.testId}, contestId: ${it.contestId}" }}"
+                )
 
                 // Call API with selected contestId and testId
 //                viewModel._getMyContestCompletedResult(token, selectedTestId)
@@ -614,7 +677,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         Log.d("API_DEBUG", "  - TestId is empty: ${testId.isEmpty()}")
         Log.d("API_DEBUG", "  - ContestId is null: ${contestId == "null"}")
         Log.d("API_DEBUG", "  - TestId is null: ${testId == "null"}")
-        
+
         if (isPollingScheduled) return
 
         reviewingYourResult(false) // Show the dialog when polling starts

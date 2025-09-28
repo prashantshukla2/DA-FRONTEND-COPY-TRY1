@@ -267,7 +267,10 @@ data class DetailsQuestionList(
                var teststartTime: String?,
                var testsubTitle: String?,
                var totalMarks: Int?,
-               var updatedAt: String?
+               var updatedAt: String?,
+               var liveStreaming: String?,
+               var liveStreamingLink: String?,
+               var liveStreamingTime: String?,
            ) {
                data class ConfigureGuide(
                    var _id: String?,
