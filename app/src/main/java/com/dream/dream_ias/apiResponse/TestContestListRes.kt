@@ -25,7 +25,7 @@ data class TestContestListRes(
             var cutofMarks: Int?,
             var dreamCandidateAmount: Int?,
             var dreamCandidatePrizeAmount : String?,
-            val cutoffMarks: List<CutoffMark>,
+            var cutoffMarks: List<CutoffMark>?,
             var entryFee: EntryFee?,
             var examCategory: String?,
             var examId: String?,
@@ -40,8 +40,16 @@ data class TestContestListRes(
             var prizeType: String?,
             var quesPaperId: String?,
             var rangeAmount: ArrayList<RangeAmount>?,
+            var prizeRanges: ArrayList<PrizeRange>?,
             var repeatContestDaily: String?,
             var spots: Spots?,
+            var studentEntrySpotsNo: Int?,
+            var hasUserEntered: Boolean?,
+            var conteststartTimeEpoch: Long?,
+            var totalPrizeAmount: Int?,
+            var isCancelled: Boolean?,
+            var includeDreamCandidate: Boolean?,
+            var mixedCrossCutoff: Any?,
             var testDuration: String?,
             var testId: String?,
             var testStartTime: Int?,
@@ -54,10 +62,7 @@ data class TestContestListRes(
             var duration: String?,
             var updatedAt: String?,
             var testData :TestData,
-            var studentEntrySpotsNo: Int?,
-            var hasUserEntered: Boolean,
-            var SumofAlltotalPrizeAmount: Int?,
-            val prizeRanges: List<PrizeRange>
+            var SumofAlltotalPrizeAmount: Int?
 
         ):java.io.Serializable {
             data class Guide(
@@ -104,8 +109,8 @@ data class TestContestListRes(
             ):java.io.Serializable
 
             data class CutoffMark(
-                val CutoffMarks: Int,
-                val prizeAmount: Int,
+                val CutoffMarks: Int?,
+                val prizeAmount: Int?,
                 val _id: String
             ):java.io.Serializable
 

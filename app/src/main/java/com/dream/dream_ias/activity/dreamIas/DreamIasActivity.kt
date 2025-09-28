@@ -209,7 +209,7 @@ class DreamIasActivity : BaseActivity<ActivityDreamIasBinding>(), PaymentResultL
                 }
                 is Resource.Success -> {
                     Loaders.hide()
-                    if (it.value?.status == Constants.SUCCESS) {
+                    if (it.value?.status == 200) {
                         // Use WalletManager data for consistent display
                         val totalAmount = WalletManager.getCurrentWalletAmount() + WalletManager.getCurrentWinningAmount()
                         Log.e(TAG, "observer: totalmpount"+totalAmount )

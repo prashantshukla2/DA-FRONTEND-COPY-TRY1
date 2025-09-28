@@ -91,8 +91,16 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             /////fetch Data
             binding.tvTitle.text = list!!.testTitle ?: ""
             binding.tvTittle.text = list!!.testTitle ?: ""
-            // Total prize should display the summed total
-            val totalAmount = list?.SumofAlltotalPrizeAmount ?: list?.prizeAmount?.toIntOrNull() ?: 0
+            // Total prize should display based on contest type for consistency
+            val totalAmount = if (list?.prizeType == "dreamcandidate") {
+                // Dream Contest: Use prizeAmount (Regular Prize Amount) which shows 11 in logs
+                val prizeAmount = list?.prizeAmount?.toIntOrNull() ?: 0
+                Log.d("DreamAspirantDebug", "Dream Contest Amount - prizeAmount: $prizeAmount")
+                prizeAmount
+            } else {
+                // Other contests: Show total prize pool
+                list?.SumofAlltotalPrizeAmount ?: list?.prizeAmount?.toIntOrNull() ?: 0
+            }
             amount = totalAmount
             binding.tvTotalAmount.text = "₹ $totalAmount"
             
@@ -121,27 +129,28 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             
             if (list?.prizeType?.equals("crosscutOff") == true) {
                 if (isDreamAspirantContest && list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
-                    binding.tvbottomPrice.text =
+                    binding.tvBottomPrice.text =
                         "₹${list?.dreamCandidatePrizeAmount ?: 0}"
                 } else {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.crosscutOff?.get(0)?.prizeAmount ?: 0}"
+                    binding.tvBottomPrice.text =
+                        "₹${list?.cutoffMarks?.get(0)?.prizeAmount ?: 0}"
                 }
             } else if (list?.prizeType?.equals("dreamcandidate") == true) {
-                if (isDreamAspirantContest && list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.dreamCandidatePrizeAmount ?: 0}"
-                } else {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.prizeAmount ?: 0}"
-                }
+                // Dream Contest: Use prizeAmount (Regular Prize Amount) which shows 11 in logs
+                val prizeAmount = list?.prizeAmount?.toIntOrNull() ?: 0
+                binding.tvBottomPrice.text = "₹$prizeAmount"
+                Log.d("DreamAspirantDebug", "Footer Amount - prizeAmount: $prizeAmount")
             } else {
                 if (isDreamAspirantContest && list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
-                    binding.tvbottomPrice.text =
+                    binding.tvBottomPrice.text =
                         "₹${list?.dreamCandidatePrizeAmount ?: 0}"
                 } else {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.rangeAmount?.get(0)?.amount ?: 0}"
+                    // Try rangeAmount first, then prizeRanges as fallback
+                    val rangeAmount = list?.rangeAmount?.get(0)?.amount ?: 0
+                    val prizeRangeAmount = list?.prizeRanges?.get(0)?.prizeAmount ?: 0
+                    val finalAmount = if (rangeAmount > 0) rangeAmount else prizeRangeAmount
+                    binding.tvBottomPrice.text = "₹$finalAmount"
+                    Log.d("DreamAspirantDebug", "Default Footer - rangeAmount: $rangeAmount, prizeRangeAmount: $prizeRangeAmount, final: $finalAmount")
                 }
             }
 
@@ -151,9 +160,11 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             Log.d("DreamAspirantDebug", "Should show dream prize: $shouldShowDreamPrize")
             
             if (shouldShowDreamPrize) {
+                // Show Dream Aspirant Prize using prizeAmount (Regular Prize Amount) which shows 11 in logs
+                val prizeAmount = list?.prizeAmount?.toIntOrNull() ?: 0
                 binding.tvDreamAspirantPrize.visibility = View.VISIBLE
-                binding.tvDreamAspirantPrize.text = "₹${list?.dreamCandidatePrizeAmount}"
-                Log.d("DreamAspirantDebug", "✅ SHOWING Dream Aspirant Prize: ₹${list?.dreamCandidatePrizeAmount}")
+                binding.tvDreamAspirantPrize.text = "₹$prizeAmount"
+                Log.d("DreamAspirantDebug", "✅ SHOWING Dream Aspirant Prize: ₹$prizeAmount")
             } else {
                 binding.tvDreamAspirantPrize.visibility = View.GONE
                 Log.d("DreamAspirantDebug", "❌ HIDING Dream Aspirant Prize")
@@ -278,7 +289,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                 is Resource.Success -> {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
-                        Toast.makeText(this, it.value.message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, it.value?.message, Toast.LENGTH_SHORT).show()
 
                         // println("Start time in milliseconds: ${list?.testStartTime}")
 
@@ -409,7 +420,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                     // Don't show loader for wallet updates
                 }
                 is Resource.Success -> {
-                    if (it.value?.status == Constants.SUCCESS) {
+                    if (it.value?.status == 200) {
                         // Update wallet display
                         val totalAmount = WalletManager.getCurrentWalletAmount() + WalletManager.getCurrentWinningAmount()
                         binding.tvWallet.text = "₹ $totalAmount"
@@ -592,13 +603,12 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
     private fun showInsufficientFundsDialog() {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setContentView(R.layout.video_timer_hide_popup)
+        dialog.setContentView(R.layout.dialog_test_time_completed)
         dialog.window!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         dialog.setCanceledOnTouchOutside(true)
         
         // Update the dialog content for insufficient funds message
         val tvLiveStream = dialog.findViewById<TextView>(R.id.tvLiveStream)
-        val tvLiveStream1 = dialog.findViewById<TextView>(R.id.tvLiveStream1)
         val textView17 = dialog.findViewById<TextView>(R.id.textView17)
         val contestNameTv = dialog.findViewById<TextView>(R.id.contestNameTv)
         val crossImg = dialog.findViewById<ImageView>(R.id.imageView22)
@@ -614,7 +624,6 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
         textView17.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_light))
         contestNameTv.text = list?.testTitle ?: "Contest"
         tvLiveStream.text = "You need ₹$requiredAmount to join this contest.\nYour current balance is ₹$currentAmount."
-        tvLiveStream1.visibility = View.GONE
         
         // Set up close button
         crossImg.setOnClickListener {
@@ -658,13 +667,12 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
     private fun showTestTimeCompletedDialog() {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setContentView(R.layout.video_timer_hide_popup)
+        dialog.setContentView(R.layout.dialog_test_time_completed)
         dialog.window!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         dialog.setCanceledOnTouchOutside(true)
         
         // Update the dialog content for test time completed message
         val tvLiveStream = dialog.findViewById<TextView>(R.id.tvLiveStream)
-        val tvLiveStream1 = dialog.findViewById<TextView>(R.id.tvLiveStream1)
         val textView17 = dialog.findViewById<TextView>(R.id.textView17)
         val contestNameTv = dialog.findViewById<TextView>(R.id.contestNameTv)
         val crossImg = dialog.findViewById<ImageView>(R.id.imageView22)
@@ -674,7 +682,6 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
         textView17.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_light))
         contestNameTv.text = list?.testTitle ?: "Contest"
         tvLiveStream.text = "You cannot join this contest as the test has already started."
-        tvLiveStream1.visibility = View.GONE
         
         // Set up close button
         crossImg.setOnClickListener {

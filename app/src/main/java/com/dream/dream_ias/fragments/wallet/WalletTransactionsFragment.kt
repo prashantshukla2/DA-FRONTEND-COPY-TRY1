@@ -10,6 +10,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.dream.dream_ias.adapter.WalletAdapter
 import com.dream.dream_ias.apiResponse.GetAmountRes
+import com.dream.dream_ias.apiResponse.WalletCategoryRes
 import com.dream.dream_ias.databinding.FragmentWalletTransactionsBinding
 import com.dream.dream_ias.fragments.BaseFragment
 import com.dream.dream_ias.util.App
@@ -22,7 +23,7 @@ class WalletTransactionsFragment : BaseFragment<FragmentWalletTransactionsBindin
     
     private lateinit var adapter: WalletAdapter
     private var transactionType: String = "all"
-    private var allTransactions: List<GetAmountRes.DataX> = emptyList()
+    private var allTransactions: List<WalletCategoryRes.TransactionItem> = emptyList()
     private val viewModel: AuthViewModel by viewModels()
     
     override fun getLayout(): FragmentWalletTransactionsBinding {
@@ -61,7 +62,7 @@ class WalletTransactionsFragment : BaseFragment<FragmentWalletTransactionsBindin
     
     private fun initView() {
         binding.rcy.layoutManager = LinearLayoutManager(requireContext())
-        adapter = WalletAdapter(requireContext())
+        adapter = WalletAdapter(requireContext(), transactionType)
         binding.rcy.adapter = adapter
         
         // Hide RecyclerView initially
@@ -72,21 +73,28 @@ class WalletTransactionsFragment : BaseFragment<FragmentWalletTransactionsBindin
         viewModel._getWalletByCategoryLiveData.observe(viewLifecycleOwner) {
             when (it) {
                 is Resource.Loading -> {
+                    Log.d("WalletTransactions", "Loading transactions for $transactionType")
                     // Hide RecyclerView while loading
                     binding.rcy.visibility = View.GONE
                 }
                 is Resource.Success -> {
-                    if (it.value?.status == Constants.SUCCESS) {
-                        allTransactions = it.value.data.data ?: emptyList()
+                    Log.d("WalletTransactions", "API Success for $transactionType: ${it.value?.success}")
+                    if (it.value?.success == true) {
+                        allTransactions = it.value.data.transactions ?: emptyList()
+                        Log.d("WalletTransactions", "Received ${allTransactions.size} transactions for $transactionType")
                         updateTransactions()
+                    } else {
+                        Log.d("WalletTransactions", "API returned success=false: ${it.value?.message}")
+                        binding.rcy.visibility = View.GONE
                     }
-                    // No else case - just don't show anything if API fails
                 }
                 is Resource.Failure -> {
+                    Log.e("WalletTransactions", "API Failure for $transactionType: ${it.throwable?.message}")
                     // API call failed - just hide RecyclerView
                     binding.rcy.visibility = View.GONE
                 }
                 else -> {
+                    Log.d("WalletTransactions", "Unknown state for $transactionType")
                     // Unknown state - just hide RecyclerView
                     binding.rcy.visibility = View.GONE
                 }
@@ -114,7 +122,7 @@ class WalletTransactionsFragment : BaseFragment<FragmentWalletTransactionsBindin
     }
     
     // Legacy method - no longer needed as API filters by category
-    fun updateTransactions(transactions: List<GetAmountRes.DataX>) {
+    fun updateTransactions(transactions: List<WalletCategoryRes.TransactionItem>) {
         allTransactions = transactions
         updateTransactions()
     }

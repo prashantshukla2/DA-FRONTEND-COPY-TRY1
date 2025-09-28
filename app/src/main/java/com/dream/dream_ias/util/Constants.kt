@@ -10,7 +10,7 @@ object Constants {
     const val ZOOM_ONE_BANK_ACCOUNT_VERIFY = "in/financial/bav/advance"
 
 //    const val BASE_URL = "https://dreamaspirantbackend.onrender.com/api/"
-    const val BASE_URL = "http://65.0.2.208:3400/api/"
+    const val BASE_URL = "https://dreamaspirantbackend.onrender.com/api/"
     const val RAZOR_BASE_URL = "https://api.razorpay.com/v1/"
     const val PREF_NAME = "app_data"
     const val LOGIN = "user/login"

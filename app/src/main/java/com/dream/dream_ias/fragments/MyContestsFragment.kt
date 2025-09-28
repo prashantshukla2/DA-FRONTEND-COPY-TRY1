@@ -31,6 +31,8 @@ import com.dream.dream_ias.util.App
 import java.text.DecimalFormat
 import java.text.NumberFormat
 
+
+
 class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
     // No need for request code - using ViewModel communication instead
 
@@ -157,9 +159,16 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
                         availableContestList = it.value.data?.result ?: ArrayList()
+                        
+                        // Set the total SumofAlltotalPrizeAmount from Data level to each contest
+                        val totalPrizeAmount = it.value.data?.SumofAlltotalPrizeAmount
+                        availableContestList?.forEach { contest ->
+                            contest.SumofAlltotalPrizeAmount = totalPrizeAmount?.toInt()
+                        }
+                        
                         Log.d(
                             "CountdownTimer",
-                            "Available contests updated: ${availableContestList?.size ?: 0}"
+                            "Available contests updated: ${availableContestList?.size ?: 0}, Total Prize Amount: $totalPrizeAmount"
                         )
                         setupAdapter()
                         // Restart countdown timer after available contests are updated
@@ -287,7 +296,14 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         }
 
         private fun ViewHolder.bindJoinedContest(contest: MyTestMainFragListRes.Data.Result) {
-            binding.tvTotalAmount.text = "₹ ${contest.SumofAlltotalPrizeAmount ?: 0}"
+            // Show prize amount above progress bar based on contest type
+            if (contest.contestData?.prizeType == "dreamcandidate") {
+                // Dream Contest: Above progress bar shows rangeAmount[0].amount (same as footer)
+                binding.tvTotalAmount.text = "₹ ${contest.contestData?.rangeAmount?.firstOrNull()?.amount ?: 0}"
+            } else {
+                // Other contests: Show total prize pool
+                binding.tvTotalAmount.text = "₹ ${contest.SumofAlltotalPrizeAmount ?: 0}"
+            }
 
             if (contest.contestData?.studentEntrySpotsNo != null) {
                 if (contest.contestData?.spots?.totalNoOfSpots == null) {
@@ -338,25 +354,26 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
 
             // Handle prize display logic
             val contestData = contest.contestData
-            val isDreamContest = contestData?.prizeType?.equals("dreamcandidate") == true
+            val isDreamContestForPrize = contestData?.prizeType?.equals("dreamcandidate") == true
 
             // Log contest details for debugging
             Log.d("DreamAspirantDebug", "=== JOINED CONTEST DEBUG ===")
             Log.d("DreamAspirantDebug", "Contest: ${contest.testData?.testTitle}")
             Log.d("DreamAspirantDebug", "Prize Type: ${contestData?.prizeType}")
-            Log.d("DreamAspirantDebug", "Is Dream Contest: $isDreamContest")
+            Log.d("DreamAspirantDebug", "Is Dream Contest: $isDreamContestForPrize")
             Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount: ${contestData?.dreamCandidatePrizeAmount}")
             Log.d("DreamAspirantDebug", "Regular Prize Amount: ${contestData?.prizeAmount}")
             Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount (int): ${contestData?.dreamCandidatePrizeAmount?.toIntOrNull()}")
 
             // Show dream candidate prize in middle only if it's a dream contest
-            val shouldShowDreamPrize = isDreamContest
+            val shouldShowDreamPrize = isDreamContestForPrize
             Log.d("DreamAspirantDebug", "Should show dream prize: $shouldShowDreamPrize")
             
             if (shouldShowDreamPrize) {
-                binding.tvDreamCandidatePrize.visibility = View.VISIBLE
-                binding.tvDreamCandidatePrize.text =
-                    "₹${contestData?.dreamCandidatePrizeAmount ?: 0}"
+                // Commented out for now - Dream Aspirant Prize should not be shown
+                // binding.tvDreamCandidatePrize.visibility = View.VISIBLE
+                // binding.tvDreamCandidatePrize.text =
+                //     "₹${contestData?.dreamCandidatePrizeAmount ?: 0}"
                 // Show regular prize amount on the left
                 binding.tvBottomPrice.text = "₹${contestData?.prizeAmount ?: 0}"
                 Log.d("DreamAspirantDebug", "SHOWING Dream Aspirant Prize: ₹${contestData?.dreamCandidatePrizeAmount ?: 0}")
@@ -375,8 +392,13 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                         Log.d("DreamAspirantDebug", "CrosscutOff - using dream candidate prize: ₹${contestData.dreamCandidatePrizeAmount ?: 0}")
                     }
                 } else if (contestData?.prizeType == "custom") {
-                    binding.tvBottomPrice.text = "₹${contestData.dreamCandidatePrizeAmount ?: 0}"
-                    Log.d("DreamAspirantDebug", "Custom - using dream candidate prize: ₹${contestData.dreamCandidatePrizeAmount ?: 0}")
+                    // Custom Contest: Footer shows rangeAmount[0].amount
+                    binding.tvBottomPrice.text = "₹${contestData.rangeAmount?.firstOrNull()?.amount ?: 0}"
+                    Log.d("DreamAspirantDebug", "Custom - using rangeAmount[0].amount: ₹${contestData.rangeAmount?.firstOrNull()?.amount ?: 0}")
+                } else if (contestData?.prizeType == "dreamcandidate") {
+                    // Dream Contest: Footer shows rangeAmount[0].amount
+                    binding.tvBottomPrice.text = "₹${contestData.rangeAmount?.firstOrNull()?.amount ?: 0}"
+                    Log.d("DreamAspirantDebug", "Dream Contest - using rangeAmount[0].amount: ₹${contestData.rangeAmount?.firstOrNull()?.amount ?: 0}")
                 } else {
                     if (contestData?.dreamCandidatePrizeAmount.isNullOrEmpty()) {
                         binding.tvBottomPrice.text =
@@ -392,7 +414,14 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         }
 
         private fun ViewHolder.bindAvailableContest(contest: TestContestListRes.Data.Result) {
-            binding.tvTotalAmount.text = "₹ ${contest.SumofAlltotalPrizeAmount ?: 0}"
+            // Show prize amount above progress bar based on contest type
+            if (contest.prizeType == "dreamcandidate") {
+                // Dream Contest: Above progress bar shows prizeRanges[0].prizeAmount (same as footer)
+                binding.tvTotalAmount.text = "₹ ${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}"
+            } else {
+                // Other contests: Show total prize pool
+                binding.tvTotalAmount.text = "₹ ${contest.SumofAlltotalPrizeAmount ?: 0}"
+            }
 
             val spots = contest.spots
             val totalSpots = spots?.totalNoOfSpots
@@ -422,7 +451,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             val entryFee = contest.entryFee?.entryFee ?: 0
             binding.tvOfferPrice.text = "₹$entryFee Join"
             binding.tvOfferPrice.background =
-                ContextCompat.getDrawable(binding.root.context, R.drawable.button_bg_join_large)
+                ContextCompat.getDrawable(binding.root.context, R.drawable.join_badge_green_bg)
             binding.tvOfferPrice.setTextColor(
                 ContextCompat.getColor(
                     binding.root.context,
@@ -431,23 +460,24 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             )
 
             // Handle prize display logic for available contests
-            val isDreamContest = contest.prizeType?.equals("dreamcandidate") == true
+            val isDreamContestForPrize = contest.prizeType?.equals("dreamcandidate") == true
 
             // Log contest details for debugging
             Log.d("DreamAspirantDebug", "=== AVAILABLE CONTEST DEBUG ===")
             Log.d("DreamAspirantDebug", "Contest: ${contest.testTitle}")
             Log.d("DreamAspirantDebug", "Prize Type: ${contest.prizeType}")
-            Log.d("DreamAspirantDebug", "Is Dream Contest: $isDreamContest")
+            Log.d("DreamAspirantDebug", "Is Dream Contest: $isDreamContestForPrize")
             Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount: ${contest.dreamCandidatePrizeAmount}")
             Log.d("DreamAspirantDebug", "Regular Prize Amount: ${contest.prizeAmount}")
             Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount (int): ${contest.dreamCandidatePrizeAmount?.toIntOrNull()}")
 
-            val shouldShowDreamPrize = isDreamContest
+            val shouldShowDreamPrize = isDreamContestForPrize
             Log.d("DreamAspirantDebug", "Should show dream prize: $shouldShowDreamPrize")
 
             if (shouldShowDreamPrize) {
-                binding.tvDreamCandidatePrize.visibility = View.VISIBLE
-                binding.tvDreamCandidatePrize.text = "₹${contest.dreamCandidatePrizeAmount ?: 0}"
+                // Commented out for now - Dream Aspirant Prize should not be shown
+                // binding.tvDreamCandidatePrize.visibility = View.VISIBLE
+                // binding.tvDreamCandidatePrize.text = "₹${contest.dreamCandidatePrizeAmount ?: 0}"
                 binding.tvBottomPrice.text = "₹${contest.prizeAmount ?: 0}"
                 Log.d("DreamAspirantDebug", "✅ SHOWING Dream Aspirant Prize: ₹${contest.dreamCandidatePrizeAmount ?: 0}")
             } else {
@@ -456,15 +486,20 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                 if (contest.prizeType?.equals("crosscutOff") == true) {
                     if (contest.dreamCandidatePrizeAmount.isNullOrEmpty()) {
                         binding.tvBottomPrice.text =
-                            "₹${contest.crosscutOff?.firstOrNull()?.prizeAmount ?: 0}"
-                        Log.d("DreamAspirantDebug", "CrosscutOff - using crosscutOff prize: ₹${contest.crosscutOff?.firstOrNull()?.prizeAmount ?: 0}")
+                            "₹${contest.cutoffMarks?.firstOrNull()?.prizeAmount ?: 0}"
+                        Log.d("DreamAspirantDebug", "CrosscutOff - using cutoffMarks prize: ₹${contest.cutoffMarks?.firstOrNull()?.prizeAmount ?: 0}")
                     } else {
                         binding.tvBottomPrice.text = "₹${contest.dreamCandidatePrizeAmount ?: 0}"
                         Log.d("DreamAspirantDebug", "CrosscutOff - using dream candidate prize: ₹${contest.dreamCandidatePrizeAmount ?: 0}")
                     }
                 } else if (contest.prizeType == "custom") {
-                    binding.tvBottomPrice.text = "₹${contest.dreamCandidatePrizeAmount ?: 0}"
-                    Log.d("DreamAspirantDebug", "Custom - using dream candidate prize: ₹${contest.dreamCandidatePrizeAmount ?: 0}")
+                    // Custom Contest: Footer shows prizeRanges[0].prizeAmount
+                    binding.tvBottomPrice.text = "₹${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}"
+                    Log.d("DreamAspirantDebug", "Custom - using prizeRanges[0].prizeAmount: ₹${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}")
+                } else if (contest.prizeType == "dreamcandidate") {
+                    // Dream Contest: Footer shows prizeRanges[0].prizeAmount
+                    binding.tvBottomPrice.text = "₹${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}"
+                    Log.d("DreamAspirantDebug", "Dream Contest - using prizeRanges[0].prizeAmount: ₹${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}")
                 } else {
                     // Only show Dream Aspirant Prize for non-dream contests when there's a specific DA prize different from regular prize
                     if (contest.dreamCandidatePrizeAmount != null && contest.dreamCandidatePrizeAmount?.toInt() != 0 &&
@@ -474,8 +509,8 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                         Log.d("DreamAspirantDebug", "Default - using dream candidate prize (different from regular): ₹${contest.dreamCandidatePrizeAmount ?: 0}")
                     } else {
                         binding.tvBottomPrice.text =
-                            "₹${contest.rangeAmount?.firstOrNull()?.amount ?: 0}"
-                        Log.d("DreamAspirantDebug", "Default - using range amount: ₹${contest.rangeAmount?.firstOrNull()?.amount ?: 0}")
+                            "₹${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}"
+                        Log.d("DreamAspirantDebug", "Default - using prize ranges amount: ₹${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}")
                     }
                 }
             }
@@ -560,6 +595,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                 }
             }
         }
+
     }
 
     override fun onResume() {
@@ -1152,7 +1188,7 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         // Create a TestContestListRes.Data.Result from the joined contest data
         return TestContestListRes.Data.Result(
             Guide1 = ArrayList(),
-            Instructions = joinedContest.testData?.instructions,
+            Instructions = joinedContest.contestData?.Instructions,
             __v = joinedContest.__v,
             _id = joinedContest.contestId,
             addedId = joinedContest.contestData?.addedId,
@@ -1230,8 +1266,13 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             ),
             studentEntrySpotsNo = joinedContest.contestData?.studentEntrySpotsNo,
             hasUserEntered = true,
+            conteststartTimeEpoch = joinedContest.finalTime?.toString()?.toLongOrNull(),
+            totalPrizeAmount = joinedContest.SumofAlltotalPrizeAmount,
+            isCancelled = false,
+            includeDreamCandidate = false,
+            mixedCrossCutoff = null,
             SumofAlltotalPrizeAmount = joinedContest.SumofAlltotalPrizeAmount,
-            prizeRanges = emptyList()
+            prizeRanges = ArrayList()
         )
     }
 }

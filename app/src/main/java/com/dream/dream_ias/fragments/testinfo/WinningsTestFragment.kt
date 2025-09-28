@@ -50,9 +50,8 @@ class WinningsTestFragment : BaseFragment<FragmentTestWinningsBinding>() {
                 }
             } else if (list?.prizeType?.equals("dreamcandidate") == true) {
                 binding.tvcuttoff.visibility = View.GONE
-                winningAmtList.add(
-                    "₹${list?.prizeAmount ?: 0}"
-                )
+                // For dream contests, don't add any items to winningAmtList
+                // We'll only show the dream aspirant prize at the top
             } else {
                 binding.tvcuttoff.visibility = View.GONE
 
@@ -79,9 +78,17 @@ class WinningsTestFragment : BaseFragment<FragmentTestWinningsBinding>() {
             if (shouldShowDreamPrize) {
                 binding.tvDreamAspirantPrize.visibility = View.VISIBLE
                 binding.tvDreamAspirantPrize.text = "🏆 Dream Aspirant Prize: ₹${list?.dreamCandidatePrizeAmount}"
+                // Hide rank/prize headers and RecyclerView for dream contests
+                binding.tvRank.visibility = View.GONE
+                binding.tvWinnings.visibility = View.GONE
+                binding.rvWinnings.visibility = View.GONE
                 Log.d("DreamAspirantDebug", "✅ SHOWING Dream Aspirant Prize in winnings: ₹${list?.dreamCandidatePrizeAmount}")
             } else {
                 binding.tvDreamAspirantPrize.visibility = View.GONE
+                // Show rank/prize headers and RecyclerView for non-dream contests
+                binding.tvRank.visibility = View.VISIBLE
+                binding.tvWinnings.visibility = View.VISIBLE
+                binding.rvWinnings.visibility = View.VISIBLE
                 Log.d("DreamAspirantDebug", "❌ HIDING Dream Aspirant Prize in winnings")
             }
         } catch (e: Exception) {

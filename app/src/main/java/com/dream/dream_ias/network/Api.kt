@@ -149,7 +149,7 @@ interface Api {
     suspend fun getWalletByCategory(
         @Header("Authorization") auth: String,
         @Query("category") category: String
-    ): Response<GetAmountRes?>
+    ): Response<WalletCategoryRes?>
 
     @GET(Constants.DETAILS)
     suspend fun detailsQuestion(

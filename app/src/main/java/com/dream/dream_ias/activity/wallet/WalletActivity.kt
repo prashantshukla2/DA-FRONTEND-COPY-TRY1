@@ -42,8 +42,10 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
         try {
             initView()
             listener()
-
             observer()
+            
+            // Fetch wallet data when activity starts
+            getAmountAPI()
         } catch (e: Exception) {
             Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
         }
@@ -102,7 +104,7 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
                 is Resource.Loading -> Loaders.show(this)
                 is Resource.Success -> {
                     Loaders.hide()
-                    if (it.value?.status == Constants.SUCCESS) {
+                    if (it.value?.status == 200) {
                         Loaders.hide()
                         // Use WalletManager to update UI consistently
                         updateWalletUI()
@@ -136,10 +138,10 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
         
         override fun createFragment(position: Int): Fragment {
             return when (position) {
-                0 -> WalletTransactionsFragment.newInstance("deposits")
-                1 -> WalletTransactionsFragment.newInstance("winnings")
-                2 -> WalletTransactionsFragment.newInstance("entryfee")
-                3 -> WalletTransactionsFragment.newInstance("withdraws")
+                0 -> WalletTransactionsFragment.newInstance("deposit")
+                1 -> WalletTransactionsFragment.newInstance("winning")
+                2 -> WalletTransactionsFragment.newInstance("entryFees")
+                3 -> WalletTransactionsFragment.newInstance("withdrawal")
                 else -> WalletTransactionsFragment.newInstance("all")
             }
         }

@@ -297,7 +297,7 @@
         app:layout_constraintTop_toBottomOf="@id/rlContent">
 
         <TextView
-            android:id="@+id/tvbottomPrice"
+            android:id="@+id/tvBottomPrice"
             style="@style/normaltxt_11sp_Regular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

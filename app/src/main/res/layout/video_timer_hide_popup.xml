@@ -27,14 +27,15 @@
             <TextView
                 android:id="@+id/tvLiveStream"
                 style="@style/normaltxt_15spbold"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="Contest will be Start at "
-                android:gravity="end"
+                android:gravity="center"
                 android:layout_marginTop="10dp"
-                app:layout_constraintHorizontal_chainStyle="packed"
-                app:layout_constraintEnd_toStartOf="@id/tvLiveStream1"
-                app:layout_constraintBottom_toBottomOf="@+id/tvLiveStream1"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/contestNameTv" />
 
@@ -70,11 +71,14 @@
             <TextView
                 android:id="@+id/textView17"
                 style="@style/normaltxt_20sp_extraBold"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:text="Hurry Up!!"
                 android:textColor="@color/text_green"
+                android:gravity="center"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -82,14 +86,14 @@
             <TextView
                 android:id="@+id/contestNameTv"
                 style="@style/normaltxt_18sp_bold"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="UPSC prelims"
-                android:gravity="end"
+                android:gravity="center"
                 android:layout_marginTop="10dp"
-                app:layout_constraintHorizontal_chainStyle="packed"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintBottom_toTopOf="@+id/tvLiveStream1"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/textView17" />
         </androidx.constraintlayout.widget.ConstraintLayout>

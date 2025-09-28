@@ -168,7 +168,7 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
                 binding.tvDreamCandidatePrize.text = ""
 
                 binding.tvTitle.text = get(position).testTitle ?: ""
-                if (get(absoluteAdapterPosition).hasUserEntered) {
+                if (get(absoluteAdapterPosition).hasUserEntered == true) {
                     binding.tvEntry.visibility = View.INVISIBLE
                     binding.tvEntryFee.visibility = View.INVISIBLE
                     binding.divider6.visibility = View.INVISIBLE
