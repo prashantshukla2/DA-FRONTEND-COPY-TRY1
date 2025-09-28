@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.dream.dream_ias.activity.ContestsListActivity
@@ -169,22 +170,42 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
 
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 if (get(absoluteAdapterPosition).hasUserEntered == true) {
-                    binding.tvEntry.visibility = View.INVISIBLE
-                    binding.tvEntryFee.visibility = View.INVISIBLE
+                    binding.llEntryPrice.visibility = View.INVISIBLE
                     binding.divider6.visibility = View.INVISIBLE
+                    binding.tvDiscountedPrice.visibility = View.GONE
                     binding.tvOfferPrice.text = "Joined"
-                } else if (get(absoluteAdapterPosition).entryFee?.noEntryFee == "yes") {
-                    binding.tvEntry.visibility = View.VISIBLE
-                    binding.tvEntryFee.visibility = View.VISIBLE
-                    binding.divider6.visibility = View.VISIBLE
-                    binding.tvEntryFee.text = "₹${get(position).entryFee?.entryFee ?: ""}"
-                    binding.tvOfferPrice.text =
-                        "₹${(get(position).entryFee?.entryFee ?: 0) - (get(position).entryFee?.discount ?: 0)}"
                 } else {
-                    /*binding.tvEntryFee.text = "₹${0}"*/
-                    binding.tvEntry.text = "Free Contest"
-                    binding.tvEntryFee.visibility = View.GONE
-                    binding.tvOfferPrice.text = "₹${0}"
+                    val entryFee = get(position).entryFee?.entryFee ?: 0
+                    val discount = get(position).entryFee?.discount ?: 0
+                    val finalPrice = entryFee - discount
+                    
+                    binding.llEntryPrice.visibility = View.VISIBLE
+                    binding.divider6.visibility = View.VISIBLE
+                    
+                    if (entryFee == 0) {
+                        // Free contest
+                        binding.tvEntry.text = "Entry: "
+                        binding.tvEntryAmount.text = "Free"
+                        binding.tvEntryAmount.setTextColor(ContextCompat.getColor(binding.root.context, com.dream.dream_ias.R.color.text_green))
+                        binding.tvEntryAmount.paintFlags = binding.tvEntryAmount.paintFlags and android.graphics.Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                        binding.tvDiscountedPrice.visibility = View.GONE
+                    } else if (discount > 0) {
+                        // Contest with discount
+                        binding.tvEntry.text = "Entry: "
+                        binding.tvEntryAmount.text = "₹$entryFee"
+                        binding.tvEntryAmount.setTextColor(ContextCompat.getColor(binding.root.context, com.dream.dream_ias.R.color.text_green))
+                        binding.tvEntryAmount.paintFlags = binding.tvEntryAmount.paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
+                        binding.tvDiscountedPrice.visibility = View.GONE
+                    } else {
+                        // Regular paid contest
+                        binding.tvEntry.text = "Entry: "
+                        binding.tvEntryAmount.text = "₹$entryFee"
+                        binding.tvEntryAmount.setTextColor(ContextCompat.getColor(binding.root.context, com.dream.dream_ias.R.color.text_green))
+                        binding.tvEntryAmount.paintFlags = binding.tvEntryAmount.paintFlags and android.graphics.Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                        binding.tvDiscountedPrice.visibility = View.GONE
+                    }
+                    
+                    binding.tvOfferPrice.text = "₹$finalPrice"
                 }
 //                if (list[position].prizeType.equals("dreamcandidate")) {
 //                    binding.tvTotalAmount.text =

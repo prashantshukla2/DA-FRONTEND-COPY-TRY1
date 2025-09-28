@@ -7,7 +7,6 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.dream.dream_ias.activity.ContestsListActivity
@@ -298,8 +297,8 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         private fun ViewHolder.bindJoinedContest(contest: MyTestMainFragListRes.Data.Result) {
             // Show prize amount above progress bar based on contest type
             if (contest.contestData?.prizeType == "dreamcandidate") {
-                // Dream Contest: Above progress bar shows rangeAmount[0].amount (same as footer)
-                binding.tvTotalAmount.text = "₹ ${contest.contestData?.rangeAmount?.firstOrNull()?.amount ?: 0}"
+                // Dream Contest: Above progress bar shows prizeAmount (same as footer)
+                binding.tvTotalAmount.text = "₹ ${contest.contestData?.prizeAmount ?: 0}"
             } else {
                 // Other contests: Show total prize pool
                 binding.tvTotalAmount.text = "₹ ${contest.SumofAlltotalPrizeAmount ?: 0}"
@@ -334,15 +333,36 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             }
 
             binding.tvTitle.text = contest.contestData?.testTitle ?: ""
-            if ((contest.contestData?.entryFee?.entryFee) == 0) {
-                binding.tvEntry.text = "Free Contest"
+            
+            val entryFee = contest.contestData?.entryFee?.entryFee ?: 0
+            val discount = contest.contestData?.entryFee?.discount ?: 0
+            val finalPrice = entryFee - discount
+            
+            if (entryFee == 0) {
+                // Free contest
+                binding.tvEntry.text = "Entry: "
+                binding.tvEntryAmount.text = "Free"
+                binding.tvEntryAmount.setTextColor(androidx.core.content.ContextCompat.getColor(binding.root.context, com.dream.dream_ias.R.color.text_green))
+                binding.tvEntryAmount.paintFlags = binding.tvEntryAmount.paintFlags and android.graphics.Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                binding.tvDiscountedPrice.visibility = View.GONE
+            } else if (discount > 0) {
+                // Contest with discount
+                binding.tvEntry.text = "Entry: "
+                binding.tvEntryAmount.text = "₹$entryFee"
+                binding.tvEntryAmount.setTextColor(androidx.core.content.ContextCompat.getColor(binding.root.context, com.dream.dream_ias.R.color.text_green))
+                binding.tvEntryAmount.paintFlags = binding.tvEntryAmount.paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
+                binding.tvDiscountedPrice.visibility = View.GONE
             } else {
-                binding.tvEntry.text = "Fee"
+                // Regular paid contest
+                binding.tvEntry.text = "Entry: "
+                binding.tvEntryAmount.text = "₹$entryFee"
+                binding.tvEntryAmount.setTextColor(androidx.core.content.ContextCompat.getColor(binding.root.context, com.dream.dream_ias.R.color.text_green))
+                binding.tvEntryAmount.paintFlags = binding.tvEntryAmount.paintFlags and android.graphics.Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                binding.tvDiscountedPrice.visibility = View.GONE
             }
 
             // Show "Joined" badge with price for joined contests
-            val entryFee = contest.contestData?.entryFee?.entryFee ?: 0
-            binding.tvOfferPrice.text = "₹$entryFee Joined"
+            binding.tvOfferPrice.text = "₹$finalPrice Joined"
             binding.tvOfferPrice.background =
                 ContextCompat.getDrawable(binding.root.context, R.drawable.joined_badge_bg)
             binding.tvOfferPrice.setTextColor(
@@ -396,9 +416,9 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                     binding.tvBottomPrice.text = "₹${contestData.rangeAmount?.firstOrNull()?.amount ?: 0}"
                     Log.d("DreamAspirantDebug", "Custom - using rangeAmount[0].amount: ₹${contestData.rangeAmount?.firstOrNull()?.amount ?: 0}")
                 } else if (contestData?.prizeType == "dreamcandidate") {
-                    // Dream Contest: Footer shows rangeAmount[0].amount
-                    binding.tvBottomPrice.text = "₹${contestData.rangeAmount?.firstOrNull()?.amount ?: 0}"
-                    Log.d("DreamAspirantDebug", "Dream Contest - using rangeAmount[0].amount: ₹${contestData.rangeAmount?.firstOrNull()?.amount ?: 0}")
+                    // Dream Contest: Footer shows prizeAmount
+                    binding.tvBottomPrice.text = "₹${contestData.prizeAmount ?: 0}"
+                    Log.d("DreamAspirantDebug", "Dream Contest - using prizeAmount: ₹${contestData.prizeAmount ?: 0}")
                 } else {
                     if (contestData?.dreamCandidatePrizeAmount.isNullOrEmpty()) {
                         binding.tvBottomPrice.text =
@@ -416,8 +436,8 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
         private fun ViewHolder.bindAvailableContest(contest: TestContestListRes.Data.Result) {
             // Show prize amount above progress bar based on contest type
             if (contest.prizeType == "dreamcandidate") {
-                // Dream Contest: Above progress bar shows prizeRanges[0].prizeAmount (same as footer)
-                binding.tvTotalAmount.text = "₹ ${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}"
+                // Dream Contest: Above progress bar shows prizeAmount (same as footer)
+                binding.tvTotalAmount.text = "₹ ${contest.prizeAmount ?: 0}"
             } else {
                 // Other contests: Show total prize pool
                 binding.tvTotalAmount.text = "₹ ${contest.SumofAlltotalPrizeAmount ?: 0}"
@@ -441,15 +461,36 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             }
 
             binding.tvTitle.text = contest.testTitle ?: ""
-            if ((contest.entryFee?.entryFee ?: 0) == 0) {
-                binding.tvEntry.text = "Free Contest"
+            
+            val entryFee = contest.entryFee?.entryFee ?: 0
+            val discount = contest.entryFee?.discount ?: 0
+            val finalPrice = entryFee - discount
+            
+            if (entryFee == 0) {
+                // Free contest
+                binding.tvEntry.text = "Entry: "
+                binding.tvEntryAmount.text = "Free"
+                binding.tvEntryAmount.setTextColor(androidx.core.content.ContextCompat.getColor(binding.root.context, com.dream.dream_ias.R.color.text_green))
+                binding.tvEntryAmount.paintFlags = binding.tvEntryAmount.paintFlags and android.graphics.Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                binding.tvDiscountedPrice.visibility = View.GONE
+            } else if (discount > 0) {
+                // Contest with discount
+                binding.tvEntry.text = "Entry: "
+                binding.tvEntryAmount.text = "₹$entryFee"
+                binding.tvEntryAmount.setTextColor(androidx.core.content.ContextCompat.getColor(binding.root.context, com.dream.dream_ias.R.color.text_green))
+                binding.tvEntryAmount.paintFlags = binding.tvEntryAmount.paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
+                binding.tvDiscountedPrice.visibility = View.GONE
             } else {
-                binding.tvEntry.text = "Fee"
+                // Regular paid contest
+                binding.tvEntry.text = "Entry: "
+                binding.tvEntryAmount.text = "₹$entryFee"
+                binding.tvEntryAmount.setTextColor(androidx.core.content.ContextCompat.getColor(binding.root.context, com.dream.dream_ias.R.color.text_green))
+                binding.tvEntryAmount.paintFlags = binding.tvEntryAmount.paintFlags and android.graphics.Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                binding.tvDiscountedPrice.visibility = View.GONE
             }
 
             // Show "Join" badge for available contests
-            val entryFee = contest.entryFee?.entryFee ?: 0
-            binding.tvOfferPrice.text = "₹$entryFee Join"
+            binding.tvOfferPrice.text = "₹$finalPrice Join"
             binding.tvOfferPrice.background =
                 ContextCompat.getDrawable(binding.root.context, R.drawable.join_badge_green_bg)
             binding.tvOfferPrice.setTextColor(
@@ -497,9 +538,9 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                     binding.tvBottomPrice.text = "₹${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}"
                     Log.d("DreamAspirantDebug", "Custom - using prizeRanges[0].prizeAmount: ₹${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}")
                 } else if (contest.prizeType == "dreamcandidate") {
-                    // Dream Contest: Footer shows prizeRanges[0].prizeAmount
-                    binding.tvBottomPrice.text = "₹${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}"
-                    Log.d("DreamAspirantDebug", "Dream Contest - using prizeRanges[0].prizeAmount: ₹${contest.prizeRanges?.firstOrNull()?.prizeAmount ?: 0}")
+                    // Dream Contest: Footer shows prizeAmount
+                    binding.tvBottomPrice.text = "₹${contest.prizeAmount ?: 0}"
+                    Log.d("DreamAspirantDebug", "Dream Contest - using prizeAmount: ₹${contest.prizeAmount ?: 0}")
                 } else {
                     // Only show Dream Aspirant Prize for non-dream contests when there's a specific DA prize different from regular prize
                     if (contest.dreamCandidatePrizeAmount != null && contest.dreamCandidatePrizeAmount?.toInt() != 0 &&

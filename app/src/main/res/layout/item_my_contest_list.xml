@@ -31,18 +31,49 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintWidth_percent="0.75" />
 
+        <LinearLayout
+            android:id="@+id/llEntryPrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:orientation="horizontal"
+            android:gravity="top"
+            app:layout_constraintBottom_toBottomOf="@id/tvTitle"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tvTitle">
+
+            <TextView
+                android:id="@+id/tvEntry"
+                style="@style/normaltxt_12sp_Regular"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Entry: "
+                android:textColor="@color/textBlackSecondary" />
+
+            <TextView
+                android:id="@+id/tvEntryAmount"
+                style="@style/normaltxt_12sp_Regular"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="₹0"
+                android:textColor="@color/textBlackSecondary" />
+
+        </LinearLayout>
+
         <TextView
-            android:id="@+id/tvEntry"
+            android:id="@+id/tvDiscountedPrice"
             style="@style/normaltxt_12sp_Regular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="10dp"
-            android:gravity="top"
-            android:text="Fee"
-            android:textColor="@color/textBlackSecondary"
-            app:layout_constraintBottom_toBottomOf="@id/tvTitle"
+            android:background="@drawable/green_round_drawable"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:text="₹0"
+            android:textColor="@color/white"
+            android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/tvTitle" />
+            app:layout_constraintTop_toBottomOf="@id/tvTotalAmount" />
 
 
         <TextView
