@@ -25,5 +25,4 @@ buildOutputCleanup.lock
 .gradle/
 .idea/
 
-local.properties
 config.properties
