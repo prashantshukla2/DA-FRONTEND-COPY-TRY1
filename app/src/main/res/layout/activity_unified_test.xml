@@ -42,54 +42,25 @@
             android:paddingHorizontal="12dp"
             android:textColor="@color/white"
             app:layout_constraintBottom_toBottomOf="@id/ivBack"
-            app:layout_constraintEnd_toStartOf="@+id/llEndOptions"
+            app:layout_constraintEnd_toStartOf="@+id/tvCountdownTimer"
             app:layout_constraintStart_toEndOf="@id/ivBack"
             app:layout_constraintTop_toTopOf="@id/ivBack" />
 
-        <LinearLayout
-            android:id="@+id/llEndOptions"
+        <TextView
+            android:id="@+id/tvCountdownTimer"
+            style="@style/normaltxt_12sp_Medium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="12dp"
-            android:background="@drawable/wallet_grey_rectangle_bg"
-            android:orientation="horizontal"
+            android:background="@drawable/timer_bg"
             android:paddingHorizontal="8dp"
-            android:paddingVertical="6dp"
+            android:paddingVertical="4dp"
+            android:text="00:00:00"
+            android:textColor="@color/colorSecondary"
             android:visibility="visible"
             app:layout_constraintBottom_toBottomOf="@id/ivBack"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/ivBack">
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_gravity="center_vertical"
-                android:src="@drawable/wallet_without_bg"
-                app:tint="@color/white" />
-
-            <TextView
-                android:id="@+id/tvWallet"
-                style="@style/normaltxt_12sp_Medium"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginEnd="6dp"
-                android:text="₹ 0"
-                android:textColor="@color/white"
-                android:layout_gravity="center_vertical" />
-
-            <ImageView
-                android:id="@+id/btnAddWallet"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_marginStart="4dp"
-                android:background="@drawable/green_circle_bg"
-                android:padding="2dp"
-                android:src="@drawable/ic_plus"
-                android:contentDescription="Add to wallet"
-                android:layout_gravity="center_vertical" />
-
-        </LinearLayout>
+            app:layout_constraintTop_toTopOf="@id/ivBack" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

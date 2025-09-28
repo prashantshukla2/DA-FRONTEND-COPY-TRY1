@@ -67,17 +67,23 @@ object WalletManager {
     fun updateWalletData(data: GetAmountRes?) {
         try {
             data?.data?.let { walletData ->
-                // Update current amounts
-                val depositAmount = walletData.totalAmount.getOrNull(0)?.amount?.toInt() ?: 0
-                val winningAmount = walletData.totalAmount.getOrNull(1)?.amount?.toInt() ?: 0
+                // Get deposit amount from totalAmount[0] (addedAmount)
+                val depositAmount = walletData.totalAmount?.getOrNull(0)?.amount ?: 0
                 
+                // Get winning amount from totalAmount[1] (WinningAmount) or use winningAmount field
+                val winningAmount = walletData.totalAmount?.getOrNull(1)?.amount ?: walletData.winningAmount ?: 0
+                
+                // Calculate total balance as sum of deposit and winnings
+                val totalBalance = depositAmount + winningAmount
+                
+                // Update current amounts
                 currentWalletAmount = depositAmount
                 currentWinningAmount = winningAmount
                 
-                // Update shared preferences
-                App.app.prefManager.wallect_amt = depositAmount + winningAmount
+                // Update shared preferences with total balance
+                App.app.prefManager.wallect_amt = totalBalance
                 
-                Log.d("WalletManager", "Wallet updated - Deposit: $depositAmount, Winning: $winningAmount")
+                Log.d("WalletManager", "Wallet updated - Deposit: $depositAmount, Winnings: $winningAmount, Total: $totalBalance")
                 
                 // Notify callback
                 walletUpdateCallback?.invoke()
@@ -95,6 +101,10 @@ object WalletManager {
         walletUpdateCallback = null
     }
 }
+
+
+
+
 
 
 

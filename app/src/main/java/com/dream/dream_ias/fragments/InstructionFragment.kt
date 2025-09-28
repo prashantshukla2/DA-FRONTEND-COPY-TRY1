@@ -60,41 +60,41 @@ class InstructionFragment : BaseFragment<FragmentInstructionBinding>() {
     private fun getResultList(): ArrayList<DetailsQuestionList.Data.Result> {
         var list: ArrayList<DetailsQuestionList.Data.Result> = ArrayList()
         var data = DetailsQuestionList.Data.Result(
-            null,
-            contestId,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null
+            null, // Guide
+            contestId, // Instructions - contestId actually contains the instruction text from InformationActivity
+            null, // __v
+            null, // _id
+            null, // addedId
+            null, // contestCount
+            null, // contestNo
+            null, // createdAt
+            null, // crosscutOff
+            null, // cutofMarks
+            null, // dreamCandidate
+            null, // dreamCandidateAmount
+            null, // dreamCandidatePrizeAmount
+            null, // entryFee
+            null, // examId
+            null, // isActive
+            null, // isDeleted
+            null, // liveStreaming
+            null, // liveStreamingLink
+            null, // liveStreamingTime
+            null, // maxRank
+            null, // minRank
+            null, // prizeAmount
+            null, // prizeType
+            null, // quesPaperId
+            null, // questionsData
+            null, // rangeAmount
+            null, // repeatContestDaily
+            null, // sameAstest
+            null, // spots
+            null, // testId
+            null, // testTitle
+            null, // updatedAt
+            null, // testData
+            null  // finalTime
             )
         list.add(data)
         return list

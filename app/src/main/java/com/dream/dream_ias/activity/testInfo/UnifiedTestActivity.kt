@@ -61,6 +61,10 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
     private var scheduledRunnable: Runnable? = null
     private val handler = Handler(Looper.getMainLooper())
 
+    // Header timer variables
+    private var headerTimer: CountDownTimer? = null
+    private var isHeaderTimerRunning = false
+
     override fun getLayout(): ActivityUnifiedTestBinding {
         return ActivityUnifiedTestBinding.inflate(layoutInflater)
     }
@@ -69,7 +73,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
         super.onCreate(savedInstanceState)
         try {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-
+            
             // Get intent data
             contestId = intent.getStringExtra("contestId") ?: ""
             testId = intent.getStringExtra("testId") ?: ""
@@ -93,7 +97,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
     private fun initView() {
         // Setup header functionality
         setupHeader()
-
+        
         // Initialize ExoPlayer for video
         simpleExoPlayer = ExoPlayer.Builder(this).build()
         simpleExoPlayer?.addListener(object : Player.Listener {
@@ -147,38 +151,32 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
     private fun loadPracticeTestData() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
         viewModel.practiceDetails(token, testId)
-
+        
         viewModel._practiceDetailsliveData.observe(this) { result ->
             when (result) {
                 is Resource.Loading -> {
                     Loaders.show(this)
                 }
-
                 is Resource.Error -> {
                     Loaders.hide()
-                    shortToast(
-                        result.throwable?.getError(this)?.message?.toString() ?: "Error occurred"
-                    )
+                    shortToast(result.throwable?.getError(this)?.message?.toString() ?: "Error occurred")
                 }
-
                 is Resource.Success -> {
                     Loaders.hide()
                     if (result.value?.status == Constants.SUCCESS) {
                         practiceList.clear()
                         practiceList.addAll(result.value.data?.result!!)
-
+                        
                         if (practiceList.isNotEmpty()) {
                             setupPracticeTestUI()
                             startPracticeTestTimer()
                         }
                     }
                 }
-
                 is Resource.Failure -> {
                     Loaders.hide()
                     shortToast(result.throwable?.message ?: "Network error")
                 }
-
                 else -> {
                     Loaders.hide()
                 }
@@ -189,38 +187,32 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
     private fun loadContestData() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
         viewModel._detailsQuestion(token, contestId)
-
+        
         viewModel._detailsQuestionLiveData.observe(this) { result ->
             when (result) {
                 is Resource.Loading -> {
                     Loaders.show(this)
                 }
-
                 is Resource.Error -> {
                     Loaders.hide()
-                    shortToast(
-                        result.throwable?.getError(this)?.message?.toString() ?: "Error occurred"
-                    )
+                    shortToast(result.throwable?.getError(this)?.message?.toString() ?: "Error occurred")
                 }
-
                 is Resource.Success -> {
                     Loaders.hide()
                     if (result.value?.status == Constants.SUCCESS) {
                         list.clear()
                         list.addAll(result.value.data?.result!!)
-
+                        
                         if (list.isNotEmpty()) {
                             setupContestUI()
                             startContestTimer()
                         }
                     }
                 }
-
                 is Resource.Failure -> {
                     Loaders.hide()
                     shortToast(result.throwable?.message ?: "Network error")
                 }
-
                 else -> {
                     Loaders.hide()
                 }
@@ -231,7 +223,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
     private fun setupPracticeTestUI() {
         val testData = practiceList[0]
         // Removed toolbar and blue section UI elements - no longer needed
-
+        
         adapter = InstructionsAdapter()
         binding.rvInstuction.adapter = adapter
         adapter.set(practiceList)
@@ -240,7 +232,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
     private fun setupContestUI() {
         val testData = list[0]
         // Removed toolbar and blue section UI elements - no longer needed
-
+        
         adapter = InstructionsAdapter()
         binding.rvInstuction.adapter = adapter
         adapter.set(list)
@@ -373,12 +365,12 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
             override fun onTick(millisUntilFinished: Long) {
                 val currentTime = System.currentTimeMillis()
                 val timeUntilTestStart = testStartTime - currentTime
-
+                
                 val f: NumberFormat = DecimalFormat("00")
                 val hours = millisUntilFinished / 3600000
                 val min = millisUntilFinished / 60000 % 60
                 val sec = millisUntilFinished / 1000 % 60
-
+                
                 if (hours > 0) {
                     binding.timerTv.text = binding.root.context.getString(
                         R.string.hour_min_sec,
@@ -393,7 +385,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
                         f.format(sec)
                     )
                 }
-
+                
                 // Update progress
                 val progress = ((totalDuration - millisUntilFinished) * 100 / totalDuration).toInt()
                 binding.progressBar.progress = progress
@@ -571,9 +563,134 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
         binding.tvWallet.text = "₹ $walletAmount"
     }
 
+    private fun startHeaderTimer() {
+        // Cancel existing timer
+        headerTimer?.cancel()
+
+        Log.d("HeaderTimer", "Starting header timer...")
+
+        // Find the next upcoming contest time
+        var nextContestStartTime: String? = null
+        var nextContestTitle: String? = null
+        var earliestTime = Long.MAX_VALUE
+
+        if (isPracticeTest && practiceList.isNotEmpty()) {
+            val testData = practiceList[0]
+            val startTimeString = testData.testData?.teststartTime ?: ""
+            val startDateString = testData.testData?.startDate ?: ""
+
+            try {
+                val startTimeMillis = CommonUtil.convertDateeeeeToMilliseconds(startDateString, startTimeString)
+                if (startTimeMillis > 0 && startTimeMillis < earliestTime) {
+                    earliestTime = startTimeMillis
+                    nextContestStartTime = startTimeMillis.toString()
+                    nextContestTitle = testData.testData?.testTitle ?: "Test"
+                }
+            } catch (e: Exception) {
+                Log.e("HeaderTimer", "Error parsing practice test time: ${e.message}")
+            }
+        } else if (list.isNotEmpty()) {
+            val testData = list[0]
+            val contestStartTime = testData.testData?.conteststartTime
+            if (!contestStartTime.isNullOrEmpty()) {
+                val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
+                if (startMillis > 0 && startMillis < earliestTime) {
+                    earliestTime = startMillis
+                    nextContestStartTime = contestStartTime
+                    nextContestTitle = testData.testData?.testTitle ?: "Test"
+                }
+            }
+        }
+
+        // Start timer if we have a valid start time
+        if (nextContestStartTime != null) {
+            val startMillis = if (isPracticeTest) {
+                CommonUtil.convertDateeeeeToMilliseconds(
+                    practiceList[0].testData?.startDate ?: "",
+                    practiceList[0].testData?.teststartTime ?: ""
+                )
+            } else {
+                CommonUtil.epochSecondsToMillis(nextContestStartTime)
+            }
+
+            val currentMillis = System.currentTimeMillis()
+            val timeUntilStart = startMillis - currentMillis
+
+            // Add 2 minutes buffer time, same as circular timer
+            val bufferTime = 2 * 60 * 1000L // 2 minutes in milliseconds
+            val totalTimerDuration = timeUntilStart + bufferTime
+
+            Log.d("HeaderTimer", "=== HEADER TIMER CALCULATION ===")
+            Log.d("HeaderTimer", "Contest start time: $startMillis")
+            Log.d("HeaderTimer", "Current time: $currentMillis")
+            Log.d("HeaderTimer", "Time until start: ${timeUntilStart}ms")
+            Log.d("HeaderTimer", "Buffer time: ${bufferTime}ms")
+            Log.d("HeaderTimer", "Total timer duration: ${totalTimerDuration}ms")
+            Log.d("HeaderTimer", "Contest title: $nextContestTitle")
+
+            if (totalTimerDuration > 0) {
+                Log.d("HeaderTimer", "Starting header countdown timer with buffer")
+                startHeaderCountdownTimer(totalTimerDuration, nextContestTitle ?: "Test")
+            } else {
+                // Contest and buffer period are over, show "Live"
+                Log.d("HeaderTimer", "Contest and buffer period are over, showing Live")
+                binding.tvCountdownTimer.text = "Live"
+            }
+        } else {
+            Log.d("HeaderTimer", "No contest found, showing No Contest")
+            binding.tvCountdownTimer.text = "No Contest"
+        }
+    }
+
+    private fun startHeaderCountdownTimer(totalDuration: Long, contestTitle: String) {
+        Log.d("HeaderTimer", "Starting header countdown: ${totalDuration}ms for $contestTitle")
+
+        headerTimer?.cancel()
+        headerTimer = object : CountDownTimer(totalDuration, 1000) {
+            override fun onTick(millisUntilFinished: Long) {
+                val f: NumberFormat = DecimalFormat("00")
+                val hours = millisUntilFinished / 3600000
+                val min = millisUntilFinished / 60000 % 60
+                val sec = millisUntilFinished / 1000 % 60
+
+                val timerText = if (hours > 0) {
+                    binding.root.context.getString(
+                        R.string.hour_min_sec,
+                        f.format(hours),
+                        f.format(min),
+                        f.format(sec)
+                    )
+                } else {
+                    binding.root.context.getString(
+                        R.string.min_sec,
+                        f.format(min),
+                        f.format(sec)
+                    )
+                }
+
+                Log.d("HeaderTimer", "Updating header timer: $timerText")
+                binding.tvCountdownTimer.text = timerText
+            }
+
+            override fun onFinish() {
+                try {
+                    Log.d("HeaderTimer", "Header timer finished, showing Live")
+                    binding.tvCountdownTimer.text = "Live"
+                } catch (e: Exception) {
+                    Log.e("HeaderTimer", "Error in header timer finish", e)
+                }
+            }
+        }.start()
+
+        Log.d("HeaderTimer", "Header timer started successfully")
+    }
+
+
     override fun onDestroy() {
         super.onDestroy()
         timer?.cancel()
+        headerTimer?.cancel()
+        headerTimer = null
         timer = null
         simpleExoPlayer?.release()
         simpleExoPlayer = null

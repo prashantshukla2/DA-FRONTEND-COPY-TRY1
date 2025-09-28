@@ -4,10 +4,12 @@ import com.dream.dream_ias.activity.kycDocument.BanAccountVerificationRequest
 import com.dream.dream_ias.activity.kycDocument.PanVerificationRequest
 import com.dream.dream_ias.apiResponse.razorpay.RazorPayPostModel
 import com.dream.dream_ias.apiResponse.razorpay.RazorPayValidationRes
+import com.dream.dream_ias.apiResponse.WalletCategoryRes
 import com.dream.dream_ias.base.BaseRepository
 import com.dream.dream_ias.network.RazorPayRestClient
 import com.dream.dream_ias.network.RestClient
 import com.dream.dream_ias.network.RestClientForKyc
+import com.dream.dream_ias.util.Resource
 import okhttp3.RequestBody
 import android.util.Log
 
@@ -96,7 +98,18 @@ object AuthRepository : BaseRepository() {
         RestClient().getApi().withDrowAmount(token, amount, upiId).intoSafe()
 
     suspend fun getAmount(token: String) = RestClient().getApi().getAmount(token).intoSafe()
-    suspend fun getWalletByCategory(token: String, category: String) = RestClient().getApi().getWalletByCategory(token, category).intoSafe()
+    suspend fun getWalletByCategory(token: String, category: String): Resource<WalletCategoryRes?> {
+        return try {
+            val response = RestClient().getApi().getWalletByCategory(token, category)
+            if (response.isSuccessful) {
+                Resource.Success(response.body())
+            } else {
+                Resource.Failure(Exception("API Error: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Resource.Failure(e)
+        }
+    }
     suspend fun detailsQuestion(token: String, contestId: String) =
         RestClient().getApi().detailsQuestion(token, contestId).intoSafe()
 

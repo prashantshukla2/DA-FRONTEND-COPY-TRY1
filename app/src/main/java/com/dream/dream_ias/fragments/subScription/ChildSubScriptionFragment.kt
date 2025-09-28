@@ -299,7 +299,7 @@ class ChildSubScriptionFragment : BaseFragment<FragmentChildSubScriptionBinding>
                 }
                 is Resource.Success -> {
                     Loaders.hide()
-                    if (it.value?.status == Constants.SUCCESS) {
+                    if (it.value?.status == 200) {
                         // Use WalletManager data for consistent display
                         val totalAmount = WalletManager.getCurrentWalletAmount() + WalletManager.getCurrentWinningAmount()
                         binding.textView25.text = "₹ $totalAmount"

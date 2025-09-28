@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="16dp"
-    android:background="@drawable/round_stroke_8dp_black"
+    android:background="@drawable/round_stroke_8dp_light_blue"
     android:backgroundTint="@color/white"
-    app:cardCornerRadius="8dp">
+    app:cardCornerRadius="8dp"
+    app:strokeColor="#E4F6FF"
+    app:strokeWidth="1dp">
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -18,14 +20,16 @@
             style="@style/normaltxt_14sp_bold"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:background="@drawable/custom_drawable"
             android:paddingHorizontal="@dimen/dp_10"
-            android:paddingVertical="6dp"
+            android:paddingVertical="8dp"
             android:text="IAS-Geography Full length Test"
-            android:textColor="@color/textBlackSecondary"
-            app:layout_constraintEnd_toEndOf="parent"
+            android:textColor="@color/white"
             app:layout_constraintEnd_toStartOf="@id/tvEntry"
+            app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_percent="0.75" />
 
         <TextView
             android:id="@+id/tvEntry"
@@ -105,65 +109,71 @@
             app:layout_constraintTop_toBottomOf="@id/indicator" />
 
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/llInfo"
-            style="@style/normaltxt_10sp_Medium"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:background="@color/colorVariantHighlight"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:orientation="horizontal"
-            android:padding="6dp"
-            android:minHeight="32dp"
             app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvSpotCount">
 
             <TextView
                 android:id="@+id/tvBottomPrice"
-                style="@style/normaltxt_10sp_Regular"
-                android:layout_width="0dp"
+                style="@style/normaltxt_10sp_Medium"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_gravity="center"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
                 android:drawableStart="@drawable/trophy"
                 android:drawablePadding="1dp"
                 android:drawableTint="#00527D"
-                android:gravity="center"
                 android:text="₹1000"
-                android:textColor="#00527D" />
+                android:textColor="@color/dark_blue"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
 
             <TextView
                 android:id="@+id/tvDreamCandidatePrize"
-                style="@style/normaltxt_10sp_Regular"
-                android:layout_width="0dp"
+                style="@style/normaltxt_11sp_Regular"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_gravity="center"
-                android:drawableStart="@drawable/trophy"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
                 android:drawablePadding="1dp"
-                android:drawableTint="#00527D"
-                android:gravity="center"
                 android:text="₹500"
-                android:textColor="#00527D"
-                android:visibility="gone" />
+                android:textColor="@color/dark_blue"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/trophy"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toEndOf="@id/tvBottomPrice"
+                app:layout_constraintEnd_toStartOf="@id/tv_info"
+                app:layout_constraintHorizontal_bias="0.5" />
 
             <TextView
                 android:id="@+id/tv_info"
-                style="@style/normaltxt_10sp_Regular"
-                android:layout_width="0dp"
+                style="@style/normaltxt_11sp_Regular"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_gravity="center"
-                android:drawablePadding="1dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="8dp"
+                android:drawableStart="@drawable/ic_information"
+                android:drawablePadding="4dp"
                 android:drawableTint="#00527D"
-                android:gravity="center"
                 android:text="info"
                 android:textColor="@color/dark_blue"
-                app:drawableStartCompat="@drawable/ic_information" />
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
 
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <!-- <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnStartQuiz"
@@ -181,4 +191,4 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

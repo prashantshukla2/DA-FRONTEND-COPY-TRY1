@@ -3,28 +3,56 @@ package com.dream.dream_ias.apiResponse
 import com.google.gson.annotations.SerializedName
 
 data class GetAmountRes(
-    val data: Data, // No need to use backticks `data`
+    val data: Data,
     val message: String,
-    val status: Int
+    val status: Int  // Changed back to status: Int to match actual API
 ) {
     data class Data(
-        val totalAmount: List<Transaction>,  // totalAmount matches API response
-        val winningAmount: Double, // Added missing "winningAmount" field
-        val data: List<DataX>? // Made nullable for safety
+        val totalAmount: List<TotalAmountItem>,
+        val winningAmount: Int,
+        val data: List<TransactionItem>
+    )
+    
+    data class TotalAmountItem(
+        @SerializedName("_id") val id: String,
+        @SerializedName("userId") val userId: String,
+        @SerializedName("amountType") val amountType: String,
+        val amount: Int,
+        @SerializedName("createdAt") val createdAt: String,
+        @SerializedName("updatedAt") val updatedAt: String,
+        @SerializedName("__v") val version: Int,
+        val paymentStatus: String? = null,
+        val transactionId: String? = null,
+        val type: String? = null
+    )
+    
+    data class TransactionItem(
+        @SerializedName("_id") val id: String,
+        @SerializedName("userId") val userId: String,
+        val contestId: String? = null,
+        val type: String,
+        val amount: Int,
+        val paymentStatus: String? = null,
+        val status: String,
+        val isKycdone: Boolean,
+        val isActive: Boolean,
+        val isDeleted: Boolean,
+        @SerializedName("createdAt") val createdAt: String,
+        @SerializedName("updatedAt") val updatedAt: String,
+        @SerializedName("__v") val version: Int,
+        val examId: String? = null,
+        val upiId: String? = null,
+        val orderId: String? = null
     )
 
-    data class DataX( // This represents "data": [] which is currently empty
-        @SerializedName("_id") val id: String,
-        val amount: Double,
-        val createdAt: String,
-        val updatedAt: String,
-        val userId: String,
-        val version: Int,  // __v is version in API
-        val paymentStatus: String?,
-        @SerializedName("trasnId") val transactionId: String?, // Fixed typo
-        val type: String?,
-        val upiId: String?,
-        val status: String?
+    data class DataX( // This represents individual transaction items
+        val id: String,
+        val amount: Int,
+        val type: String,
+        val status: String,
+        val date: String,
+        val paymentStatus: String,
+        val description: String
     )
 
     data class Transaction(

@@ -141,9 +141,13 @@ class AuthViewModel : ViewModel() {
         viewModelScope.launch {
             _myTestContestList.value = Resource.Loading
             try {
-                _myTestContestList.value = AuthRepository.myTestContestList(token, testId)
+                Log.d("API_DEBUG", "Calling myTestContestList API with testId: $testId")
+                val result = AuthRepository.myTestContestList(token, testId)
+                Log.d("API_DEBUG", "myTestContestList API response: $result")
+                _myTestContestList.value = result
             } catch (e: Exception) {
-                Log.e("error", "$e")
+                Log.e("API_DEBUG", "myTestContestList API error: ${e.message}", e)
+                _myTestContestList.value = Resource.Failure(e)
             }
         }
     }
@@ -282,9 +286,9 @@ class AuthViewModel : ViewModel() {
         MutableLiveData()
     val _getAmountLiveData: MutableLiveData<Resource<GetAmountRes?>?> get() = _getAmount
     
-    private val _getWalletByCategory: MutableLiveData<Resource<GetAmountRes?>?> =
+    private val _getWalletByCategory: MutableLiveData<Resource<WalletCategoryRes?>?> =
         MutableLiveData()
-    val _getWalletByCategoryLiveData: MutableLiveData<Resource<GetAmountRes?>?> get() = _getWalletByCategory
+    val _getWalletByCategoryLiveData: MutableLiveData<Resource<WalletCategoryRes?>?> get() = _getWalletByCategory
     fun _getAmount(token: String) {
         // Prevent multiple simultaneous calls
         if (isWalletApiCallInProgress) {
