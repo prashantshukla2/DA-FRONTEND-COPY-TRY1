@@ -119,7 +119,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount: ${list?.dreamCandidatePrizeAmount}")
             Log.d("DreamAspirantDebug", "Regular Prize Amount: ${list?.prizeAmount}")
             Log.d("DreamAspirantDebug", "Dream Candidate Prize Amount (int): ${list?.dreamCandidatePrizeAmount?.toIntOrNull()}")
-            
+
             if (list?.prizeType?.equals("crosscutOff") == true) {
                 if (isDreamAspirantContest && list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
                     binding.tvBottomPrice.text =
@@ -303,7 +303,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
 
 
                         println("Start time in milliseconds: $startTimeMillis")
-                        
+
                         // Contest joined successfully - just go back
                         onBackPressed()
                         finish()
@@ -374,7 +374,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                 // Show the same content as NOT_JOINED but with modified button
                 binding.clAlreadyJoined.visibility = View.GONE
                 binding.clJoin.visibility = View.VISIBLE
-                
+
                 // Set button to show "Joined" with orange background and make it unclickable
                 binding.btnOffer.isEnabled = false
                 binding.btnOffer.text = "Joined"
@@ -386,7 +386,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                 // Show the same content as NOT_JOINED but with modified button
                 binding.clAlreadyJoined.visibility = View.GONE
                 binding.clJoin.visibility = View.VISIBLE
-                
+
                 // Set button to show "Joined" with orange background and make it unclickable
                 binding.btnOffer.isEnabled = false
                 binding.btnOffer.text = "Joined"
@@ -397,7 +397,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             BundleKey.NOT_JOINED.name -> {
                 binding.clAlreadyJoined.visibility = View.GONE
                 binding.clJoin.visibility = View.VISIBLE
-                
+
                 // Reset button to default state for joining
                 binding.btnOffer.isEnabled = true
                 binding.btnOffer.background = ContextCompat.getDrawable(this, R.drawable.button_bg_green)
@@ -405,7 +405,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             }
         }
     }
-    
+
     private fun setupWalletObserver() {
         viewModel._getAmountLiveData.observe(this) {
             when (it) {
@@ -466,7 +466,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                     ).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK and Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 )
             }
-            
+
             // Set up add wallet button click listener
             binding.btnAddWallet.setOnClickListener {
                 startActivity(
@@ -476,24 +476,24 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                     ).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK and Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 )
             }
-            
+
             // Refresh wallet data
             getAmountAPI()
-            
+
         } catch (e: Exception) {
             Log.e("CatchException", "setupWalletDisplay: ${e.message}")
         }
     }
-    
+
     private fun getAmountAPI() {
         val token = App.app.prefManager.loginData?.jwtToken.toString()
-        
+
         // Use WalletManager to prevent duplicate calls
         if (WalletManager.isRefreshing()) {
             Log.d("TestInfoActivity", "Wallet refresh already in progress, skipping...")
             return
         }
-        
+
         CoroutineScope(Dispatchers.Main).launch {
             viewModel._getAmount(token)
         }
@@ -641,6 +641,8 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
         contestNameTv.text = list?.testTitle ?: "Contest"
         tvLiveStream.text = "You need ₹$requiredAmount to join this contest.\nYour current balance is ₹$currentAmount."
 
+        tvLiveStream1.visibility = View.GONE
+
         // Set up close button
         crossImg.setOnClickListener {
             dialog.dismiss()
@@ -698,19 +700,21 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
         textView17.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_light))
         contestNameTv.text = list?.testTitle ?: "Contest"
         tvLiveStream.text = "You cannot join this contest as the test has already started."
+        tvLiveStream1.visibility = View.GONE
+
 
         // Set up close button
         crossImg.setOnClickListener {
             dialog.dismiss()
         }
-        
+
         val window = dialog.window
         if (window != null) {
             window.setLayout(
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT
             )
         }
-        
+
         dialog.show()
     }
 
