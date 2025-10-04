@@ -128,9 +128,11 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
             "Test Information"
         }
 
+/*
         // Set wallet amount
         val walletAmount = App.app.prefManager.wallect_amt
         binding.tvWallet.text = "₹ $walletAmount"
+*/
 
         // Back button click listener
         binding.ivBack.setOnClickListener {
@@ -138,14 +140,14 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
         }
 
         // Add wallet button click listener
-        binding.btnAddWallet.setOnClickListener {
+        /*binding.btnAddWallet.setOnClickListener {
             startActivity(Intent(this, WalletActivity::class.java))
-        }
+        }*/
 
         // Wallet section click listener
-        binding.llEndOptions.setOnClickListener {
+        /*binding.llEndOptions.setOnClickListener {
             startActivity(Intent(this, WalletActivity::class.java))
-        }
+        }*/
     }
 
     private fun loadPracticeTestData() {
@@ -294,7 +296,11 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
             } else {
                 // Contest already started -> directly play video
                 if (liveStreamMillis > 0) {
+                    val startMillis = CommonUtil.epochSecondsToMillis(list.get(0)?.finalTime)
+                    val currentMillis = System.currentTimeMillis()
+                    val timeUntilStart = startMillis - currentMillis
                     setupVideo()
+                    startVideoTimer(timeUntilStart, startMillis)
                 } else {
                     // Video time over -> start test
                     startTest()
@@ -422,14 +428,14 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
                 val sec = millisUntilFinished / 1000 % 60
 
                 if (hours > 0) {
-                    binding.timerTv.text = binding.root.context.getString(
+                    binding.tvCountdownTimer.text = binding.root.context.getString(
                         R.string.hour_min_sec,
                         f.format(hours),
                         f.format(min),
                         f.format(sec)
                     )
                 } else {
-                    binding.timerTv.text = binding.root.context.getString(
+                    binding.tvCountdownTimer.text = binding.root.context.getString(
                         R.string.min_sec,
                         f.format(min),
                         f.format(sec)
@@ -559,8 +565,8 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
     override fun onResume() {
         super.onResume()
         // Update wallet amount in case it changed
-        val walletAmount = App.app.prefManager.wallect_amt
-        binding.tvWallet.text = "₹ $walletAmount"
+        /*val walletAmount = App.app.prefManager.wallect_amt
+        binding.tvWallet.text = "₹ $walletAmount"*/
     }
 
     private fun startHeaderTimer() {

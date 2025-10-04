@@ -52,6 +52,8 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
     private val pollingInterval = 10_000L // 10 sec
     private var isPollingScheduled = false
     private var reviewingDialog: Dialog? = null
+    private var pdf = ""
+    private var solLink = ""
 
 
     override fun getLayout(): ActivityResultsBinding {
@@ -436,9 +438,9 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             hasWonAnyContest = false
                             updateOverallPerformanceCard(hasWonAnyContest, 0.0)
 
-                            App.app.prefManager.pdfSolution =
+                            pdf =
                                 contests?.get(0)?.solutionData?.solution?.pdf ?: ""
-                            App.app.prefManager.linkVideoSolution =
+                            solLink =
                                 contests?.get(0)?.solutionData?.solution?.link ?: ""
 
                             Log.d("API_DEBUG", "=== ResultsActivity: Contest list received ===")
@@ -498,9 +500,9 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                         listPracticeAnswer.clear()
                         listPracticeAnswer.addAll(it.value.data?.result?.get(0)?.answers!!)
                         println("=======${it.value.data?.result!!}")
-                        App.app.prefManager.pdfSolution =
+                        pdf =
                             it.value.data?.result?.get(0)?.solutionData?.solution?.pdf ?: ""
-                        App.app.prefManager.linkVideoSolution =
+                        solLink =
                             it.value.data?.result?.get(0)?.solutionData?.solution?.link ?: ""
 //                        binding.rcy.layoutManager = GridLayoutManager(this, 2)
 //                        binding.rcy.adapter = ResultsAdapter(
@@ -856,6 +858,8 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                 Intent(this, SolutionForContestActivity::class.java).putExtra(
                     "from", from
                 )
+                    .putExtra("pdf", pdf)
+                    .putExtra("solution", solLink)
             )
         }
     }
