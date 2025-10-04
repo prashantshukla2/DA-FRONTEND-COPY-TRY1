@@ -41,8 +41,8 @@ class CompletedPracticeFragment : BaseFragment<FragmentCompletedTestBinding>() {
          binding.rvList.adapter = adapter
          adapter.add((0..6).toList())*/
             observer()
-        }catch (e:Exception){
-            Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} "+e.message)
+        } catch (e: Exception) {
+            Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} " + e.message)
         }
     }
 
@@ -137,9 +137,9 @@ class CompletedPracticeFragment : BaseFragment<FragmentCompletedTestBinding>() {
                     get(absoluteAdapterPosition).testData?.duration ?: ""
                 binding.tvBottomNegativeMark.text =
                     "${get(absoluteAdapterPosition).negativeMarking?.marking ?: 0} Marks "
-                App.app.prefManager.linkVideoSolution =
-                    get(absoluteAdapterPosition).solution?.link ?: ""
-                App.app.prefManager.pdfSolution = get(absoluteAdapterPosition).solution?.pdf ?: ""
+                /* App.app.prefManager.linkVideoSolution =
+                     get(absoluteAdapterPosition).solution?.link ?: ""
+                 App.app.prefManager.pdfSolution = get(absoluteAdapterPosition).solution?.pdf ?: ""*/
                 binding.textView72.text
                 if (get(absoluteAdapterPosition).isAttempted != true) {
                     binding.tvTimeLeft.text = "Non-Attempted"
@@ -180,6 +180,8 @@ class CompletedPracticeFragment : BaseFragment<FragmentCompletedTestBinding>() {
                             it.context,
                             SolutionForContestActivity::class.java
                         ).putExtra("from", "my_practice_test_completed")
+                            .putExtra("pdf", get(absoluteAdapterPosition).solution?.pdf ?: "")
+                            .putExtra("solution", get(absoluteAdapterPosition).solution?.link ?: "")
                     )
                 }
             }
@@ -190,8 +192,8 @@ class CompletedPracticeFragment : BaseFragment<FragmentCompletedTestBinding>() {
         super.onResume()
         try {
             ongoingList()
-        }catch (e:Exception){
-            Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} "+e.message)
+        } catch (e: Exception) {
+            Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} " + e.message)
         }
     }
 

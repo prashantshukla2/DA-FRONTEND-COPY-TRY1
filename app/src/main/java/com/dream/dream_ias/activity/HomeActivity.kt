@@ -78,8 +78,7 @@ import kotlinx.coroutines.launch
  *
  * @see closeDrawer
  * */
-class
-HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
+class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
     PaymentResultListener {
     private lateinit var dialog: Dialog
     private var drwlist = ArrayList<DrawerModel>()
@@ -279,11 +278,12 @@ HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
     private fun getCurrentAppVersion(): String {
         return try {
             val packageInfo: PackageInfo = packageManager.getPackageInfo(packageName, 0)
-            packageInfo.versionName
+            packageInfo.versionName ?: "Unknown"
         } catch (e: Exception) {
             "Unknown"
         }
     }
+
 
     private fun observer() {
         viewModel.userDetail.observe(this@HomeActivity) {

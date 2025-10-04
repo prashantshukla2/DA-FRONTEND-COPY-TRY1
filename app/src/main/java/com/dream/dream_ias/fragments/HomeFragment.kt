@@ -124,6 +124,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
         // Uncomment if you want to re-fetch the data every time
         // examCategoryList()
         val selectedTabPosition = App.app.prefManager.selectedTab
-        binding.viewPager.setCurrentItem(selectedTabPosition, false)
+        binding.viewPager.post {
+            binding.viewPager.setCurrentItem(selectedTabPosition, false)
+        }
     }
 }

@@ -64,7 +64,8 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
     private var mSocket: Socket? = null
     private val viewModel: AuthViewModel by viewModels()
     private var list = ArrayList<DetailsQuestionList.Data.Result.QuestionsData.TestQue>()
-    var isRoomJoin = true
+    var isRoomJoin = false
+    var isContestStarted = false
     var isOFFON = false
     private var dialog: Dialog? = null
     var startTime = 0L
@@ -524,6 +525,10 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
             }
 
             fun answered() {
+                if (!isRoomJoin) {
+                    joinRoom()
+                    return
+                }
                 if (isOffff) {
                     val selectionAns =
                         if (binding.linearLayout3.isSelected) "a" else if (binding.main2.isSelected) "b" else if (binding.main3.isSelected) "c" else "d"
@@ -640,27 +645,37 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
     }
 
     override fun onConnect(vararg args: Any?) {
+        if (!isRoomJoin ){
+            joinRoom()
+            return
+        }
         Log.d("TAG", "onConnect:  .......")
     }
 
     override fun onDisconnect(vararg args: Any?) {
+        isRoomJoin = false
         Log.d("TAG", "onDisconnect: ..........")
     }
 
     override fun onConnectError(vararg args: Any?) {
+        isRoomJoin = false
         Log.e("TAG", "onConnectError:" + args[0].toString())
     }
 
     override fun onRoomJoin(vararg args: Any?) {
         Log.d("TAG", "onRoomJoin: .............. ${args[0].toString()}")
-        val `object` = JSONObject()
-        `object`.put(ROOM_ID, contestId)
-        `object`.put(CONTEST_ID, contestId)
-        `object`.put(USER_ID, userId)
-        `object`.put(QUESTION_ID, questionId)
-        `object`.put(TEST_ID, testId)
-        Log.d("socket", "RessultsSocket: $`object`")
-        mSocket?.emit(START_CONTEST_RESULTS, `object`)
+        isRoomJoin = true
+        if (!isContestStarted) {
+            isContestStarted = true
+            val `object` = JSONObject()
+            `object`.put(ROOM_ID, contestId)
+            `object`.put(CONTEST_ID, contestId)
+            `object`.put(USER_ID, userId)
+            `object`.put(QUESTION_ID, questionId)
+            `object`.put(TEST_ID, testId)
+            Log.d("socket", "RessultsSocket: $`object`")
+            mSocket?.emit(START_CONTEST_RESULTS, `object`)
+        }
     }
 
     override fun onMessage(vararg args: Any?) {
@@ -668,6 +683,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
     }
 
     override fun onRoomLeave(vararg args: Any?) {
+        isRoomJoin = false
         Log.d("TAG", "onRoomLeave: ........." + args[0].toString())
     }
 
@@ -688,15 +704,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
             mSocket = SocketConnection.connectSocket(this)
             if (mSocket?.connected() != true) {
                 mSocket?.connect()
-                val `object` = JSONObject()
-                `object`.put(ROOM_ID, contestId)
-                `object`.put(CONTEST_ID, contestId)
-                `object`.put(USER_ID, userId)
-                `object`.put(QUESTION_ID, questionId)
-                `object`.put(TEST_ID, testId)
-//                `object`.put(EVENT_MESSAGE, "question")
-                Log.d("socket", "connectSocket: $`object`")
-                mSocket?.emit(EVENT_ROOM_JOIN, `object`)
+                joinRoom()
                 detailsQuestionAPI()
                 observer()
             }
@@ -704,6 +712,18 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
             Log.e("TAG", "connectSocket: ${e.printStackTrace()}")
             e.printStackTrace()
         }
+    }
+
+    private fun joinRoom() {
+        val `object` = JSONObject()
+        `object`.put(ROOM_ID, contestId)
+        `object`.put(CONTEST_ID, contestId)
+        `object`.put(USER_ID, userId)
+        `object`.put(QUESTION_ID, questionId)
+        `object`.put(TEST_ID, testId)
+//                `object`.put(EVENT_MESSAGE, "question")
+        Log.d("socket", "connectSocket: $`object`")
+        mSocket?.emit(EVENT_ROOM_JOIN, `object`)
     }
 
     override fun onResume() {

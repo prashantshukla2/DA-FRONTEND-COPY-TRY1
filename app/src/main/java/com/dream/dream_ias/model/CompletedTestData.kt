@@ -1,5 +1,9 @@
 package com.dream.dream_ias.model
 
+import com.dream.dream_ias.apiResponse.practiceTest.ResultsPracticeRes.Data.Result.SolutionData.NegativeMarking
+import com.dream.dream_ias.apiResponse.practiceTest.ResultsPracticeRes.Data.Result.SolutionData.Solution
+import com.dream.dream_ias.apiResponse.practiceTest.ResultsPracticeRes.Data.Result.SolutionData.TestQue
+
 data class CompletedTestData(
     val status: Int,
     val message: String,
@@ -12,10 +16,29 @@ data class Contest(
     val testTitle: String,
     val contestStatus: String,
     val totalContestCount: Int,
-    val prize: Double? = 0.0
+    val prize: Double? = 0.0,
+    val solutionData: SolutionData?
 )
 
-
+data class SolutionData(
+    var __v: Int?,
+    var _id: String?,
+    var addedId: String?,
+    var createdAt: String?,
+    var date: String?,
+    var examId: String?,
+    var isActive: Boolean?,
+    var isDeleted: Boolean?,
+    var negativeMarking: NegativeMarking?,
+    var questionNo: String?,
+    var solution: Solution?,
+    var testId: String?,
+    var testQues: ArrayList<TestQue>?,
+    var updatedAt: String?,
+    var link: String?,
+    var pdf: String?,
+    var solAvailable: String?
+)
 
 
 data class ContestData(

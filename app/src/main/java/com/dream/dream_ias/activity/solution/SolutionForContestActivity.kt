@@ -34,7 +34,9 @@ class SolutionForContestActivity : BaseActivity<ActivitySolutionforContestBindin
 
     private fun initView() {
         binding.toolbar.tvTittle.text = "Solution for Contest"
-        if (from == "contest") {
+        pdfSolution = intent.getStringExtra("pdf") ?: ""
+        linkSolution = intent.getStringExtra("solution") ?: ""
+        /*if (from == "contest") {
             pdfSolution = App.app.prefManager.pdfSolution
             linkSolution = App.app.prefManager.linkVideoSolution
             println("=========pdfSolution${pdfSolution}")
@@ -54,7 +56,7 @@ class SolutionForContestActivity : BaseActivity<ActivitySolutionforContestBindin
             linkSolution = App.app.prefManager.linkVideoSolution
             println("=========practice${pdfSolution}")
             println("=========practice${linkSolution}")
-        }
+        }*/
         CommonUtil.clearLightStatusBar(this)
         CommonUtil.themeSet(this, window)
     }

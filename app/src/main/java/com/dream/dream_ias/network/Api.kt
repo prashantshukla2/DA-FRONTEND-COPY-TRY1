@@ -1,5 +1,6 @@
 package com.dream.dream_ias.network
 
+import com.dream.dream_ias.BuildConfig
 import com.dream.dream_ias.activity.kycDocument.BanAccountVerificationRequest
 import com.dream.dream_ias.activity.kycDocument.PanVerificationRequest
 import com.dream.dream_ias.apiResponse.*
@@ -275,8 +276,8 @@ interface Api {
 
     @Headers(
         "Content-Type: application/json",
-        "app-id: 68344940a0409d0028dac942",
-        "api-key: YBWMFMX-12NM2TD-P2ENZHZ-VHS7FJ5"
+        BuildConfig.ZOOP_APP_ID,
+        BuildConfig.ZOOP_API_KEY
     )
     @POST(Constants.ZOOM_ONE_PAN_VERIFY)
     suspend fun verifyPan(
@@ -284,8 +285,8 @@ interface Api {
 
     @Headers(
         "Content-Type: application/json",
-        "app-id: 68344940a0409d0028dac942",
-        "api-key: YBWMFMX-12NM2TD-P2ENZHZ-VHS7FJ5"
+        BuildConfig.ZOOP_APP_ID,
+        BuildConfig.ZOOP_API_KEY
     )
     @POST(Constants.ZOOM_ONE_BANK_ACCOUNT_VERIFY)
     suspend fun verifyBankAccount(

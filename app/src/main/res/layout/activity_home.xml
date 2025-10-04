@@ -1,84 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.drawerlayout.widget.DrawerLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mainDrw"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     tools:openDrawer="start">
+
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-                <RelativeLayout
-                    android:id="@+id/rlTop"
-                    android:layout_width="match_parent"
+
+        <RelativeLayout
+            android:id="@+id/rlTop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/main_gradient_bg"
+            android:paddingBottom="10dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/ivProfile"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_alignParentStart="true"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="50dp"
+                android:src="@drawable/menu_icon" />
+
+            <TextView
+                style="@style/normaltxt_20spMedium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignTop="@id/ivProfile"
+                android:layout_marginStart="10dp"
+                android:layout_toEndOf="@id/ivProfile"
+                android:gravity="center"
+                android:text="Dream Aspirant"
+                android:textColor="@color/white" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignTop="@id/ivProfile"
+                android:layout_alignBottom="@id/ivProfile"
+                android:layout_alignParentEnd="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+
+                <ImageView
+                    android:id="@+id/ivNotification"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/main_gradient_bg"
-                    android:paddingBottom="10dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
+                    android:layout_marginEnd="@dimen/dp_10"
+                    android:src="@drawable/notification_selector"
+                    android:visibility="visible" />
 
-                    <ImageView
-                        android:id="@+id/ivProfile"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginStart="16dp"
-                        android:layout_marginTop="50dp"
-                        android:src="@drawable/menu_icon" />
+                <ImageView
+                    android:id="@+id/ivWallet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dp_16"
+                    android:src="@drawable/wallet"
+                    android:visibility="visible" />
+            </LinearLayout>
 
-                    <TextView
-                        style="@style/normaltxt_20spMedium"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignTop="@id/ivProfile"
-                        android:layout_marginStart="10dp"
-                        android:layout_toEndOf="@id/ivProfile"
-                        android:gravity="center"
-                        android:text="Dream Aspirant"
-                        android:textColor="@color/white" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignTop="@id/ivProfile"
-                        android:layout_alignBottom="@id/ivProfile"
-                        android:layout_alignParentEnd="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/viewPagerHome"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_below="@id/ivProfile"
+                android:layout_marginTop="@dimen/_16sdp"
+                android:background="@color/white"
+                android:clipChildren="false"
+                android:clipToPadding="false" />
 
 
-                        <ImageView
-                            android:id="@+id/ivNotification"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="@dimen/dp_10"
-                            android:src="@drawable/notification_selector"
-                            android:visibility="visible" />
-
-                        <ImageView
-                            android:id="@+id/ivWallet"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="@dimen/dp_16"
-                            android:src="@drawable/wallet"
-                            android:visibility="visible" />
-                    </LinearLayout>
-
-                        <androidx.viewpager2.widget.ViewPager2
-                            android:id="@+id/viewPagerHome"
-                            android:layout_below="@id/ivProfile"
-                            android:background="@color/white"
-                            android:layout_marginTop="@dimen/_16sdp"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:clipChildren="false"
-                            android:clipToPadding="false" />
-
-
-                </RelativeLayout>
+        </RelativeLayout>
 
 
         <com.google.android.material.bottomappbar.BottomAppBar
@@ -117,9 +119,9 @@
             android:layout_height="wrap_content"
             android:cropToPadding="false"
             android:src="@drawable/bg_floating"
+            android:visibility="visible"
             app:borderWidth="0dp"
             app:elevation="1dp"
-            android:visibility="visible"
             app:fabCustomSize="50dp"
             app:layout_anchor="@id/bottomAppBar"
             app:layout_constraintEnd_toEndOf="parent"
@@ -129,6 +131,7 @@
             app:useCompatPadding="false" />
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/navigationView"
         android:layout_width="wrap_content"
@@ -137,6 +140,7 @@
         android:background="@color/white"
         android:fitsSystemWindows="true"
         android:visibility="visible">
+
         <include
             android:id="@+id/nav"
             layout="@layout/nav_drw" />

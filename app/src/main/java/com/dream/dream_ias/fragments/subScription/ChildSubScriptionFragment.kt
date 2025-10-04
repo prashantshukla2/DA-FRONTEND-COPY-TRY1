@@ -15,6 +15,7 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.dream.dream_ias.BuildConfig
 import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.HomeActivity
 import com.dream.dream_ias.activity.proMember.ProMemberActivity
@@ -485,7 +486,7 @@ class ChildSubScriptionFragment : BaseFragment<FragmentChildSubScriptionBinding>
 
     private fun initiateRazorpayPayment() {
         val checkout = Checkout()
-        checkout.setKeyID("rzp_live_Z6mfIOD19K9z4v")
+        checkout.setKeyID(BuildConfig.RZP_LIVE)
         try {
             val options = JSONObject()
             options.put("name", "Dream Aspirant")

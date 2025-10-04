@@ -60,7 +60,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
     private var fromAlarm: Boolean = false
     private var scheduledRunnable: Runnable? = null
     private val handler = Handler(Looper.getMainLooper())
-    
+
     // Header timer variables
     private var headerTimer: CountDownTimer? = null
     private var isHeaderTimerRunning = false
@@ -80,11 +80,10 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
             isPracticeTest = intent.getBooleanExtra("isPracticeTest", false)
             fromAlarm = intent.getStringExtra("from") == "alarm"
             finalTime = intent.getStringExtra("finalTime") ?: ""
-            liveStreamTime = intent.getStringExtra("videoTime") ?: ""
             streamAvailabe = intent.getStringExtra("videoAvailabe") ?: ""
-            
+
             initView()
-            
+
             if (isPracticeTest) {
                 loadPracticeTestData()
             } else {
@@ -106,7 +105,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
                 when (playbackState) {
                     Player.STATE_ENDED -> {
                         // Video ended, start 10-second countdown
-                        startTenSecondTimer(10 * 1000L)
+//                        startTenSecondTimer(10 * 1000L)
                     }
                 }
             }
@@ -114,10 +113,10 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
             override fun onPlayerError(error: PlaybackException) {
                 Log.e("ExoPlayer", "Error: ${error.message}")
                 // If video fails, start 10-second countdown
-                startTenSecondTimer(10 * 1000L)
+//                startTenSecondTimer(10 * 1000L)
             }
         })
-        
+
         binding.videoView.player = simpleExoPlayer
     }
 
@@ -128,14 +127,27 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
         } else {
             "Test Information"
         }
-        
+
+/*
+        // Set wallet amount
+        val walletAmount = App.app.prefManager.wallect_amt
+        binding.tvWallet.text = "₹ $walletAmount"
+*/
+
         // Back button click listener
         binding.ivBack.setOnClickListener {
             finish()
         }
-        
-        // Initialize header timer
-        startHeaderTimer()
+
+        // Add wallet button click listener
+        /*binding.btnAddWallet.setOnClickListener {
+            startActivity(Intent(this, WalletActivity::class.java))
+        }*/
+
+        // Wallet section click listener
+        /*binding.llEndOptions.setOnClickListener {
+            startActivity(Intent(this, WalletActivity::class.java))
+        }*/
     }
 
     private fun loadPracticeTestData() {
@@ -160,8 +172,6 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
                         if (practiceList.isNotEmpty()) {
                             setupPracticeTestUI()
                             startPracticeTestTimer()
-                            // Restart header timer with new data
-                            startHeaderTimer()
                         }
                     }
                 }
@@ -198,8 +208,6 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
                         if (list.isNotEmpty()) {
                             setupContestUI()
                             startContestTimer()
-                            // Restart header timer with new data
-                            startHeaderTimer()
                         }
                     }
                 }
@@ -236,11 +244,12 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
         val testData = practiceList[0]
         val startTimeString = testData.testData?.teststartTime ?: ""
         val startDateString = testData.testData?.startDate ?: ""
-        
+
         try {
-            val startTimeMillis = CommonUtil.convertDateeeeeToMilliseconds(startDateString, startTimeString)
+            val startTimeMillis =
+                CommonUtil.convertDateeeeeToMilliseconds(startDateString, startTimeString)
             val currentTimeMillis = System.currentTimeMillis()
-            
+
             if (startTimeMillis > 0) {
                 val timeUntilStart = startTimeMillis - currentTimeMillis
                 if (timeUntilStart > 0) {
@@ -264,25 +273,48 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
         val startMillis = CommonUtil.epochSecondsToMillis(testData.testData?.conteststartTime)
         val currentMillis = System.currentTimeMillis()
         val timeUntilStart = startMillis - currentMillis
-        
-        // Simple logic: timer runs until test start time + 2 minutes extra
-        val bufferTime = 2 * 60 * 1000L // 2 minutes in milliseconds
-        val totalTimerDuration = timeUntilStart + bufferTime
-        
-        Log.d("UnifiedTimer", "Test start: $startMillis, current: $currentMillis")
-        Log.d("UnifiedTimer", "Time until start: $timeUntilStart, total duration: $totalTimerDuration")
-        
-        if (totalTimerDuration > 0) {
-            if (streamAvailabe == "yes") {
-                // Show video
-                setupVideo()
+
+        // Buffer time for non-video flow (2 mins)
+        val bufferTime = 2 * 60 * 1000L
+
+        // Live stream duration (if available)
+        val timeString = testData.testData?.liveStreamingTime?.replace(" sec", "")?.trim()
+
+        val seconds = timeString?.toLongOrNull() ?: 0L
+        val liveStreamMillis = seconds * 1000L
+
+        Log.d(
+            "UnifiedTimer",
+            "Test start: $startMillis, current: $currentMillis, timeUntilStart: $timeUntilStart"
+        )
+
+        if (testData.testData?.liveStreaming == "yes") {
+            // --------- VIDEO FLOW -----------
+            if (timeUntilStart > 0) {
+                // User came before contest start -> show countdown till contest start
+                startFullDurationTimer(timeUntilStart, startMillis)
             } else {
-                // Show countdown for test start time + 2 minutes
-                startFullDurationTimer(totalTimerDuration, startMillis)
+                // Contest already started -> directly play video
+                if (liveStreamMillis > 0) {
+                    val startMillis = CommonUtil.epochSecondsToMillis(list.get(0)?.finalTime)
+                    val currentMillis = System.currentTimeMillis()
+                    val timeUntilStart = startMillis - currentMillis
+                    setupVideo()
+                    startVideoTimer(timeUntilStart, startMillis)
+                } else {
+                    // Video time over -> start test
+                    startTest()
+                }
             }
         } else {
-            // Test and buffer period are over
-            startTest()
+            // --------- NON-VIDEO FLOW -----------
+            val totalTimerDuration = timeUntilStart + bufferTime
+            if (totalTimerDuration > 0) {
+                startFullDurationTimer(totalTimerDuration, startMillis)
+            } else {
+                // Contest and buffer over
+                startTest()
+            }
         }
     }
 
@@ -290,7 +322,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
         binding.progressBar.visibility = View.VISIBLE
         binding.timerTv.visibility = View.VISIBLE
         binding.videoView.visibility = View.GONE
-        
+
         timer?.cancel()
         timer = object : CountDownTimer(timeUntilStart, 1000L) {
             override fun onTick(millisUntilFinished: Long) {
@@ -298,7 +330,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
                 val hours = millisUntilFinished / 3600000
                 val min = millisUntilFinished / 60000 % 60
                 val sec = millisUntilFinished / 1000 % 60
-                
+
                 if (hours > 0) {
                     binding.timerTv.text = binding.root.context.getString(
                         R.string.hour_min_sec,
@@ -313,7 +345,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
                         f.format(sec)
                     )
                 }
-                
+
                 // Update progress
                 val totalTime = timeUntilStart
                 val progress = ((totalTime - millisUntilFinished) * 100 / totalTime).toInt()
@@ -333,7 +365,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
         binding.progressBar.visibility = View.VISIBLE
         binding.timerTv.visibility = View.VISIBLE
         binding.videoView.visibility = View.GONE
-        
+
         timer?.cancel()
         timer = object : CountDownTimer(totalDuration, 1000L) {
             override fun onTick(millisUntilFinished: Long) {
@@ -368,6 +400,54 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
             override fun onFinish() {
                 binding.progressBar.visibility = View.GONE
                 binding.timerTv.visibility = View.GONE
+                if (list[0].testData?.liveStreaming == "yes") {
+                    val startMillis = CommonUtil.epochSecondsToMillis(list.get(0)?.finalTime)
+                    val currentMillis = System.currentTimeMillis()
+                    val timeUntilStart = startMillis - currentMillis
+                    setupVideo()
+                    startVideoTimer(timeUntilStart, startMillis)
+                } else {
+                    startTest()
+                }
+            }
+        }
+        timer?.start()
+    }
+
+    private fun startVideoTimer(totalDuration: Long, testStartTime: Long) {
+
+        timer?.cancel()
+        timer = object : CountDownTimer(totalDuration, 1000L) {
+            override fun onTick(millisUntilFinished: Long) {
+                val currentTime = System.currentTimeMillis()
+                val timeUntilTestStart = testStartTime - currentTime
+
+                val f: NumberFormat = DecimalFormat("00")
+                val hours = millisUntilFinished / 3600000
+                val min = millisUntilFinished / 60000 % 60
+                val sec = millisUntilFinished / 1000 % 60
+
+                if (hours > 0) {
+                    binding.tvCountdownTimer.text = binding.root.context.getString(
+                        R.string.hour_min_sec,
+                        f.format(hours),
+                        f.format(min),
+                        f.format(sec)
+                    )
+                } else {
+                    binding.tvCountdownTimer.text = binding.root.context.getString(
+                        R.string.min_sec,
+                        f.format(min),
+                        f.format(sec)
+                    )
+                }
+
+                // Update progress
+                val progress = ((totalDuration - millisUntilFinished) * 100 / totalDuration).toInt()
+                binding.progressBar.progress = progress
+            }
+
+            override fun onFinish() {
                 startTest()
             }
         }
@@ -376,23 +456,36 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
 
     private fun setupVideo() {
         val testData = list[0]
-        val videoUrl = testData.liveStreamingLink ?: ""
-        
+        val videoUrl = testData.testData?.liveStreamingLink ?: ""
+        val startMillis = CommonUtil.epochSecondsToMillis(testData.testData?.conteststartTime)
+        val timeString = "290 sec"
+        val seconds = timeString.replace(" sec", "").trim().toLong()
+        val millis = seconds * 1000L
+        val duration = millis
+        val currentMillis = System.currentTimeMillis()
+        val elapsed = currentMillis - startMillis
+
         if (videoUrl.isNotEmpty()) {
-            binding.videoView.visibility = View.VISIBLE
-            binding.progressBar.visibility = View.GONE
-            binding.timerTv.visibility = View.GONE
-            
-            val mediaItem = MediaItem.fromUri(videoUrl)
-            simpleExoPlayer?.setMediaItem(mediaItem)
-            simpleExoPlayer?.prepare()
-            simpleExoPlayer?.play()
+            if (elapsed < 0) {
+
+            } else if (elapsed in 0..duration) {
+                binding.videoView.visibility = View.VISIBLE
+                binding.progressBar.visibility = View.GONE
+                binding.timerTv.visibility = View.GONE
+
+                val mediaItem = MediaItem.fromUri(videoUrl)
+                simpleExoPlayer?.setMediaItem(mediaItem)
+                simpleExoPlayer?.prepare()
+                simpleExoPlayer?.seekTo(elapsed) // Important: jump to global position
+                simpleExoPlayer?.playWhenReady = true
+                simpleExoPlayer?.volume = 1f
+            } else {
+                startTest()
+            }
         } else {
-            // No video URL, start countdown for test start time + 2 minutes
-            val startMillis = CommonUtil.epochSecondsToMillis(testData.testData?.conteststartTime)
             val currentMillis = System.currentTimeMillis()
             val timeUntilStart = startMillis - currentMillis
-            val bufferTime = 2 * 60 * 1000L // 2 minutes
+            val bufferTime = 2 * 60 * 1000L // 2 min
             val totalTimerDuration = timeUntilStart + bufferTime
             startFullDurationTimer(totalTimerDuration, startMillis)
         }
@@ -403,13 +496,13 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
         binding.timerTv.visibility = View.VISIBLE
         binding.videoView.visibility = View.GONE
         simpleExoPlayer?.stop()
-        
+
         timer?.cancel()
         timer = object : CountDownTimer(duration, 1000L) {
             override fun onTick(millisUntilFinished: Long) {
                 val sec = millisUntilFinished / 1000
                 binding.timerTv.text = "$sec sec"
-                
+
                 // Update progress
                 val progress = ((duration - millisUntilFinished) * 100 / duration).toInt()
                 binding.progressBar.progress = progress
@@ -426,13 +519,17 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
 
     private fun startTest() {
         if (isPracticeTest) {
-            startActivity(Intent(this, QuizActivity::class.java)
-                .putExtra("id", testId)
-                .putExtra("endTest", ""))
+            startActivity(
+                Intent(this, QuizActivity::class.java)
+                    .putExtra("id", testId)
+                    .putExtra("endTest", "")
+            )
         } else {
-            startActivity(Intent(this, QuizMoneyActivity::class.java)
-                .putExtra("contestId", contestId)
-                .putExtra("testId", testId))
+            startActivity(
+                Intent(this, QuizMoneyActivity::class.java)
+                    .putExtra("contestId", contestId)
+                    .putExtra("testId", testId)
+            )
         }
         finish()
     }
@@ -467,25 +564,27 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
 
     override fun onResume() {
         super.onResume()
-        // Timer will continue running from where it left off
+        // Update wallet amount in case it changed
+        /*val walletAmount = App.app.prefManager.wallect_amt
+        binding.tvWallet.text = "₹ $walletAmount"*/
     }
 
     private fun startHeaderTimer() {
         // Cancel existing timer
         headerTimer?.cancel()
-        
+
         Log.d("HeaderTimer", "Starting header timer...")
-        
+
         // Find the next upcoming contest time
         var nextContestStartTime: String? = null
         var nextContestTitle: String? = null
         var earliestTime = Long.MAX_VALUE
-        
+
         if (isPracticeTest && practiceList.isNotEmpty()) {
             val testData = practiceList[0]
             val startTimeString = testData.testData?.teststartTime ?: ""
             val startDateString = testData.testData?.startDate ?: ""
-            
+
             try {
                 val startTimeMillis = CommonUtil.convertDateeeeeToMilliseconds(startDateString, startTimeString)
                 if (startTimeMillis > 0 && startTimeMillis < earliestTime) {
@@ -508,7 +607,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
                 }
             }
         }
-        
+
         // Start timer if we have a valid start time
         if (nextContestStartTime != null) {
             val startMillis = if (isPracticeTest) {
@@ -519,14 +618,14 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
             } else {
                 CommonUtil.epochSecondsToMillis(nextContestStartTime)
             }
-            
+
             val currentMillis = System.currentTimeMillis()
             val timeUntilStart = startMillis - currentMillis
-            
+
             // Add 2 minutes buffer time, same as circular timer
             val bufferTime = 2 * 60 * 1000L // 2 minutes in milliseconds
             val totalTimerDuration = timeUntilStart + bufferTime
-            
+
             Log.d("HeaderTimer", "=== HEADER TIMER CALCULATION ===")
             Log.d("HeaderTimer", "Contest start time: $startMillis")
             Log.d("HeaderTimer", "Current time: $currentMillis")
@@ -534,7 +633,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
             Log.d("HeaderTimer", "Buffer time: ${bufferTime}ms")
             Log.d("HeaderTimer", "Total timer duration: ${totalTimerDuration}ms")
             Log.d("HeaderTimer", "Contest title: $nextContestTitle")
-            
+
             if (totalTimerDuration > 0) {
                 Log.d("HeaderTimer", "Starting header countdown timer with buffer")
                 startHeaderCountdownTimer(totalTimerDuration, nextContestTitle ?: "Test")
@@ -548,10 +647,10 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
             binding.tvCountdownTimer.text = "No Contest"
         }
     }
-    
+
     private fun startHeaderCountdownTimer(totalDuration: Long, contestTitle: String) {
         Log.d("HeaderTimer", "Starting header countdown: ${totalDuration}ms for $contestTitle")
-        
+
         headerTimer?.cancel()
         headerTimer = object : CountDownTimer(totalDuration, 1000) {
             override fun onTick(millisUntilFinished: Long) {
@@ -559,7 +658,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
                 val hours = millisUntilFinished / 3600000
                 val min = millisUntilFinished / 60000 % 60
                 val sec = millisUntilFinished / 1000 % 60
-                
+
                 val timerText = if (hours > 0) {
                     binding.root.context.getString(
                         R.string.hour_min_sec,
@@ -574,11 +673,11 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
                         f.format(sec)
                     )
                 }
-                
+
                 Log.d("HeaderTimer", "Updating header timer: $timerText")
                 binding.tvCountdownTimer.text = timerText
             }
-            
+
             override fun onFinish() {
                 try {
                     Log.d("HeaderTimer", "Header timer finished, showing Live")
@@ -588,16 +687,17 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
                 }
             }
         }.start()
-        
+
         Log.d("HeaderTimer", "Header timer started successfully")
     }
+
 
     override fun onDestroy() {
         super.onDestroy()
         timer?.cancel()
-        timer = null
         headerTimer?.cancel()
         headerTimer = null
+        timer = null
         simpleExoPlayer?.release()
         simpleExoPlayer = null
         scheduledRunnable?.let { handler.removeCallbacks(it) }

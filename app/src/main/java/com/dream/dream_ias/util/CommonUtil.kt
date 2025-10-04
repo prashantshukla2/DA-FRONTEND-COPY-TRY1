@@ -461,8 +461,7 @@ object CommonUtil {
         ActivityCompat.requestPermissions(
             activity,
             arrayOf(
-                Manifest.permission.CAMERA,
-                Manifest.permission.READ_MEDIA_IMAGES
+                Manifest.permission.CAMERA
             ),
             112
         )
@@ -482,12 +481,7 @@ object CommonUtil {
     fun checkCameraPermission2(context: Context): Boolean {
         val camera =
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA)
-        val image =
-            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_IMAGES)
-
-        return if (image != PackageManager.PERMISSION_GRANTED) {
-            false
-        } else camera == PackageManager.PERMISSION_GRANTED
+        return camera == PackageManager.PERMISSION_GRANTED
     }
 
     fun isValidEmail(email: String): Boolean {

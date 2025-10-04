@@ -1,3 +1,28 @@
 /build
+# IDE & build system files
+*.iml
+*.lock
+*.bin
+*.xml (in .idea or build folders)
 local.properties
+gradle.xml
+*.aar.xml
+last-build.bin
+cache.properties
+gc.properties
+executionHistory.lock
+fileHashes.*
+outputFiles.bin
+config.properties
+checksums.lock
+modules.xml
+misc.xml
+assetWizardSettings.xml
+Dream_IAS.iml
+Dream_IAS.app.*.iml
+dependencies-accessors.lock
+buildOutputCleanup.lock
+.gradle/
+.idea/
+
 config.properties

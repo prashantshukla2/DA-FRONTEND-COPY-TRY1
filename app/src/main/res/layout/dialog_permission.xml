@@ -86,7 +86,7 @@
             android:layout_marginBottom="4dp"
             android:background="@drawable/common_white_bg_1"
             android:backgroundTint="@color/colorSecondary"
-            android:text="Allow Display Over Other Apps"
+            android:text="Allow Full Screen Intent"
             android:textAllCaps="false"
             android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
             android:textColor="@color/white"
