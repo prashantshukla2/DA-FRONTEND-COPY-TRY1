@@ -34,7 +34,10 @@ data class SolutionData(
     var solution: Solution?,
     var testId: String?,
     var testQues: ArrayList<TestQue>?,
-    var updatedAt: String?
+    var updatedAt: String?,
+    var link: String?,
+    var pdf: String?,
+    var solAvailable: String?
 )
 
 

@@ -439,9 +439,9 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             updateOverallPerformanceCard(hasWonAnyContest, 0.0)
 
                             pdf =
-                                contests?.get(0)?.solutionData?.solution?.pdf ?: ""
+                                contests?.get(0)?.solutionData?.pdf ?: ""
                             solLink =
-                                contests?.get(0)?.solutionData?.solution?.link ?: ""
+                                contests?.get(0)?.solutionData?.link ?: ""
 
                             Log.d("API_DEBUG", "=== ResultsActivity: Contest list received ===")
                             Log.d("API_DEBUG", "Number of contests: ${contests.size}")
