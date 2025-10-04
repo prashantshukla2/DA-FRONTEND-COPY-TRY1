@@ -700,7 +700,6 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
         textView17.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_light))
         contestNameTv.text = list?.testTitle ?: "Contest"
         tvLiveStream.text = "You cannot join this contest as the test has already started."
-        tvLiveStream1.visibility = View.GONE
 
 
         // Set up close button
