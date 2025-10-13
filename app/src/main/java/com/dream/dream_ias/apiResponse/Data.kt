@@ -26,5 +26,6 @@ data class Data(
     val Subscription:Boolean,
     val kycIsDone :Boolean,
     val isPanVerify :Boolean,
-    val isbankVerify: Boolean
+    val isbankVerify: Boolean,
+    val razorpay_contact_id: String
 )
