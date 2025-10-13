@@ -257,8 +257,9 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 binding.tvDesi.text = get(position).testData?.testsubTitle ?: ""
                 binding.tvTime.text = CommonUtil.formatEpochSeconds(epoch)
                 binding.tvTimeLeft.text = get(position).testData?.conteststartTime ?: ""
-                // Info bar
-                binding.textView80.text = "MEGA ₹ ${formatAmount(get(position).conData?.prizeAmount?.toIntOrNull() ?: 0)}"
+                // Info bar - Use sumofallprize for mega prize display
+                val megaPrizeAmount = get(position).sumofallprize ?: 0
+                binding.textView80.text = "MEGA ₹ ${formatAmount(megaPrizeAmount)}"
                 binding.tvBottomQuestion.text = "${get(position).testData?.questions ?: 0} MCQs"
                 // Info icon click can be set here if needed
                 // Start Test button logic
@@ -498,8 +499,9 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 "Contest: ${get(position).testTitle}, Epoch: ${get(position).conteststartTime}"
             )
             (holder as UpcomingContestsAdapter.ContestsViewHolder).apply {
-                val mega = get(position).contestData?.firstOrNull()?.prizeAmount?.toIntOrNull() ?: 0
-                binding.textView80.text = "MEGA ₹ ${formatAmount(mega)}"
+                // Use sumofallprize for mega prize display
+                val megaPrizeAmount = get(position).sumofallprize ?: 0
+                binding.textView80.text = "MEGA ₹ ${formatAmount(megaPrizeAmount)}"
                 binding.tvContestCount.text = "${get(position).addedContest ?: 0} Contests"
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 binding.tvBottomTitle.text = get(position).testsubTitle ?: ""

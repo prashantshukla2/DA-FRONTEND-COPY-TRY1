@@ -83,6 +83,7 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
                 1 -> "Winnings"
                 2 -> "Entry Fee"
                 3 -> "Withdraws"
+                4 -> "Deductions"
                 else -> ""
             }
         }.attach()
@@ -134,7 +135,7 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
     
     
     inner class WalletViewPagerAdapter : androidx.viewpager2.adapter.FragmentStateAdapter(this) {
-        override fun getItemCount(): Int = 4
+        override fun getItemCount(): Int = 5
         
         override fun createFragment(position: Int): Fragment {
             return when (position) {
@@ -142,6 +143,7 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
                 1 -> WalletTransactionsFragment.newInstance("winning")
                 2 -> WalletTransactionsFragment.newInstance("entryFees")
                 3 -> WalletTransactionsFragment.newInstance("withdrawal")
+                4 -> WalletTransactionsFragment.newInstance("deduction")
                 else -> WalletTransactionsFragment.newInstance("all")
             }
         }

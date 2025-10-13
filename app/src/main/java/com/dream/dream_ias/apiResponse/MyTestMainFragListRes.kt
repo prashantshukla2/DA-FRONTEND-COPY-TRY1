@@ -104,7 +104,9 @@ data class MyTestMainFragListRes(
                 var studentEntrySpotsNo: Int?,
                 var testId: String?,
                 var testTitle: String?,
-                var updatedAt: String?
+                var updatedAt: String?,
+                var sumOfAllPrizeAmount: Int?,
+                var highestPrize: Int?
             ) {
                 data class CrosscutOff(
                     var _id: String?,
@@ -189,7 +191,8 @@ data class MyTestMainFragListRes(
             var updatedAt: String?,
             var userId: String?,
             var finalTime: Long?,
-            var SumofAlltotalPrizeAmount:Int
+            var SumofAlltotalPrizeAmount:Int,
+            var sumofallprize: Int?
         ) {
             data class ContestData(
                 var Guide: List<Any?>?,
@@ -225,6 +228,9 @@ data class MyTestMainFragListRes(
                 var testTitle: String?,
                 var updatedAt: String?,
                 var SumofAlltotalPrizeAmount: Int?,
+                var sumOfAllPrizeAmount: Int?,
+                var highestPrize: Int?,
+                var prizeRanges: ArrayList<TestContestListRes.Data.Result.PrizeRange>?,
                 val addedContest: Int
             ) {
                 data class CrosscutOff(

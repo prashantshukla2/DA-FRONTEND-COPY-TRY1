@@ -25,7 +25,7 @@ data class TestContestListRes(
             var cutofMarks: Int?,
             var dreamCandidateAmount: Int?,
             var dreamCandidatePrizeAmount : String?,
-            var cutoffMarks: List<CutoffMark>?,
+            val cutoffMarks: List<CutoffMark>,
             var entryFee: EntryFee?,
             var examCategory: String?,
             var examId: String?,
@@ -40,16 +40,8 @@ data class TestContestListRes(
             var prizeType: String?,
             var quesPaperId: String?,
             var rangeAmount: ArrayList<RangeAmount>?,
-            var prizeRanges: ArrayList<PrizeRange>?,
             var repeatContestDaily: String?,
             var spots: Spots?,
-            var studentEntrySpotsNo: Int?,
-            var hasUserEntered: Boolean?,
-            var conteststartTimeEpoch: Long?,
-            var totalPrizeAmount: Int?,
-            var isCancelled: Boolean?,
-            var includeDreamCandidate: Boolean?,
-            var mixedCrossCutoff: Any?,
             var testDuration: String?,
             var testId: String?,
             var testStartTime: Int?,
@@ -62,7 +54,11 @@ data class TestContestListRes(
             var duration: String?,
             var updatedAt: String?,
             var testData :TestData,
-            var SumofAlltotalPrizeAmount: Int?
+            var studentEntrySpotsNo: Int?,
+            var hasUserEntered: Boolean,
+            var totalPrizeAmount: Int?,
+            val prizeRanges: List<PrizeRange>,
+            var solutionData: SolutionData?
 
         ):java.io.Serializable {
             data class Guide(
@@ -109,8 +105,8 @@ data class TestContestListRes(
             ):java.io.Serializable
 
             data class CutoffMark(
-                val CutoffMarks: Int?,
-                val prizeAmount: Int?,
+                val CutoffMarks: Int,
+                val prizeAmount: Int,
                 val _id: String
             ):java.io.Serializable
 
@@ -140,6 +136,12 @@ data class TestContestListRes(
                 val createdAt: String,
                 val updatedAt: String,
                 val __v: Int
+            ):java.io.Serializable
+
+            data class SolutionData(
+                var pdf: String?,
+                var link: String?,
+                var solAvailable: String?
             ):java.io.Serializable
         }
     }

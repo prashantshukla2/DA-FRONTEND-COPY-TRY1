@@ -68,6 +68,20 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
                     if (it.value?.status == Constants.SUCCESS) {
                         list.clear()
                         list.addAll(it.value.data?.result!!)
+                        
+                        // Debug logging for received data
+                        Log.d("ContestCardDebug", "=== RECEIVED DATA IN CONTESTS LIST ===")
+                        it.value.data?.result?.forEach { contest ->
+                            Log.d("ContestCardDebug", "Contest: ${contest.testTitle}")
+                            Log.d("ContestCardDebug", "Prize Type: ${contest.prizeType}")
+                            Log.d("ContestCardDebug", "totalPrizeAmount: ${contest.totalPrizeAmount}")
+                            Log.d("ContestCardDebug", "prizeAmount: ${contest.prizeAmount}")
+                            Log.d("ContestCardDebug", "SolutionData PDF: ${contest.solutionData?.pdf}")
+                            Log.d("ContestCardDebug", "SolutionData Link: ${contest.solutionData?.link}")
+                            Log.d("ContestCardDebug", "SolutionData Available: ${contest.solutionData?.solAvailable}")
+                        }
+                        Log.d("ContestCardDebug", "=== END RECEIVED DATA ===")
+                        
                         adapter = ContestsListAdapter()
                         binding.rvList.adapter = adapter
                         adapter.set(list)
@@ -233,11 +247,17 @@ class ContestsListFragment : BaseFragment<FragmentContestsListBinding>() {
 //                    }*/
 //                }
 
-                if (list[position].SumofAlltotalPrizeAmount?.toInt() == 0) {
-                    binding.tvTotalAmount.text = "₹ ${list[position].prizeAmount ?: 0}"
-                } else {
-                    binding.tvTotalAmount.text = "₹ ${list[position].SumofAlltotalPrizeAmount ?: 0}"
-                }
+                // Use totalPrizeAmount for individual contest prize display
+                val totalPrizeAmount = list[position].totalPrizeAmount ?: 0
+                binding.tvTotalAmount.text = "₹ $totalPrizeAmount"
+                
+                // Debug logging for contest cards
+                Log.d("ContestCardDebug", "=== CONTEST CARD DEBUG ===")
+                Log.d("ContestCardDebug", "Contest: ${list[position].testTitle}")
+                Log.d("ContestCardDebug", "Prize Type: ${list[position].prizeType}")
+                Log.d("ContestCardDebug", "totalPrizeAmount: $totalPrizeAmount")
+                Log.d("ContestCardDebug", "prizeAmount: ${list[position].prizeAmount}")
+                Log.d("ContestCardDebug", "=== END CONTEST CARD DEBUG ===")
                 if (get(absoluteAdapterPosition).studentEntrySpotsNo != null) {
                     if (get(absoluteAdapterPosition).spots?.totalNoOfSpots == null) {
                         binding.indicator.visibility = View.GONE

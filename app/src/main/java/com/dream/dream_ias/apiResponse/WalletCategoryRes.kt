@@ -16,7 +16,7 @@ data class WalletCategoryRes(
     
     data class TransactionItem(
         val id: String,
-        val amount: Int,
+        val amount: Double,
         val type: String,
         val status: String,
         val date: String,

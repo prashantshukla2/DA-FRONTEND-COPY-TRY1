@@ -35,32 +35,42 @@ class WalletAdapter(val con : Context, private val category: String = "all") : B
                 val isCredit = it.type == "credit" || it.status == "credit"
                 val isDebit = it.type == "debit" || it.status == "debit"
                 
+                // Format amount to 2 decimal places
+                val formattedAmount = String.format("%.2f", it.amount)
+                
                 // Use category to determine display type since backend filters by category
                 when (category) {
                     "entryFees" -> {
                         // Entry Fee - Red with minus icon
-                        binding.tvAmount.text = "-₹${it.amount}"
+                        binding.tvAmount.text = "-₹$formattedAmount"
                         binding.ivIcon.setImageResource(R.drawable.baseline_horizontal_rule_24)
                         binding.ivIcon.backgroundTintList = ContextCompat.getColorStateList(con, R.color.red)
                         binding.tvTitle.text = "Entry Fee"
                     }
+                    "deduction" -> {
+                        // Deduction - Red with minus icon (same as Entry Fee)
+                        binding.tvAmount.text = "-₹$formattedAmount"
+                        binding.ivIcon.setImageResource(R.drawable.baseline_horizontal_rule_24)
+                        binding.ivIcon.backgroundTintList = ContextCompat.getColorStateList(con, R.color.red)
+                        binding.tvTitle.text = "Deduction"
+                    }
                     "winning" -> {
                         // Winnings - Green with plus icon
-                        binding.tvAmount.text = "+₹${it.amount}"
+                        binding.tvAmount.text = "+₹$formattedAmount"
                         binding.ivIcon.setImageResource(R.drawable.baseline_add_24)
                         binding.ivIcon.backgroundTintList = ContextCompat.getColorStateList(con, R.color.text_green)
                         binding.tvTitle.text = "Winning"
                     }
                     "deposit" -> {
                         // Deposits - Green with plus icon
-                        binding.tvAmount.text = "+₹${it.amount}"
+                        binding.tvAmount.text = "+₹$formattedAmount"
                         binding.ivIcon.setImageResource(R.drawable.baseline_add_24)
                         binding.ivIcon.backgroundTintList = ContextCompat.getColorStateList(con, R.color.text_green)
                         binding.tvTitle.text = "Deposit"
                     }
                     "withdrawal" -> {
                         // Withdrawals - Red with minus icon
-                        binding.tvAmount.text = "-₹${it.amount}"
+                        binding.tvAmount.text = "-₹$formattedAmount"
                         binding.ivIcon.setImageResource(R.drawable.baseline_horizontal_rule_24)
                         binding.ivIcon.backgroundTintList = ContextCompat.getColorStateList(con, R.color.red)
                         binding.tvTitle.text = "Withdrawal"
@@ -70,21 +80,21 @@ class WalletAdapter(val con : Context, private val category: String = "all") : B
                         when {
                             isDebit -> {
                                 // General debit - Red with minus icon
-                                binding.tvAmount.text = "-₹${it.amount}"
+                                binding.tvAmount.text = "-₹$formattedAmount"
                                 binding.ivIcon.setImageResource(R.drawable.baseline_horizontal_rule_24)
                                 binding.ivIcon.backgroundTintList = ContextCompat.getColorStateList(con, R.color.red)
                                 binding.tvTitle.text = it.type?.capitalize() ?: "Debit"
                             }
                             isCredit -> {
                                 // General credit - Green with plus icon
-                                binding.tvAmount.text = "+₹${it.amount}"
+                                binding.tvAmount.text = "+₹$formattedAmount"
                                 binding.ivIcon.setImageResource(R.drawable.baseline_add_24)
                                 binding.ivIcon.backgroundTintList = ContextCompat.getColorStateList(con, R.color.text_green)
                                 binding.tvTitle.text = it.type?.capitalize() ?: "Credit"
                             }
                             else -> {
                                 // Default case
-                                binding.tvAmount.text = "₹${it.amount}"
+                                binding.tvAmount.text = "₹$formattedAmount"
                                 binding.ivIcon.setImageResource(R.drawable.baseline_horizontal_rule_24)
                                 binding.ivIcon.backgroundTintList = ContextCompat.getColorStateList(con, R.color.dark_gray)
                                 binding.tvTitle.text = it.type?.capitalize() ?: "Transaction"

@@ -29,6 +29,7 @@ import com.dream.dream_ias.apiResponse.NewContestResults
 import com.dream.dream_ias.apiResponse.practiceTest.ResultsPracticeRes
 import com.dream.dream_ias.databinding.ActivityResultsBinding
 import com.dream.dream_ias.model.Contest
+import com.dream.dream_ias.model.Contestt
 import com.dream.dream_ias.model.ResultsModel
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.util.ErrorUtil.getError
@@ -438,10 +439,9 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             hasWonAnyContest = false
                             updateOverallPerformanceCard(hasWonAnyContest, 0.0)
 
-                            pdf =
-                                contests?.get(0)?.solutionData?.pdf ?: ""
-                            solLink =
-                                contests?.get(0)?.solutionData?.link ?: ""
+                            // Note: solutionData not available in current API response
+                            pdf = ""
+                            solLink = ""
 
                             Log.d("API_DEBUG", "=== ResultsActivity: Contest list received ===")
                             Log.d("API_DEBUG", "Number of contests: ${contests.size}")
@@ -449,8 +449,9 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                                 Log.d("API_DEBUG", "Contest $index:")
                                 Log.d("API_DEBUG", "  - testId: ${contest.testId}")
                                 Log.d("API_DEBUG", "  - contestId: ${contest.contestId}")
+                                Log.d("API_DEBUG", "  - contestName: ${contest.contestName}")
                                 Log.d("API_DEBUG", "  - testTitle: ${contest.testTitle}")
-                                Log.d("API_DEBUG", "  - contestStatus: ${contest.contestStatus}")
+                                Log.d("API_DEBUG", "  - status: ${contest.status}")
                             }
 
                             setupTabLayout(contests) // Pass the entire list of contests
@@ -616,9 +617,9 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
         }
     }
 
-    private fun setupTabLayout(tests: List<Contest>) {
+    private fun setupTabLayout(tests: List<Contestt>) {
         tests.forEachIndexed { index, contest ->
-            val tab = binding.tabLayout.newTab().setText(contest.testTitle)
+            val tab = binding.tabLayout.newTab().setText(contest.contestName ?: "Contest ${index + 1}")
             binding.tabLayout.addTab(tab, index)
         }
 
@@ -637,7 +638,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
             "Tests array: ${tests.map { "testId: ${it.testId}, contestId: ${it.contestId}" }}"
         )
 //        viewModel._getMyContestCompletedResult(token, tests[0].contestId)
-        startPolling(token, tests[0].contestId, testId)
+        startPolling(token, tests[0].contestId ?: "", testId)
         binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
                 Log.d("API_DEBUG", "=== ResultsActivity: Tab selected ===")
@@ -645,7 +646,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                 stopPolling()
                 val selectedIndex = tab?.position ?: 0
                 val selectedContest = tests[selectedIndex]
-                val selectedContestId = selectedContest.contestId
+                val selectedContestId = selectedContest.contestId ?: ""
                 val selectedTestId = testId
                 val token = App.app.prefManager.loginData?.jwtToken.toString()
 

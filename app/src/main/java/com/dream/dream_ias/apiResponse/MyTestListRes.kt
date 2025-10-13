@@ -484,7 +484,8 @@ data class MyTestListRes(
             var totalIncorrect: Int?,
             var totalCorrectAnswers: Int?,
             var updatedAt: String?,
-            var userId: String?
+            var userId: String?,
+            var sumofallprize: Int?
         ) {
             data class Answer(
                 var _id: String?,
@@ -776,7 +777,9 @@ data class MyTestListRes(
            var testsubTitle: String?,
            var totalMarks: Int?,
            var updatedAt: String?,
-           var SumofAlltotalPrizeAmount: Int?
+           var SumofAlltotalPrizeAmount: Int?,
+           var sumOfAllPrizeAmount: Int?,
+           var sumofallprize: Int?
        ) {
            data class ConfigureGuide(
                var _id: String?,

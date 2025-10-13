@@ -7,7 +7,7 @@ import com.dream.dream_ias.apiResponse.practiceTest.ResultsPracticeRes.Data.Resu
 data class CompletedTestData(
     val status: Int,
     val message: String,
-    val data: List<Contest>
+    val data: List<Contestt>
 )
 
 data class Contest(
@@ -48,31 +48,49 @@ data class ContestData(
 )
 
 data class Contestt(
-    val _id: String,
-    val contestId: String,
-    val userId: String,
-    val examId: String,
-    val testId: String,
-    val amount: Int,
-    val status: String,
-    val paymentStatus: String,
-    val isParticipate: Boolean,
-    val isProcessed: Boolean,
-    val totalCorrectAnswers: Int,
-    val totalIncorrect: Int,
-    val totalScore: Double,
-    val ranking: Int,
-    val prize: Int,
-    val negativeMarking: Int,
-    val noOfAttempts: Int,
-    val responseTimeInSec: Double,
-    val unAttempts: Int,
-    val isPrizeWinning: Boolean,
-    val winningAmount: Int,
-    val answers: List<Answer>,  // Assuming this could be an empty list or a list of objects
-    val createdAt: String,
-    val updatedAt: String,
-    val __v: Int
+    val contestName: String? = null,
+    val testTitle: String? = null,
+    val _id: String? = null,
+    val contestId: String? = null,
+    val userId: String? = null,
+    val examId: String? = null,
+    val testId: String? = null,
+    val amount: Int? = null,
+    val status: String? = null,
+    val paymentStatus: String? = null,
+    val isParticipate: Boolean? = null,
+    val isProcessed: Boolean? = null,
+    val totalCorrectAnswers: Int? = null,
+    val totalIncorrect: Int? = null,
+    val totalScore: Double? = null,
+    val ranking: Int? = null,
+    val prize: Int? = null,
+    val negativeMarking: Int? = null,
+    val noOfAttempts: Int? = null,
+    val responseTimeInSec: Double? = null,
+    val unAttempts: Int? = null,
+    val isPrizeWinning: Boolean? = null,
+    val winningAmount: Int? = null,
+    val answers: List<Answer>? = null,  // Assuming this could be an empty list or a list of objects
+    val createdAt: String? = null,
+    val updatedAt: String? = null,
+    val __v: Int? = null,
+    val participationStatus: String? = null,
+    val totalCorrect: Int? = null,
+    val negativeMarkPercent: Int? = null,
+    val noOfQuestions: Int? = null,
+    val prizeAwarded: Boolean? = null,
+    val totalUnattempted: Int? = null,
+    val totalParticipants: Int? = null,
+    // New fields from completed_test_list API
+    val contestStatus: String? = null,
+    val totalContestCount: Int? = null,
+    val examName: String? = null,
+    val testSubtitle: String? = null,
+    val testDate: String? = null,
+    val prizeType: String? = null,
+    val sumOfAllPrizeAmount: Int? = null,
+    val startTime: String? = null
 )
 
 

@@ -159,15 +159,22 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                     if (it.value?.status == Constants.SUCCESS) {
                         availableContestList = it.value.data?.result ?: ArrayList()
                         
-                        // Set the total SumofAlltotalPrizeAmount from Data level to each contest
-                        val totalPrizeAmount = it.value.data?.SumofAlltotalPrizeAmount
-                        availableContestList?.forEach { contest ->
-                            contest.SumofAlltotalPrizeAmount = totalPrizeAmount?.toInt()
+                        // Debug logging for solutionData
+                        Log.d("SolutionDataDebug", "=== AVAILABLE CONTESTS SOLUTION DATA ===")
+                        it.value.data?.result?.forEach { contest ->
+                            Log.d("SolutionDataDebug", "Contest: ${contest.testTitle}")
+                            Log.d("SolutionDataDebug", "SolutionData PDF: ${contest.solutionData?.pdf}")
+                            Log.d("SolutionDataDebug", "SolutionData Link: ${contest.solutionData?.link}")
+                            Log.d("SolutionDataDebug", "SolutionData Available: ${contest.solutionData?.solAvailable}")
                         }
+                        Log.d("SolutionDataDebug", "=== END SOLUTION DATA ===")
+                        
+                        // Keep individual contest totalPrizeAmount values (don't override with SumofAlltotalPrizeAmount)
+                        // Each contest should use its own totalPrizeAmount from the API response
                         
                         Log.d(
                             "CountdownTimer",
-                            "Available contests updated: ${availableContestList?.size ?: 0}, Total Prize Amount: $totalPrizeAmount"
+                            "Available contests updated: ${availableContestList?.size ?: 0}"
                         )
                         setupAdapter()
                         // Restart countdown timer after available contests are updated
@@ -300,8 +307,22 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                 // Dream Contest: Above progress bar shows prizeAmount (same as footer)
                 binding.tvTotalAmount.text = "₹ ${contest.contestData?.prizeAmount ?: 0}"
             } else {
-                // Other contests: Show total prize pool
-                binding.tvTotalAmount.text = "₹ ${contest.SumofAlltotalPrizeAmount ?: 0}"
+                // For custom contests, use sumOfAllPrizeAmount for joined contests
+                val totalAmount = if (contest.contestData?.prizeType == "custom") {
+                    contest.contestData?.sumOfAllPrizeAmount ?: 0
+                } else {
+                    contest.contestData?.prizeAmount?.toIntOrNull() ?: 0
+                }
+                binding.tvTotalAmount.text = "₹ $totalAmount"
+                
+                // Debug logging for joined contest cards
+                Log.d("JoinedContestCardDebug", "=== JOINED CONTEST CARD DEBUG ===")
+                Log.d("JoinedContestCardDebug", "Contest: ${contest.contestData?.testTitle}")
+                Log.d("JoinedContestCardDebug", "Prize Type: ${contest.contestData?.prizeType}")
+                Log.d("JoinedContestCardDebug", "sumOfAllPrizeAmount: ${contest.contestData?.sumOfAllPrizeAmount}")
+                Log.d("JoinedContestCardDebug", "prizeAmount: ${contest.contestData?.prizeAmount}")
+                Log.d("JoinedContestCardDebug", "Displayed Amount: $totalAmount")
+                Log.d("JoinedContestCardDebug", "=== END JOINED CONTEST CARD DEBUG ===")
             }
 
             if (contest.contestData?.studentEntrySpotsNo != null) {
@@ -412,9 +433,10 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                         Log.d("DreamAspirantDebug", "CrosscutOff - using dream candidate prize: ₹${contestData.dreamCandidatePrizeAmount ?: 0}")
                     }
                 } else if (contestData?.prizeType == "custom") {
-                    // Custom Contest: Footer shows rangeAmount[0].amount
-                    binding.tvBottomPrice.text = "₹${contestData.rangeAmount?.firstOrNull()?.amount ?: 0}"
-                    Log.d("DreamAspirantDebug", "Custom - using rangeAmount[0].amount: ₹${contestData.rangeAmount?.firstOrNull()?.amount ?: 0}")
+                    // Custom Contest: Footer shows sumOfAllPrizeAmount for joined contests
+                    val totalAmount = contestData.sumOfAllPrizeAmount ?: 0
+                    binding.tvBottomPrice.text = "₹$totalAmount"
+                    Log.d("DreamAspirantDebug", "Custom - using sumOfAllPrizeAmount: ₹$totalAmount")
                 } else if (contestData?.prizeType == "dreamcandidate") {
                     // Dream Contest: Footer shows prizeAmount
                     binding.tvBottomPrice.text = "₹${contestData.prizeAmount ?: 0}"
@@ -439,8 +461,8 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                 // Dream Contest: Above progress bar shows prizeAmount (same as footer)
                 binding.tvTotalAmount.text = "₹ ${contest.prizeAmount ?: 0}"
             } else {
-                // Other contests: Show total prize pool
-                binding.tvTotalAmount.text = "₹ ${contest.SumofAlltotalPrizeAmount ?: 0}"
+                // Other contests: Show individual contest prize amount
+                binding.tvTotalAmount.text = "₹ ${contest.totalPrizeAmount ?: 0}"
             }
 
             val spots = contest.spots
@@ -568,11 +590,20 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
                 binding.root.setOnClickListener {
                     val item = get(absoluteAdapterPosition)
                     if (item.isJoined) {
+                        Log.e("TEST_LOG", "Joined contest clicked - THIS SHOULD APPEAR")
                         // Handle joined contest click
                         val contest = item.contest as MyTestMainFragListRes.Data.Result
                         // Navigate to test info for joined contest
                         // Convert joined contest to TestContestListRes format for TestInfoActivity
                         val testContest = convertJoinedToTestContest(contest)
+                        
+                        // Debug: Log the converted data
+                        Log.d("JoinedContestDebug", "=== CONVERTED DATA FOR TESTINFO ===")
+                        Log.d("JoinedContestDebug", "Contest: ${testContest.testTitle}")
+                        Log.d("JoinedContestDebug", "totalPrizeAmount: ${testContest.totalPrizeAmount}")
+                        Log.d("JoinedContestDebug", "prizeRanges: ${testContest.prizeRanges}")
+                        Log.d("JoinedContestDebug", "=== END CONVERTED DATA ===")
+                        
                         val intent = Intent(
                             it.context, TestInfoActivity::class.java
                         ).apply {
@@ -1226,6 +1257,14 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
     }
 
     fun convertJoinedToTestContest(joinedContest: MyTestMainFragListRes.Data.Result): TestContestListRes.Data.Result {
+        // Debug: Log the raw data from joined contest
+        Log.d("JoinedContestDebug", "=== RAW JOINED CONTEST DATA ===")
+        Log.d("JoinedContestDebug", "Contest: ${joinedContest.contestData?.testTitle}")
+        Log.d("JoinedContestDebug", "sumOfAllPrizeAmount: ${joinedContest.contestData?.sumOfAllPrizeAmount}")
+        Log.d("JoinedContestDebug", "prizeRanges from API: ${joinedContest.contestData?.prizeRanges}")
+        Log.d("JoinedContestDebug", "prizeRanges size: ${joinedContest.contestData?.prizeRanges?.size ?: 0}")
+        Log.d("JoinedContestDebug", "=== END RAW DATA ===")
+        
         // Create a TestContestListRes.Data.Result from the joined contest data
         return TestContestListRes.Data.Result(
             Guide1 = ArrayList(),
@@ -1307,13 +1346,47 @@ class MyContestsFragment : BaseFragment<FragmentMyContestsListBinding>() {
             ),
             studentEntrySpotsNo = joinedContest.contestData?.studentEntrySpotsNo,
             hasUserEntered = true,
-            conteststartTimeEpoch = joinedContest.finalTime?.toString()?.toLongOrNull(),
-            totalPrizeAmount = joinedContest.SumofAlltotalPrizeAmount,
-            isCancelled = false,
-            includeDreamCandidate = false,
-            mixedCrossCutoff = null,
-            SumofAlltotalPrizeAmount = joinedContest.SumofAlltotalPrizeAmount,
-            prizeRanges = ArrayList()
+            totalPrizeAmount = if (joinedContest.contestData?.prizeType == "dreamcandidate") {
+                // For dream contests, use individual prize amount
+                joinedContest.contestData?.prizeAmount?.toIntOrNull().also { 
+                    Log.d("JoinedContestDebug", "Setting totalPrizeAmount (dream contest individual prize): $it for contest: ${joinedContest.contestData?.testTitle}")
+                }
+            } else {
+                // For custom contests, use sumOfAllPrizeAmount
+                joinedContest.contestData?.sumOfAllPrizeAmount.also { 
+                    Log.d("JoinedContestDebug", "Setting totalPrizeAmount (custom contest sum): $it for contest: ${joinedContest.contestData?.testTitle}")
+                }
+            },
+            prizeRanges = joinedContest.contestData?.prizeRanges.also { 
+                Log.d("JoinedContestDebug", "Setting prizeRanges: $it for contest: ${joinedContest.contestData?.testTitle}")
+            } ?: ArrayList(),
+            solutionData = null // Joined contests don't have solutionData from this API
         )
+    }
+
+    private fun convertRangeAmountToPrizeRanges(rangeAmountList: ArrayList<MyTestMainFragListRes.Data.Result.ContestData.RangeAmount>?): ArrayList<TestContestListRes.Data.Result.PrizeRange> {
+        val prizeRanges = ArrayList<TestContestListRes.Data.Result.PrizeRange>()
+        
+        Log.d("ConversionDebug", "=== CONVERTING RANGE AMOUNT TO PRIZE RANGES ===")
+        Log.d("ConversionDebug", "Input rangeAmountList size: ${rangeAmountList?.size ?: 0}")
+        Log.d("ConversionDebug", "Input rangeAmountList: $rangeAmountList")
+        
+        rangeAmountList?.forEach { rangeAmount ->
+            val prizeRange = TestContestListRes.Data.Result.PrizeRange(
+                lowerRange = rangeAmount.lowerRange ?: 0,
+                higherRange = rangeAmount.higerRange ?: 0, // Note: using higerRange (typo in original)
+                sameAsLowerRange = false,
+                prizeAmount = rangeAmount.amount ?: 0,
+                _id = rangeAmount._id ?: ""
+            )
+            prizeRanges.add(prizeRange)
+            Log.d("ConversionDebug", "Converted prize range: lowerRange=${prizeRange.lowerRange}, higherRange=${prizeRange.higherRange}, prizeAmount=${prizeRange.prizeAmount}")
+        }
+        
+        Log.d("ConversionDebug", "Output prizeRanges size: ${prizeRanges.size}")
+        Log.d("ConversionDebug", "Output prizeRanges: $prizeRanges")
+        Log.d("ConversionDebug", "=== END CONVERSION ===")
+        
+        return prizeRanges
     }
 }

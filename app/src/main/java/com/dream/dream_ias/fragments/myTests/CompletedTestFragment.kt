@@ -15,7 +15,7 @@ import com.dream.dream_ias.apiResponse.MyTestMainFragListRes
 import com.dream.dream_ias.databinding.FragmentCompletedTestBinding
 import com.dream.dream_ias.databinding.ItemCompletedTestBinding
 import com.dream.dream_ias.fragments.BaseFragment
-import com.dream.dream_ias.model.Contest
+import com.dream.dream_ias.model.Contestt
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.viewModel.AuthViewModel
 import kotlin.math.roundToInt
@@ -118,6 +118,10 @@ class CompletedTestFragment : BaseFragment<FragmentCompletedTestBinding>() {
                 is Resource.Success -> {
                     Loaders.hide()
                     if (it.value?.status == Constants.SUCCESS) {
+                        Log.d("CompletedTestFragment", "Received data: ${it.value?.data?.size} contests")
+                        it.value?.data?.forEachIndexed { index, contest ->
+                            Log.d("CompletedTestFragment", "Contest $index: contestName='${contest.contestName}', testTitle='${contest.testTitle}', contestId='${contest.contestId}'")
+                        }
                         adapter = CompletedAdapter()
                         binding.rvList.adapter = adapter
                         adapter.set(it.value.data)
@@ -170,7 +174,7 @@ class CompletedTestFragment : BaseFragment<FragmentCompletedTestBinding>() {
 
     }
 
-    class CompletedAdapter : BaseAdapter<Contest>() {
+    class CompletedAdapter : BaseAdapter<Contestt>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             return OngoingViewHolder(
@@ -184,10 +188,71 @@ class CompletedTestFragment : BaseFragment<FragmentCompletedTestBinding>() {
             try {
                 (holder as CompletedAdapter.OngoingViewHolder).apply {
                     val item = get(position)
-                    binding.tvTitle.text = item.testTitle ?: ""
-                    binding.tvContestCount.text =
-                        "${item.totalContestCount} Contests"
-                    binding.textView80.text = "MEGA ₹ ${formatAmount((item?.prize ?: 0.0).roundToInt())}"
+                    Log.d("CompletedAdapter", "Contest at position $position: contestName='${item.contestName}', testTitle='${item.testTitle}', contestId='${item.contestId}'")
+                    
+                    // tvTitle -> testTitle
+                    binding.tvTitle.text = item.contestName ?: item.testTitle ?: "Contest ${position + 1}"
+                    
+                    // tvContestCount -> totalContestCount
+                    val contestCount = item.totalContestCount ?: 1
+                    binding.tvContestCount.text = if (contestCount == 1) "$contestCount Contest" else "$contestCount Contests"
+                    
+                    // tvTimeLeft -> "Completed"
+                    binding.tvTimeLeft.text = "Completed"
+                    
+                    // tvTime -> testDate + startTime (format: "12 Oct 2025, 06:10 pm")
+                    binding.tvTime.text = item.testDate?.let { dateStr ->
+                        try {
+                            // Parse ISO date and format as "12 Oct 2025"
+                            val inputFormat = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.ENGLISH)
+                            val outputFormat = java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.ENGLISH)
+                            val date = inputFormat.parse(dateStr)
+                            val formattedDate = date?.let { outputFormat.format(it) } ?: dateStr
+                            
+                            // Append startTime if available (format: "5:44 PM" -> "05:44 pm")
+                            if (!item.startTime.isNullOrEmpty()) {
+                                "$formattedDate, ${item.startTime.lowercase()}"
+                            } else {
+                                formattedDate
+                            }
+                        } catch (e: Exception) {
+                            // Fallback: try to extract just the date part if parsing fails
+                            try {
+                                val fallbackFormat = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH)
+                                val outputFormat = java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.ENGLISH)
+                                val date = fallbackFormat.parse(dateStr.substring(0, 10))
+                                val formattedDate = date?.let { outputFormat.format(it) } ?: dateStr
+                                
+                                // Append startTime if available
+                                if (!item.startTime.isNullOrEmpty()) {
+                                    "$formattedDate, ${item.startTime.lowercase()}"
+                                } else {
+                                    formattedDate
+                                }
+                            } catch (e: Exception) {
+                                // Last fallback - show raw date with time if available
+                                if (!item.startTime.isNullOrEmpty()) {
+                                    "$dateStr, ${item.startTime.lowercase()}"
+                                } else {
+                                    dateStr
+                                }
+                            }
+                        }
+                    } ?: ""
+                    
+                    // tvDesi -> testSubtitle
+                    binding.tvDesi.text = item.testSubtitle ?: ""
+                    
+                    // textView80 -> prize amount with dynamic prize type using sumOfAllPrizeAmount
+                    val prizeTypeText = when (item.prizeType?.lowercase()) {
+                        "dreamcandidate" -> "DREAM"
+                        "crosscutoff" -> "CUTOFF"
+                        "custom" -> "CUSTOM"
+                        "mega" -> "MEGA"
+                        else -> "MEGA" // Default to MEGA if not specified
+                    }
+                    val prizeAmount = item.sumOfAllPrizeAmount ?: item.prize ?: 0
+                    binding.textView80.text = "$prizeTypeText ₹ ${formatAmount(prizeAmount)}"
 
                 }
             } catch (e: Exception) {

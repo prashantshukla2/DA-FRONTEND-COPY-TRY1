@@ -28,6 +28,16 @@ class WinningsTestFragment : BaseFragment<FragmentTestWinningsBinding>() {
         try {
             list = arguments?.getSerializable("list_winning") as TestContestListRes.Data.Result?
             println("----------list$list")
+            
+            // Debug logging for winnings fragment
+            Log.d("WinningsFragmentDebug", "=== WINNINGS FRAGMENT RECEIVED DATA ===")
+            Log.d("WinningsFragmentDebug", "Contest: ${list?.testTitle}")
+            Log.d("WinningsFragmentDebug", "Prize Type: ${list?.prizeType}")
+            Log.d("WinningsFragmentDebug", "Prize Ranges Size: ${list?.prizeRanges?.size ?: 0}")
+            Log.d("WinningsFragmentDebug", "Prize Ranges: ${list?.prizeRanges}")
+            Log.d("WinningsFragmentDebug", "Range Amount Size: ${list?.rangeAmount?.size ?: 0}")
+            Log.d("WinningsFragmentDebug", "Range Amount: ${list?.rangeAmount}")
+            Log.d("WinningsFragmentDebug", "=== END WINNINGS FRAGMENT DATA ===")
 
             adapter = WinningsAdapter()
             binding.rvWinnings.adapter = adapter
@@ -77,12 +87,15 @@ class WinningsTestFragment : BaseFragment<FragmentTestWinningsBinding>() {
             
             if (shouldShowDreamPrize) {
                 binding.tvDreamAspirantPrize.visibility = View.VISIBLE
-                binding.tvDreamAspirantPrize.text = "🏆 Dream Aspirant Prize: ₹${list?.dreamCandidatePrizeAmount}"
+                // Use the same logic as TestInfoActivity for consistency
+                // For unjoined dream contests: use prizeAmount (same as prize above progress bar)
+                val dreamPrizeAmount = list?.prizeAmount?.toIntOrNull() ?: 0
+                binding.tvDreamAspirantPrize.text = "🏆 Dream Aspirant Prize: ₹$dreamPrizeAmount"
                 // Hide rank/prize headers and RecyclerView for dream contests
                 binding.tvRank.visibility = View.GONE
                 binding.tvWinnings.visibility = View.GONE
                 binding.rvWinnings.visibility = View.GONE
-                Log.d("DreamAspirantDebug", "✅ SHOWING Dream Aspirant Prize in winnings: ₹${list?.dreamCandidatePrizeAmount}")
+                Log.d("DreamAspirantDebug", "✅ SHOWING Dream Aspirant Prize in winnings: ₹$dreamPrizeAmount (prizeAmount: ${list?.prizeAmount}) - SAME AS PRIZE ABOVE PROGRESS BAR")
             } else {
                 binding.tvDreamAspirantPrize.visibility = View.GONE
                 // Show rank/prize headers and RecyclerView for non-dream contests

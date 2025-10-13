@@ -171,8 +171,9 @@ class UpcomingTestsFragment : BaseFragment<FragmentUpcomingTestBinding>() {
                     binding.tvContestCount.text =
                         "${item.contestData?.contestCount ?: 0} Contests"
 
-                    val megaAmount = item.contestData?.prizeAmount?.toIntOrNull() ?: 0
-                    binding.textView80.text = "MEGA ₹ ${formatAmount(megaAmount)}"
+                    // Use sumofallprize for mega prize display
+                    val megaPrizeAmount = item.sumofallprize ?: 0
+                    binding.textView80.text = "MEGA ₹ ${formatAmount(megaPrizeAmount)}"
                     
                     // Set MCQ count dynamically from backend
                     binding.tvBottomQuestion.text = "${item.testData?.questions ?: 0} MCQs"
