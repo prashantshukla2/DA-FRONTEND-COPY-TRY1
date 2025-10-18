@@ -48,6 +48,7 @@ object Constants {
     const val SEND_OTP = "user/sent_otp"
     const val AWS_CREDS = "user/bucket_data"
     const val CREATE_ORDER = "user/webhook/create_order"
+    const val CREATE_RAZORPAYX_ACCOUNT = "user/razorpay/fund_account"
 
     const val SUCCESS = 200
     const val STATUS_FAILURE = 400

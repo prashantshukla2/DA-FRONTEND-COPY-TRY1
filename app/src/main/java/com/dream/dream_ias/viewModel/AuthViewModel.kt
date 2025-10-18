@@ -23,6 +23,7 @@ import com.dream.dream_ias.model.ContestData
 import com.dream.dream_ias.model.CreateOrderModel
 import com.dream.dream_ias.model.kycModel.BankVerifyResponse
 import com.dream.dream_ias.model.kycModel.PanVerificationResponse
+import com.dream.dream_ias.model.razorpayxModel.AddRazorpayXAccount
 import com.dream.dream_ias.repository.AuthRepository
 import com.dream.dream_ias.util.Resource
 import com.dream.dream_ias.util.WalletManager
@@ -188,7 +189,7 @@ class AuthViewModel : ViewModel() {
             _getMyContestCompletedList.value = Resource.Loading
             try {
                 _getMyContestCompletedList.value =
-                    AuthRepository.getCompletedTest(token,  examcategoryId)
+                    AuthRepository.getCompletedTest(token, examcategoryId)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }
@@ -203,7 +204,7 @@ class AuthViewModel : ViewModel() {
             _getMyContestCompletedResultList.value = Resource.Loading
             try {
                 _getMyContestCompletedResultList.value =
-                    AuthRepository.getCompletedTestResult(token,  contestId, testId)
+                    AuthRepository.getCompletedTestResult(token, contestId, testId)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }
@@ -218,7 +219,7 @@ class AuthViewModel : ViewModel() {
             _getMyContestCompletedContestResultList.value = Resource.Loading
             try {
                 _getMyContestCompletedContestResultList.value =
-                    AuthRepository.getCompletedTestoContestResult(token,  testID)
+                    AuthRepository.getCompletedTestoContestResult(token, testID)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }
@@ -285,7 +286,7 @@ class AuthViewModel : ViewModel() {
     private val _getAmount: MutableLiveData<Resource<GetAmountRes?>?> =
         MutableLiveData()
     val _getAmountLiveData: MutableLiveData<Resource<GetAmountRes?>?> get() = _getAmount
-    
+
     private val _getWalletByCategory: MutableLiveData<Resource<WalletCategoryRes?>?> =
         MutableLiveData()
     val _getWalletByCategoryLiveData: MutableLiveData<Resource<WalletCategoryRes?>?> get() = _getWalletByCategory
@@ -295,24 +296,24 @@ class AuthViewModel : ViewModel() {
             Log.d("WalletAPI", "Wallet API call already in progress, skipping...")
             return
         }
-        
+
         // Check cooldown period
         val currentTime = System.currentTimeMillis()
         if (currentTime - lastWalletApiCallTime < WALLET_API_COOLDOWN) {
             Log.d("WalletAPI", "Wallet API call within cooldown period, skipping...")
             return
         }
-        
+
         isWalletApiCallInProgress = true
         lastWalletApiCallTime = currentTime
-        
+
         viewModelScope.launch {
             _getAmount.value = Resource.Loading
             try {
                 Log.d("WalletAPI", "Making wallet API call...")
                 val result = AuthRepository.getAmount(token)
                 _getAmount.value = result
-                
+
                 // Update WalletManager with the result
                 if (result is Resource.Success) {
                     WalletManager.updateWalletData(result.value)
@@ -324,7 +325,7 @@ class AuthViewModel : ViewModel() {
             }
         }
     }
-    
+
     fun _getWalletByCategory(token: String, category: String) {
         viewModelScope.launch {
             _getWalletByCategory.value = Resource.Loading
@@ -490,7 +491,8 @@ class AuthViewModel : ViewModel() {
         viewModelScope.launch {
             _contestLeaderBoardList.value = Resource.Loading
             try {
-                _contestLeaderBoardList.value = AuthRepository.contestLeaderBoard(token, contestId, testId)
+                _contestLeaderBoardList.value =
+                    AuthRepository.contestLeaderBoard(token, contestId, testId)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }
@@ -647,29 +649,45 @@ class AuthViewModel : ViewModel() {
         }
     }
 
-    private val _verifyPan : MutableLiveData<Resource<PanVerificationResponse?>?> = MutableLiveData()
-    val verifyPan : MutableLiveData<Resource<PanVerificationResponse?>?> get() = _verifyPan
-    fun verifyPan(body : PanVerificationRequest){
+    private val _createRazorpayXAccount: MutableLiveData<Resource<AddRazorpayXAccount?>?> =
+        MutableLiveData()
+    val createRazorpayXAccount: MutableLiveData<Resource<AddRazorpayXAccount?>?> get() = _createRazorpayXAccount
+    fun createRazorpayXAccount(authorization: String, dataMap: HashMap<String, Any>) {
         viewModelScope.launch {
-            _verifyPan.value = Resource.Loading
+            _createRazorpayXAccount.value = Resource.Loading
             try {
-                _verifyPan.value=
-                    AuthRepository.verifyPan(body)
-            }catch (e:Exception){
+                _createRazorpayXAccount.value =
+                    AuthRepository.createRazorpayXAccount(authorization, dataMap)
+            } catch (e: Exception) {
                 Log.e("error", "$e")
             }
         }
     }
 
-    private val _verifyBank : MutableLiveData<Resource<BankVerifyResponse?>?> = MutableLiveData()
-    val verifyBank : MutableLiveData<Resource<BankVerifyResponse?>?> get() = _verifyBank
-    fun verifyBankAccount(body : BanAccountVerificationRequest){
+
+    private val _verifyPan: MutableLiveData<Resource<PanVerificationResponse?>?> = MutableLiveData()
+    val verifyPan: MutableLiveData<Resource<PanVerificationResponse?>?> get() = _verifyPan
+    fun verifyPan(body: PanVerificationRequest) {
+        viewModelScope.launch {
+            _verifyPan.value = Resource.Loading
+            try {
+                _verifyPan.value =
+                    AuthRepository.verifyPan(body)
+            } catch (e: Exception) {
+                Log.e("error", "$e")
+            }
+        }
+    }
+
+    private val _verifyBank: MutableLiveData<Resource<BankVerifyResponse?>?> = MutableLiveData()
+    val verifyBank: MutableLiveData<Resource<BankVerifyResponse?>?> get() = _verifyBank
+    fun verifyBankAccount(body: BanAccountVerificationRequest) {
         viewModelScope.launch {
             _verifyBank.value = Resource.Loading
             try {
-                _verifyBank.value=
+                _verifyBank.value =
                     AuthRepository.verifyBankAccount(body)
-            }catch (e:Exception){
+            } catch (e: Exception) {
                 Log.e("error", "$e")
             }
         }

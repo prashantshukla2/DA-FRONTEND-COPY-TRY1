@@ -21,6 +21,7 @@ import com.dream.dream_ias.util.Constants
 import com.dream.dream_ias.util.ErrorUtil
 import com.dream.dream_ias.util.ErrorUtil.getError
 import com.dream.dream_ias.util.Loaders
+import com.dream.dream_ias.util.MyApplication
 import com.dream.dream_ias.util.PrefManager
 import com.dream.dream_ias.util.Resource
 import com.dream.dream_ias.util.ToastUtils
@@ -43,6 +44,8 @@ class VerifyBankAccountActivity : BaseActivity<ActivityVerifyBankAccountBinding>
     override fun getLayout(): ActivityVerifyBankAccountBinding {
         return ActivityVerifyBankAccountBinding.inflate(layoutInflater)
     }
+
+    private var bankData: BankAccountData? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -153,6 +156,16 @@ class VerifyBankAccountActivity : BaseActivity<ActivityVerifyBankAccountBinding>
                         )
 
                     }
+                    var dataMap: HashMap<String, Any> = HashMap()
+                    dataMap["contact_id"] = App.app.prefManager.loginData?.razorpay_contact_id ?: ""
+                    dataMap["account_type"] = "bank_account"
+                    dataMap["account_holder_name"] = bankData?.name_to_match ?: ""
+                    dataMap["ifsc"] = bankData?.ifsc ?: ""
+                    dataMap["account_number"] = bankData?.account_number ?: ""
+                    /*viewModel.createRazorpayXAccount(
+                        App.app.prefManager.loginData?.jwtToken.toString(),
+                        dataMap
+                    )*/
                     onBackPressed()
                 }
 
@@ -171,6 +184,38 @@ class VerifyBankAccountActivity : BaseActivity<ActivityVerifyBankAccountBinding>
                 }
             }
         }
+
+        viewModel.createRazorpayXAccount.observe(this@VerifyBankAccountActivity) {
+            when (it) {
+                is Resource.Loading -> {
+                    Loaders.show(this)
+                    Log.d(TAG, "observer: Loading")
+                }
+
+                is Resource.Success -> {
+                    Loaders.hide()
+                    if (it.value?.ok == true) {
+
+                    }
+                    onBackPressed()
+                }
+
+                is Resource.Failure -> {
+                    Loaders.hide()
+                    ErrorUtil.handlerGeneralError(binding.root, it.throwable)
+                }
+
+                else -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        this,
+                        "Something Went Wrong",
+                        android.R.color.holo_red_light
+                    )
+                }
+            }
+        }
+
     }
 
     private fun initView() {
@@ -256,20 +301,27 @@ class VerifyBankAccountActivity : BaseActivity<ActivityVerifyBankAccountBinding>
                 return@setOnClickListener
             }
             val taskId = UUID.randomUUID().toString()
-            val bankData = BankAccountData(
+            bankData = BankAccountData(
                 account_number = reEnterAccountNum,
                 ifsc = ifsc,
                 consent = "Y",
                 name_to_match = name,
                 consent_text = "I hear by declare my consent agreement for fetching my information via ZOOP API"
             )
-            val request = BanAccountVerificationRequest(
-                mode = "sync",
-                data = bankData,
-                task_id = taskId
-            )
+            bankData?.let {
+                val request = BanAccountVerificationRequest(
+                    mode = "sync",
+                    data = it,
+                    task_id = taskId
+                )
 
-            viewModel.verifyBankAccount(request)
+                viewModel.verifyBankAccount(request)
+            } ?: run {
+                Toast.makeText(
+                    this@VerifyBankAccountActivity, "Some Error Occurred, Please try again later",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 }
