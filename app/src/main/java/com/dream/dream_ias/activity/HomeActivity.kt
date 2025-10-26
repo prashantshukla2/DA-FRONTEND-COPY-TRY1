@@ -202,6 +202,10 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
                 ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     super.onPageSelected(position)
+                    
+                    // Update header title based on current fragment
+                    updateHeaderTitle(position)
+                    
                     if (position == 4) {
                         binding.ivWallet.visibility = View.INVISIBLE
                         binding.ivNotification.visibility = View.INVISIBLE
@@ -470,6 +474,18 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
                 else -> Fragment()
             }
         }
+    }
+    
+    private fun updateHeaderTitle(position: Int) {
+        val title = when (position) {
+            0 -> "Dream Aspirant"
+            1 -> "My Tests"
+            2 -> "Subscription"
+            3 -> "Practice"
+            4 -> "Profile"
+            else -> "Dream Aspirant"
+        }
+        binding.tvHeaderTitle.text = title
     }
 
     override fun onClickSideItem(position: Int) {

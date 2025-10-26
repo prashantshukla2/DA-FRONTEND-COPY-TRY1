@@ -527,12 +527,65 @@ object CommonUtil {
 
     fun epochSecondsToMillis(epochString: String?): Long {
         return try {
-            if (!epochString.isNullOrEmpty() && epochString.matches(Regex("^\\d{10,}$"))) {
-                epochString.toLong()
+            if (!epochString.isNullOrEmpty()) {
+                Log.d("EpochConversion", "Input: '$epochString'")
+                
+                // Check if it's already in milliseconds (13+ digits)
+                if (epochString.matches(Regex("^\\d{13,}$"))) {
+                    val result = epochString.toLong()
+                    Log.d("EpochConversion", "Already milliseconds: $result")
+                    result
+                }
+                // Check if it's in seconds (10-12 digits)
+                else if (epochString.matches(Regex("^\\d{10,12}$"))) {
+                    val result = epochString.toLong() * 1000 // Convert seconds to milliseconds
+                    Log.d("EpochConversion", "Converted seconds to milliseconds: $result")
+                    result
+                }
+                // Try to parse as ISO date string (e.g., "2024-01-15T16:30:00.000Z")
+                else if (epochString.contains("T") || epochString.contains("-")) {
+                    try {
+                        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.getDefault())
+                        sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
+                        val result = sdf.parse(epochString)?.time ?: 0L
+                        Log.d("EpochConversion", "Parsed ISO date: $result")
+                        result
+                    } catch (e: Exception) {
+                        try {
+                            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.getDefault())
+                            sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
+                            val result = sdf.parse(epochString)?.time ?: 0L
+                            Log.d("EpochConversion", "Parsed ISO date (no ms): $result")
+                            result
+                        } catch (e2: Exception) {
+                            Log.d("EpochConversion", "Failed to parse ISO date: ${e2.message}")
+                            0L
+                        }
+                    }
+                }
+                // Try to parse as regular date string (e.g., "2024-01-15 16:30:00")
+                else if (epochString.contains("-") && epochString.contains(":")) {
+                    try {
+                        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
+                        val result = sdf.parse(epochString)?.time ?: 0L
+                        Log.d("EpochConversion", "Parsed date string: $result")
+                        result
+                    } catch (e: Exception) {
+                        Log.d("EpochConversion", "Failed to parse date string: ${e.message}")
+                        0L
+                    }
+                }
+                // If it doesn't match expected format, return 0
+                else {
+                    Log.d("EpochConversion", "No match for format, returning 0")
+                    0L
+                }
             } else {
+                Log.d("EpochConversion", "Empty or null input, returning 0")
                 0L
             }
         } catch (e: Exception) {
+            Log.d("EpochConversion", "Exception: ${e.message}, returning 0")
             0L
         }
     }

@@ -74,29 +74,31 @@ class WalletTransactionsFragment : BaseFragment<FragmentWalletTransactionsBindin
             when (it) {
                 is Resource.Loading -> {
                     Log.d("WalletTransactions", "Loading transactions for $transactionType")
-                    // Hide RecyclerView while loading
+                    // Show loading state
                     binding.rcy.visibility = View.GONE
+                    showLoadingState()
                 }
                 is Resource.Success -> {
                     Log.d("WalletTransactions", "API Success for $transactionType: ${it.value?.success}")
+                    hideLoadingState()
                     if (it.value?.success == true) {
                         allTransactions = it.value.data.transactions ?: emptyList()
                         Log.d("WalletTransactions", "Received ${allTransactions.size} transactions for $transactionType")
                         updateTransactions()
                     } else {
                         Log.d("WalletTransactions", "API returned success=false: ${it.value?.message}")
-                        binding.rcy.visibility = View.GONE
+                        showEmptyState("No transactions found")
                     }
                 }
                 is Resource.Failure -> {
                     Log.e("WalletTransactions", "API Failure for $transactionType: ${it.throwable?.message}")
-                    // API call failed - just hide RecyclerView
-                    binding.rcy.visibility = View.GONE
+                    hideLoadingState()
+                    showErrorState("Failed to load transactions")
                 }
                 else -> {
                     Log.d("WalletTransactions", "Unknown state for $transactionType")
-                    // Unknown state - just hide RecyclerView
-                    binding.rcy.visibility = View.GONE
+                    hideLoadingState()
+                    showEmptyState("No data available")
                 }
             }
         }
@@ -117,8 +119,30 @@ class WalletTransactionsFragment : BaseFragment<FragmentWalletTransactionsBindin
         } else {
             // Just hide RecyclerView if no transactions
             binding.rcy.visibility = View.GONE
+            showEmptyState("No transactions found")
             Log.d("WalletTransactions", "No transactions for $transactionType")
         }
+    }
+    
+    private fun showLoadingState() {
+        // You can add a progress bar or loading indicator here
+        // For now, we'll just log it
+        Log.d("WalletTransactions", "Showing loading state for $transactionType")
+    }
+    
+    private fun hideLoadingState() {
+        // Hide loading indicator
+        Log.d("WalletTransactions", "Hiding loading state for $transactionType")
+    }
+    
+    private fun showEmptyState(message: String) {
+        // You can add an empty state view here
+        Log.d("WalletTransactions", "Showing empty state: $message for $transactionType")
+    }
+    
+    private fun showErrorState(message: String) {
+        // You can add an error state view here
+        Log.d("WalletTransactions", "Showing error state: $message for $transactionType")
     }
     
     // Legacy method - no longer needed as API filters by category

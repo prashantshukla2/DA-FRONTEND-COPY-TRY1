@@ -64,6 +64,7 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
     }
 
     private fun initView(prizeType: String) {
+        binding.toolbar.tvTittle.text = "Leaderboard"
         observer(prizeType)
     }
 
@@ -116,6 +117,17 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
                             absenteelist?.addAll(a)
                             Log.d("LEADERBOARD_DEBUG", "Added ${a.size} items to absentees list")
                         }
+                        
+                        // Update toolbar title with contest name
+                        val contestName = data?.leaderboard?.firstOrNull()?.contestName
+                        if (!contestName.isNullOrEmpty()) {
+                            binding.toolbar.tvTittle.text = "Leaderboard - $contestName"
+                            Log.d("LEADERBOARD_DEBUG", "Updated toolbar title with contest name: $contestName")
+                        } else {
+                            binding.toolbar.tvTittle.text = "Leaderboard"
+                            Log.d("LEADERBOARD_DEBUG", "No contest name found, using default title")
+                        }
+                        
                         val userId = App.app.prefManager.userDetail?._id ?: ""
                         data?.leaderboard?.find { it.userId == userId }?.let { user ->
                             binding.itserfRankCl.wonAmountTv.text =
@@ -364,19 +376,24 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
             allMembersAdapter.updateList(ArrayList(filteredList), false)
             binding.allMemberTv.setTextColor(getColor(R.color.text_green))
             binding.absenteesTv.setTextColor(Color.parseColor("#B3B3B3"))
+            
+            // Show All Members tab content
+            binding.rcy.visibility = View.VISIBLE
+            binding.rcyAbsentees.visibility = View.GONE
+            
             Log.d("LEADERBOARD_DEBUG", "Adapter updated with ${filteredList?.size ?: 0} items")
-//            binding.rcy.visibility = View.VISIBLE
-//            binding.rcyAbsentees.visibility = View.GONE
         } else {
             Log.d("LEADERBOARD_DEBUG", "setLeaderboardList - Absentees selected")
             Log.d("LEADERBOARD_DEBUG", "Absentees list: ${absenteelist?.size} items")
             allMembersAdapter.updateList(ArrayList(absenteelist), true)
             binding.absenteesTv.setTextColor(getColor(R.color.text_green))
             binding.allMemberTv.setTextColor(Color.parseColor("#B3B3B3"))
+            
+            // Show Absent Members tab content
+            binding.rcy.visibility = View.GONE
+            binding.rcyAbsentees.visibility = View.VISIBLE
+            
             Log.d("LEADERBOARD_DEBUG", "Adapter updated with ${absenteelist?.size ?: 0} items")
-//            binding.rcy.visibility = View.GONE
-//            binding.rcyAbsentees.visibility = View.VISIBLE
-
         }
     }
 

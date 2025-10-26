@@ -9,7 +9,8 @@ data class GetAmountRes(
 ) {
     data class Data(
         val totalAmount: List<TotalAmountItem>,
-        val winningAmount: Int,
+        val winningAmount: Double,  // Changed to Double to match API response
+        val depositAmount: Double,  // Added missing field
         val data: List<TransactionItem>
     )
     
@@ -17,7 +18,7 @@ data class GetAmountRes(
         @SerializedName("_id") val id: String,
         @SerializedName("userId") val userId: String,
         @SerializedName("amountType") val amountType: String,
-        val amount: Int,
+        val amount: Double,  // Changed to Double to match API response
         @SerializedName("createdAt") val createdAt: String,
         @SerializedName("updatedAt") val updatedAt: String,
         @SerializedName("__v") val version: Int,
@@ -31,7 +32,7 @@ data class GetAmountRes(
         @SerializedName("userId") val userId: String,
         val contestId: String? = null,
         val type: String,
-        val amount: Int,
+        val amount: Double,  // Changed to Double to match API response
         val paymentStatus: String? = null,
         val status: String,
         val isKycdone: Boolean,

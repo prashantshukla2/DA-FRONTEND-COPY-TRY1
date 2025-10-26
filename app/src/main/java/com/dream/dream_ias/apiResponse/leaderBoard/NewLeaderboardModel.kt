@@ -156,6 +156,8 @@ data class Leaderboard(
     val answers: ArrayList<Answer>?,
     @SerializedName("contestId")
     val contestId: String?,
+    @SerializedName("contestName")
+    val contestName: String?,
     @SerializedName("createdAt")
     val createdAt: String?,
     @SerializedName("_id")

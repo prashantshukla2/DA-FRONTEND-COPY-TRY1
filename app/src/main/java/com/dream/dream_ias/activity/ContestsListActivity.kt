@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.os.CountDownTimer
 import android.util.Log
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.dream.dream_ias.R
@@ -47,7 +48,19 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
                 examid = intent.getStringExtra("my_test_exam_id") ?: ""
                 time_value = intent.getStringExtra("time_value") ?: ""
                 println("========$time_value")
-                val timer = CommonUtil.epochSecondsToMillis(time_value) - System.currentTimeMillis()
+                // time_value is already in milliseconds (e.g., 1761312600000)
+                val contestStartMillis = time_value.toLongOrNull() ?: 0L
+                val timer = contestStartMillis - System.currentTimeMillis()
+                // Timer should show countdown to test start time, not start + buffer
+                // The 2-minute buffer only affects card visibility and start button, not timer display
+                
+                // Convert timestamps to readable format for debugging
+                val startTimeReadable = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(contestStartMillis))
+                val nowReadable = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(System.currentTimeMillis()))
+                val bufferEndTime = contestStartMillis + (2 * 60 * 1000)
+                val bufferEndReadable = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(bufferEndTime))
+                
+                
                 startTimer(timer)
 
             } else {
@@ -56,7 +69,19 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
                 time_value = intent.getStringExtra("time_value") ?: ""
                 tabPos = (intent.getStringExtra("tabPos")?.toInt() ?: 0)
                 println("========$time_value")
-                val timer = CommonUtil.epochSecondsToMillis(time_value) - System.currentTimeMillis()
+                // time_value is already in milliseconds (e.g., 1761312600000)
+                val contestStartMillis = time_value.toLongOrNull() ?: 0L
+                val timer = contestStartMillis - System.currentTimeMillis()
+                // Timer should show countdown to test start time, not start + buffer
+                // The 2-minute buffer only affects card visibility and start button, not timer display
+                
+                // Convert timestamps to readable format for debugging
+                val startTimeReadable = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(contestStartMillis))
+                val nowReadable = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(System.currentTimeMillis()))
+                val bufferEndTime = contestStartMillis + (2 * 60 * 1000)
+                val bufferEndReadable = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(bufferEndTime))
+                
+                
                 startTimer(timer)
 
             }
@@ -167,6 +192,7 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
     }
 
     fun startTimer(time: Long) {
+        
         timer?.cancel()
         timer = object : CountDownTimer(time, 1000) {
             override fun onTick(millisUntilFinished: Long) {
@@ -174,37 +200,79 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
                 val hours = millisUntilFinished / 3600000
                 val min = millisUntilFinished / 60000 % 60
                 val sec = millisUntilFinished / 1000 % 60
-                if (hours > 0) {
-                    binding.tvTimeLeft.post {
-                        binding.tvTimeLeft.text = binding.root.context.getString(
-                            R.string.hour_min_sec,
-                            f.format(hours),
-                            f.format(min),
-                            f.format(sec)
-                        )
-                    }
+                
+                
+                val timerText = if (hours > 0) {
+                    binding.root.context.getString(
+                        R.string.hour_min_sec,
+                        f.format(hours),
+                        f.format(min),
+                        f.format(sec)
+                    )
                 } else {
-                    binding.tvTimeLeft.post {
-                        binding.tvTimeLeft.text = binding.root.context.getString(
-                            R.string.min_sec,
-                            f.format(min),
-                            f.format(sec)
-                        )
-                    }
+                    binding.root.context.getString(
+                        R.string.min_sec,
+                        f.format(min),
+                        f.format(sec)
+                    )
                 }
+                
+                // Update ContestsListActivity timer
+                binding.tvTimeLeft.post {
+                    binding.tvTimeLeft.text = timerText
+                }
+                
+                // Update MyContestsFragment timer if it exists
+                updateMyContestsFragmentTimer(timerText)
             }
 
             override fun onFinish() {
                 try {
-                    binding.tvTimeLeft.post {
-                        binding.tvTimeLeft.text = "00:00"
-                    }
+                    // Test has started, show "Live" immediately
+                    showLiveStatus()
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
             }
         }.start()
     }
+    
+    private fun updateMyContestsFragmentTimer(timerText: String) {
+        try {
+            // Find the MyContestsFragment and update its timer
+            val fragment = supportFragmentManager.fragments.firstOrNull { 
+                it is MyContestsFragment 
+            } as? MyContestsFragment
+            
+            fragment?.updateTimerDisplay(timerText)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+    
+    fun updateFragmentTimer() {
+        try {
+            // Get the current timer text from the activity
+            val currentTimerText = binding.tvTimeLeft.text.toString()
+            
+            // Update the fragment timer with the current state
+            updateMyContestsFragmentTimer(currentTimerText)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+    
+    private fun showLiveStatus() {
+        // Show "Live" and keep it showing
+        binding.tvTimeLeft.post {
+            binding.tvTimeLeft.text = "Live"
+            binding.tvTimeLeft.setTextColor(ContextCompat.getColor(this, android.R.color.white))
+        }
+        
+        // Update MyContestsFragment timer to show "Live"
+        updateMyContestsFragmentTimer("Live")
+    }
+    
 
     override fun onResume() {
         super.onResume()
@@ -213,6 +281,9 @@ class ContestsListActivity : BaseActivity<ActivityContestsListBinding>() {
             if (!WalletManager.isRefreshing()) {
                 getAmountAPI()
             }
+            
+            // Update fragment timer when activity resumes
+            updateFragmentTimer()
         } catch (e: Exception) {
             Log.e("CatchException", "${this::class.java.simpleName} "+e.message)
         }

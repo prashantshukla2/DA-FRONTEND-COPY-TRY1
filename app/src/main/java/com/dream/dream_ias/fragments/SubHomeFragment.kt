@@ -257,32 +257,16 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 binding.tvDesi.text = get(position).testData?.testsubTitle ?: ""
                 binding.tvTime.text = CommonUtil.formatEpochSeconds(epoch)
                 binding.tvTimeLeft.text = get(position).testData?.conteststartTime ?: ""
-                // Info bar - Use sumofallprize for mega prize display
-                val megaPrizeAmount = get(position).sumofallprize ?: 0
-                binding.textView80.text = "MEGA ₹ ${formatAmount(megaPrizeAmount)}"
+                // Info bar
+                binding.textView80.text = "MEGA ₹ ${formatAmount(get(position).conData?.prizeAmount?.toIntOrNull() ?: 0)}"
                 binding.tvBottomQuestion.text = "${get(position).testData?.questions ?: 0} MCQs"
                 // Info icon click can be set here if needed
                 // Start Test button logic
                 val contestStartTime = get(position).testData?.conteststartTime
-                val testDuration = get(position).testData?.duration
                 val currentMillis = System.currentTimeMillis()
                 val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
                 val timeLeft = startMillis - currentMillis
-                
-                // Calculate test end time and 2-minute buffer period
-                val testDurationMillis = testDuration?.toLongOrNull()?.times(1000) ?: 0L
-                val testEndTime = startMillis + testDurationMillis
-                val bufferStartTime = testEndTime
-                val bufferEndTime = testEndTime + (2 * 60 * 1000) // 2 minutes buffer
-                val currentTime = currentMillis
-                
-                // Show button if:
-                // 1. 1-3 minutes before test starts, OR
-                // 2. During 2-minute buffer period after test ends
-                val isBeforeTestStart = timeLeft in 1..180000
-                val isDuringBuffer = currentTime >= bufferStartTime && currentTime <= bufferEndTime
-                
-                if (isBeforeTestStart || isDuringBuffer) {
+                if (timeLeft in 1..180000) {
                     binding.btnStartQuiz.visibility = View.VISIBLE
                 } else {
                     binding.btnStartQuiz.visibility = View.GONE
@@ -376,21 +360,15 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                                 title?.text = tit
                             }
 
-                            // Calculate test end time and buffer period for timer updates
-                            val contestStartTime = get(absoluteAdapterPosition).testData?.conteststartTime
-                            val testDuration = get(absoluteAdapterPosition).testData?.duration
-                            val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
-                            val testDurationMillis = testDuration?.toLongOrNull()?.times(1000) ?: 0L
-                            val testEndTime = startMillis + testDurationMillis
-                            val bufferStartTime = testEndTime
-                            val bufferEndTime = testEndTime + (2 * 60 * 1000)
+                            // Show button from 3 minutes before to 2 minutes after test starts
                             val currentTime = System.currentTimeMillis()
+                            val contestStartTime = get(absoluteAdapterPosition).testData?.conteststartTime
+                            val startMillis = contestStartTime?.toLongOrNull() ?: 0L
+                            val testStartTime = startMillis
+                            val bufferEndTime = testStartTime + (2 * 60 * 1000) // 2 minutes after test start
                             
-                            // Show button if:
-                            // 1. 1-3 minutes before test starts, OR
-                            // 2. During 2-minute buffer period after test ends
-                            val isBeforeTestStart = millisUntilFinished in 1..180000
-                            val isDuringBuffer = currentTime >= bufferStartTime && currentTime <= bufferEndTime
+                            val isBeforeTestStart = millisUntilFinished <= 180000 && millisUntilFinished > 0 // Within 3 minutes before start
+                            val isDuringBuffer = currentTime >= testStartTime && currentTime <= bufferEndTime
                             
                             if (isBeforeTestStart || isDuringBuffer) {
                                 binding.btnStartQuiz.visibility = View.VISIBLE
@@ -410,10 +388,39 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
 
                     override fun onFinish() {
                         try {
+                            // Show "Live" when timer finishes (contest has started)
                             binding.tvTimeLeft.post {
                                 binding.tvTimeLeft.text = "Live"
+                                binding.tvTimeLeft.setTextColor(ContextCompat.getColor(binding.root.context, android.R.color.white))
                             }
-                            binding.btnStartQuiz.visibility = View.GONE
+                            
+                            // Start a new timer to hide the button after buffer period
+                            val contestStartTime = get(absoluteAdapterPosition).testData?.conteststartTime
+                            val startMillis = contestStartTime?.toLongOrNull() ?: 0L
+                            val bufferTime = 2 * 60 * 1000 // 2 minutes
+                            val bufferEndTime = startMillis + bufferTime
+                            val remainingBufferTime = bufferEndTime - System.currentTimeMillis()
+                            
+                            if (remainingBufferTime > 0) {
+                                // Keep button visible during buffer period
+                                binding.btnStartQuiz.visibility = View.VISIBLE
+                                
+                                // Start timer to hide button after buffer period
+                                object : CountDownTimer(remainingBufferTime, 1000) {
+                                    override fun onTick(millisUntilFinished: Long) {
+                                        // Keep showing "Live" and button visible during buffer period
+                                        binding.btnStartQuiz.visibility = View.VISIBLE
+                                    }
+                                    
+                                    override fun onFinish() {
+                                        // Hide button when buffer period ends
+                                        binding.btnStartQuiz.visibility = View.GONE
+                                    }
+                                }.start()
+                            } else {
+                                // Buffer period already ended, hide button immediately
+                                binding.btnStartQuiz.visibility = View.GONE
+                            }
 
                         } catch (e: Exception) {
                             e.printStackTrace()
@@ -499,9 +506,8 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 "Contest: ${get(position).testTitle}, Epoch: ${get(position).conteststartTime}"
             )
             (holder as UpcomingContestsAdapter.ContestsViewHolder).apply {
-                // Use sumofallprize for mega prize display
-                val megaPrizeAmount = get(position).sumofallprize ?: 0
-                binding.textView80.text = "MEGA ₹ ${formatAmount(megaPrizeAmount)}"
+                val mega = get(position).contestData?.firstOrNull()?.prizeAmount?.toIntOrNull() ?: 0
+                binding.textView80.text = "MEGA ₹ ${formatAmount(mega)}"
                 binding.tvContestCount.text = "${get(position).addedContest ?: 0} Contests"
                 binding.tvTitle.text = get(position).testTitle ?: ""
                 binding.tvBottomTitle.text = get(position).testsubTitle ?: ""

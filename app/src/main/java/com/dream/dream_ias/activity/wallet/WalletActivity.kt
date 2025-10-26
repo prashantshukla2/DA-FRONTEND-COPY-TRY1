@@ -91,30 +91,47 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
     
     private fun updateWalletUI() {
         val totalAmount = WalletManager.getCurrentWalletAmount() + WalletManager.getCurrentWinningAmount()
+        val depositAmount = WalletManager.getCurrentWalletAmount()
+        val winningAmount = WalletManager.getCurrentWinningAmount()
+        
+        Log.d("WalletActivity", "updateWalletUI - Total: $totalAmount, Deposit: $depositAmount, Winning: $winningAmount")
+        
         binding.textView16.text = "₹ $totalAmount"
-        binding.winningAmountTv.text = "₹ ${WalletManager.getCurrentWinningAmount()}"
-        binding.depositAmountTv.text = "₹ ${WalletManager.getCurrentWalletAmount()}"
-        wallet_amt = WalletManager.getCurrentWalletAmount()
-        winngsAmount = WalletManager.getCurrentWinningAmount()
+        binding.winningAmountTv.text = "₹ $winningAmount"
+        binding.depositAmountTv.text = "₹ $depositAmount"
+        wallet_amt = depositAmount
+        winngsAmount = winningAmount
+        
+        Log.d("WalletActivity", "UI updated - Total: ${binding.textView16.text}, Deposit: ${binding.depositAmountTv.text}, Winning: ${binding.winningAmountTv.text}")
     }
 
     @SuppressLint("SetTextI18n")
     private fun observer() {
         viewModel._getAmountLiveData.observe(this) {
             when (it) {
-                is Resource.Loading -> Loaders.show(this)
+                is Resource.Loading -> {
+                    Loaders.show(this)
+                    Log.d("WalletActivity", "Loading wallet data...")
+                }
                 is Resource.Success -> {
                     Loaders.hide()
+                    Log.d("WalletActivity", "Wallet API success: ${it.value?.status}")
                     if (it.value?.status == 200) {
-                        Loaders.hide()
-                        // Use WalletManager to update UI consistently
-                        updateWalletUI()
-
+                        // Log the raw response data for debugging
+                        Log.d("WalletActivity", "Raw API response: ${it.value?.data}")
+                        Log.d("WalletActivity", "TotalAmount: ${it.value?.data?.totalAmount}")
+                        Log.d("WalletActivity", "WinningAmount: ${it.value?.data?.winningAmount}")
+                        Log.d("WalletActivity", "DepositAmount: ${it.value?.data?.depositAmount}")
+                        
+                        // Update WalletManager with the response data
+                        WalletManager.updateWalletData(it.value)
+                        // UI will be updated via WalletManager callback
+                        Log.d("WalletActivity", "Wallet data updated successfully")
                     } else {
-                        Loaders.hide()
+                        Log.e("WalletActivity", "Wallet API returned error: ${it.value?.message}")
                         CommonUtil.showSnackBar(
                             binding.root.context,
-                            it.value?.message,
+                            it.value?.message ?: "Failed to load wallet data",
                             android.R.color.holo_red_light
                         )
                     }
@@ -122,11 +139,13 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
 
                 is Resource.Failure -> {
                     Loaders.hide()
+                    Log.e("WalletActivity", "Wallet API failure: ${it.throwable?.message}")
                     ErrorUtil.handlerGeneralError(binding.root, it.throwable)
                 }
 
                 else -> {
                     Loaders.hide()
+                    Log.e("WalletActivity", "Wallet API unknown state")
                     shortToast("Something Went Wrong")
                 }
             }

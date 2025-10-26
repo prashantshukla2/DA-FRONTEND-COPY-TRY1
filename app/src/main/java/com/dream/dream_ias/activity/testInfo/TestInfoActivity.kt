@@ -90,8 +90,14 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             /////fetch Data
             binding.tvTitle.text = list!!.testTitle ?: ""
             binding.tvTittle.text = list!!.testTitle ?: ""
-            // Total prize should display the summed total
-            val totalAmount = list?.prizeAmount?.toIntOrNull() ?: 0
+            // Total prize display - use totalPrizeAmount for custom contests, prizeAmount for others
+            val totalAmount = if (list?.prizeType?.equals("custom", ignoreCase = true) == true) {
+                // For custom contests, use totalPrizeAmount (sum of all contests)
+                list?.totalPrizeAmount ?: list?.prizeAmount?.toIntOrNull() ?: 0
+            } else {
+                // For dream/other contests, use prizeAmount
+                list?.prizeAmount?.toIntOrNull() ?: 0
+            }
             amount = totalAmount
             binding.tvTotalAmount.text = "₹ $totalAmount"
             
@@ -109,42 +115,50 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             // Check if this is a Dream Aspirant contest - ONLY for prizeType "dreamcandidate"
             val isDreamAspirantContest = list?.prizeType?.equals("dreamcandidate", ignoreCase = true) == true
             
-            if (list?.prizeType?.equals("crosscutOff") == true) {
-                if (isDreamAspirantContest && list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.dreamCandidatePrizeAmount ?: 0}"
-                } else {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.crosscutOff?.get(0)?.prizeAmount ?: 0}"
+            // Bottom footer prize display - show first prize with trophy drawable for all contest types
+            when {
+                list?.prizeType?.equals("crosscutOff", ignoreCase = true) == true -> {
+                    // CrosscutOff contest: Show crosscutOff first prize with trophy
+                    binding.tvBottomPrice.text = "₹${list?.crosscutOff?.get(0)?.prizeAmount ?: 0}"
+                    binding.tvBottomPrice.setCompoundDrawablesWithIntrinsicBounds(R.drawable.trophy, 0, 0, 0)
+                    binding.tvBottomPrice.compoundDrawablePadding = 4
+                    // Set trophy color to blue (same as other footer elements)
+                    binding.tvBottomPrice.compoundDrawableTintList = ContextCompat.getColorStateList(this, R.color.dark_blue)
                 }
-            } else if (list?.prizeType?.equals("dreamcandidate") == true) {
-                if (isDreamAspirantContest && list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.dreamCandidatePrizeAmount ?: 0}"
-                } else {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.prizeAmount ?: 0}"
+                list?.prizeType?.equals("dreamcandidate", ignoreCase = true) == true -> {
+                    // Dream Candidate contest: Show prizeAmount with trophy
+                    binding.tvBottomPrice.text = "₹${list?.prizeAmount ?: 0}"
+                    binding.tvBottomPrice.setCompoundDrawablesWithIntrinsicBounds(R.drawable.trophy, 0, 0, 0)
+                    binding.tvBottomPrice.compoundDrawablePadding = 4
+                    // Set trophy color to blue (same as other footer elements)
+                    binding.tvBottomPrice.compoundDrawableTintList = ContextCompat.getColorStateList(this, R.color.dark_blue)
                 }
-            } else {
-                if (isDreamAspirantContest && list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.dreamCandidatePrizeAmount ?: 0}"
-                } else {
-                    binding.tvbottomPrice.text =
-                        "₹${list?.rangeAmount?.get(0)?.amount ?: 0}"
+                list?.prizeType?.equals("custom", ignoreCase = true) == true -> {
+                    // Custom contest: Show first prize from prizeRanges with trophy (works for both joined/not joined)
+                    val firstPrize = list?.prizeRanges?.firstOrNull()?.prizeAmount 
+                        ?: list?.rangeAmount?.get(0)?.amount 
+                        ?: 0
+                    binding.tvBottomPrice.text = "₹$firstPrize"
+                    binding.tvBottomPrice.setCompoundDrawablesWithIntrinsicBounds(R.drawable.trophy, 0, 0, 0)
+                    binding.tvBottomPrice.compoundDrawablePadding = 4
+                    // Set trophy color to blue (same as other footer elements)
+                    binding.tvBottomPrice.compoundDrawableTintList = ContextCompat.getColorStateList(this, R.color.dark_blue)
+                }
+                else -> {
+                    // Default: Show first prize from prizeRanges or rangeAmount with trophy
+                    val firstPrize = list?.prizeRanges?.firstOrNull()?.prizeAmount 
+                        ?: list?.rangeAmount?.get(0)?.amount 
+                        ?: 0
+                    binding.tvBottomPrice.text = "₹$firstPrize"
+                    binding.tvBottomPrice.setCompoundDrawablesWithIntrinsicBounds(R.drawable.trophy, 0, 0, 0)
+                    binding.tvBottomPrice.compoundDrawablePadding = 4
+                    // Set trophy color to blue (same as other footer elements)
+                    binding.tvBottomPrice.compoundDrawableTintList = ContextCompat.getColorStateList(this, R.color.dark_blue)
                 }
             }
 
-            // Handle Dream Aspirant Prize in llInfo section
-            // Only show Dream Aspirant Prize when it's specifically a Dream Aspirant contest
-            if (isDreamAspirantContest && 
-                list?.dreamCandidatePrizeAmount != null && 
-                list?.dreamCandidatePrizeAmount?.toIntOrNull() != 0) {
-                binding.tvDreamAspirantPrize.visibility = View.VISIBLE
-                binding.tvDreamAspirantPrize.text = "₹${list?.dreamCandidatePrizeAmount}"
-            } else {
-                binding.tvDreamAspirantPrize.visibility = View.GONE
-            }
+            // Dream Aspirant Prize and timer elements are not present in the current layout
+            // The layout has been simplified to show only prize and info button
             
             // Test duration removed - replaced with info button
             binding.btnOffer.text =
@@ -163,7 +177,7 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                 binding.indicator.visibility = View.VISIBLE
                 binding.tvSpotLeft.visibility = View.VISIBLE
                 binding.tvSpotCount.visibility = View.VISIBLE
-                binding.tvSpotLeft.text = "$leftSpots Spots Left"
+                binding.tvSpotLeft.text = "$filledSpots Spots Filled"
                 binding.tvSpotCount.text = "$totalSpots Spots"
             } else {
                 binding.indicator.visibility = View.GONE
@@ -197,6 +211,17 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
             // Set up wallet display and click listeners
             setupWalletDisplay()
             setupWalletObserver()
+            
+            // Set up info button click listener
+            binding.tvInfo.setOnClickListener {
+                // Navigate to InformationActivity with contest details
+                val intent = Intent(this, com.dream.dream_ias.activity.InformationActivity::class.java)
+                intent.putExtra("instruction", list?.Instructions ?: "")
+                intent.putExtra("test_id", list?.testId ?: "")
+                intent.putExtra("examId", list?.examId ?: "")
+                intent.putExtra("contestName", list?.testTitle ?: "")
+                startActivity(intent)
+            }
             
             observer()
             

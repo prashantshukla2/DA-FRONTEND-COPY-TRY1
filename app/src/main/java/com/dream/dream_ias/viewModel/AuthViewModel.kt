@@ -313,12 +313,15 @@ class AuthViewModel : ViewModel() {
                 val result = AuthRepository.getAmount(token)
                 _getAmount.value = result
                 
+                Log.d("WalletAPI", "Wallet API call completed with result: ${result::class.simpleName}")
+                
                 // Update WalletManager with the result
                 if (result is Resource.Success) {
                     WalletManager.updateWalletData(result.value)
                 }
             } catch (e: Exception) {
-                Log.e("error", "$e")
+                Log.e("WalletAPI", "Error in wallet API call: ${e.message}")
+                _getAmount.value = Resource.Failure(e)
             } finally {
                 isWalletApiCallInProgress = false
             }
@@ -332,8 +335,9 @@ class AuthViewModel : ViewModel() {
                 Log.d("WalletAPI", "Making wallet by category API call for: $category")
                 val result = AuthRepository.getWalletByCategory(token, category)
                 _getWalletByCategory.value = result
+                Log.d("WalletAPI", "Wallet by category API call completed for $category: ${result::class.simpleName}")
             } catch (e: Exception) {
-                Log.e("error", "$e")
+                Log.e("WalletAPI", "Error in wallet by category API call for $category: ${e.message}")
                 _getWalletByCategory.value = Resource.Failure(e)
             }
         }

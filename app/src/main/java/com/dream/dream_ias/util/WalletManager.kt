@@ -66,12 +66,14 @@ object WalletManager {
     
     fun updateWalletData(data: GetAmountRes?) {
         try {
-            data?.data?.let { walletData ->
-                // Get deposit amount from totalAmount[0] (addedAmount)
-                val depositAmount = walletData.totalAmount?.getOrNull(0)?.amount ?: 0
+            if (data?.data != null) {
+                val walletData = data.data
+                
+                // Get deposit amount from totalAmount[0] (addedAmount) or use depositAmount field
+                val depositAmount = walletData.totalAmount?.getOrNull(0)?.amount?.toInt() ?: walletData.depositAmount?.toInt() ?: 0
                 
                 // Get winning amount from totalAmount[1] (WinningAmount) or use winningAmount field
-                val winningAmount = walletData.totalAmount?.getOrNull(1)?.amount ?: walletData.winningAmount ?: 0
+                val winningAmount = walletData.totalAmount?.getOrNull(1)?.amount?.toInt() ?: walletData.winningAmount?.toInt() ?: 0
                 
                 // Calculate total balance as sum of deposit and winnings
                 val totalBalance = depositAmount + winningAmount
@@ -84,9 +86,14 @@ object WalletManager {
                 App.app.prefManager.wallect_amt = totalBalance
                 
                 Log.d("WalletManager", "Wallet updated - Deposit: $depositAmount, Winnings: $winningAmount, Total: $totalBalance")
+                Log.d("WalletManager", "Raw data - totalAmount: ${walletData.totalAmount}, winningAmount: ${walletData.winningAmount}, depositAmount: ${walletData.depositAmount}")
                 
-                // Notify callback
-                walletUpdateCallback?.invoke()
+                // Notify callback on main thread
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                    walletUpdateCallback?.invoke()
+                }
+            } else {
+                Log.w("WalletManager", "Wallet data is null")
             }
         } catch (e: Exception) {
             Log.e("WalletManager", "Error updating wallet data: ${e.message}")

@@ -88,22 +88,32 @@
             android:text="Comprehensive Full length test of Geography"
             app:layout_constraintTop_toBottomOf="@id/tvTime" />
 
-        <View
-            android:id="@+id/viewDivider"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnContinue"
+            style="@style/normaltxt_14sp_Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="#E4F6FF"
-            app:layout_constraintTop_toBottomOf="@id/tvDesi" />
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/button_bg"
+            android:text="View Result"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:visibility="visible"
+            app:layout_constraintTop_toBottomOf="@id/tvDesi"
+            app:layout_constraintBottom_toTopOf="@id/bottomBar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/bottomBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/colorVariantHighlight"
-            app:layout_constraintTop_toBottomOf="@id/viewDivider"
+            app:layout_constraintTop_toBottomOf="@id/btnContinue"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent">
 
 
             <TextView
@@ -157,24 +167,6 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnContinue"
-            style="@style/normaltxt_16sp_Medium"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="8dp"
-            android:background="@drawable/button_bg"
-            android:text="View Result"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:visibility="visible"
-            app:layout_constraintTop_toBottomOf="@id/bottomBar"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

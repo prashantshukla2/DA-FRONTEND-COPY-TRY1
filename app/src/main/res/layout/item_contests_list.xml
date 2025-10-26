@@ -22,7 +22,7 @@
             android:paddingVertical="6dp"
             android:text="IAS-Geography Full length Test"
             android:textColor="@color/textBlackSecondary"
-            app:layout_constraintEnd_toStartOf="@+id/tvEntry"
+            app:layout_constraintEnd_toStartOf="@+id/llEntryPrice"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -206,10 +206,10 @@
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:background="@color/text_green"
-            app:layout_constraintBottom_toBottomOf="@+id/tvEntryFee"
-            app:layout_constraintEnd_toEndOf="@+id/tvEntryFee"
-            app:layout_constraintStart_toEndOf="@+id/tvEntry"
-            app:layout_constraintTop_toTopOf="@+id/tvEntryFee" />
+            app:layout_constraintBottom_toBottomOf="@+id/llEntryPrice"
+            app:layout_constraintEnd_toEndOf="@+id/llEntryPrice"
+            app:layout_constraintStart_toStartOf="@+id/llEntryPrice"
+            app:layout_constraintTop_toTopOf="@+id/llEntryPrice" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

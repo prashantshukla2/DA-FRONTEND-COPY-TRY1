@@ -25,7 +25,7 @@
             android:paddingVertical="8dp"
             android:text="IAS-Geography Full length Test"
             android:textColor="@color/white"
-            app:layout_constraintEnd_toStartOf="@id/tvEntry"
+            app:layout_constraintEnd_toStartOf="@id/llEntryPrice"
             app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"

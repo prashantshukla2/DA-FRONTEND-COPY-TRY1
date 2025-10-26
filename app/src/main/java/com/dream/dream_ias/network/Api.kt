@@ -276,21 +276,24 @@ interface Api {
 
     @Headers(
         "Content-Type: application/json",
-        BuildConfig.ZOOP_APP_ID,
-        BuildConfig.ZOOP_API_KEY
+        "app-id: ${BuildConfig.ZOOP_APP_ID}",
+        "api-key: ${BuildConfig.ZOOP_API_KEY}"
     )
     @POST(Constants.ZOOM_ONE_PAN_VERIFY)
     suspend fun verifyPan(
-        @Body request: PanVerificationRequest): Response<PanVerificationResponse>
+        @Body request: PanVerificationRequest
+    ): Response<PanVerificationResponse>
+
 
     @Headers(
         "Content-Type: application/json",
-        BuildConfig.ZOOP_APP_ID,
-        BuildConfig.ZOOP_API_KEY
+        "app-id: ${BuildConfig.ZOOP_APP_ID}",
+        "api-key: ${BuildConfig.ZOOP_API_KEY}"
     )
     @POST(Constants.ZOOM_ONE_BANK_ACCOUNT_VERIFY)
     suspend fun verifyBankAccount(
         @Body request: BanAccountVerificationRequest): Response<BankVerifyResponse>
+
 
 
 

@@ -16,6 +16,53 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Column Headers - positioned above the 'You' section -->
+    <LinearLayout
+        android:id="@+id/ll_column_headers"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/white"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
+        android:layout_marginTop="8dp"
+        android:visibility="visible"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/tv_header_you"
+            style="@style/normaltxt_12sp_Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="You"
+            android:textColor="@color/textBlackSecondary"
+            android:textAlignment="textStart" />
+
+        <TextView
+            android:id="@+id/tv_header_score"
+            style="@style/normaltxt_12sp_Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="235dp"
+            android:text="Score"
+            android:textColor="@color/textBlackSecondary"
+            android:textAlignment="center" />
+
+        <TextView
+            android:id="@+id/tv_header_rank"
+            style="@style/normaltxt_12sp_Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="20dp"
+            android:text="Rank"
+            android:textColor="@color/textBlackSecondary"
+            android:textAlignment="textEnd" />
+
+    </LinearLayout>
+
     <!-- 'You' section -->
     <include
         android:id="@+id/itserfRankCl"
@@ -25,7 +72,7 @@
         android:layout_margin="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar" />
+        app:layout_constraintTop_toBottomOf="@id/ll_column_headers" />
 
     <!-- Dream Aspirant Section -->
     <LinearLayout
@@ -104,11 +151,12 @@
 
     </LinearLayout>
 
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rcy"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:layout_marginBottom="8dp"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"

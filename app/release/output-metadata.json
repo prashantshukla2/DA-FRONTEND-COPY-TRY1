@@ -11,10 +11,27 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 16,
-      "versionName": "1.16",
-      "outputFile": "DreamIAS_28-Nov-2024_12-39-24 pm.apk"
+      "versionCode": 128,
+      "versionName": "1.1.28",
+      "outputFile": "DreamIAS_26-Oct-2025_12-06-56 pm.apk"
     }
   ],
-  "elementType": "File"
+  "elementType": "File",
+  "baselineProfiles": [
+    {
+      "minApi": 28,
+      "maxApi": 30,
+      "baselineProfiles": [
+        "baselineProfiles/1/DreamIAS_26-Oct-2025_12-06-56 pm.dm"
+      ]
+    },
+    {
+      "minApi": 31,
+      "maxApi": 2147483647,
+      "baselineProfiles": [
+        "baselineProfiles/0/DreamIAS_26-Oct-2025_12-06-56 pm.dm"
+      ]
+    }
+  ],
+  "minSdkVersionForDexing": 25
 }
