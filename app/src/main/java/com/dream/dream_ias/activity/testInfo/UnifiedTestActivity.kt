@@ -458,7 +458,7 @@ class UnifiedTestActivity : BaseActivity<ActivityUnifiedTestBinding>() {
         val testData = list[0]
         val videoUrl = testData.testData?.liveStreamingLink ?: ""
         val startMillis = CommonUtil.epochSecondsToMillis(testData.testData?.conteststartTime)
-        val timeString = "290 sec"
+        val timeString = testData?.testData?.liveStreamingTime ?: ""
         val seconds = timeString.replace(" sec", "").trim().toLong()
         val millis = seconds * 1000L
         val duration = millis

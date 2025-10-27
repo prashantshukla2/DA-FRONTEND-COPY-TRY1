@@ -21,10 +21,11 @@ class FAQActivity : BaseActivity<ActivityFaqactivityBinding>() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
-        initView()
-        listener()
-        }catch (e:Exception){
-            Log.e("CatchException", "${this::class.java.simpleName} "+e.message)
+            initView()
+            listener()
+            observer()
+        } catch (e: Exception) {
+            Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
 
         }
     }
@@ -48,6 +49,7 @@ class FAQActivity : BaseActivity<ActivityFaqactivityBinding>() {
                 is Resource.Loading -> {
                     Log.d("TAG", "observer: Loading")
                 }
+
                 is Resource.Success -> {
                     if (it.value?.status == Constants.SUCCESS) {
                         list.clear()
@@ -64,9 +66,11 @@ class FAQActivity : BaseActivity<ActivityFaqactivityBinding>() {
                         )
                     }
                 }
+
                 is Resource.Failure -> {
                     ErrorUtil.handlerGeneralError(binding.root, it.throwable)
                 }
+
                 else -> {
                     CommonUtil.showSnackBar(
                         this,
@@ -89,9 +93,9 @@ class FAQActivity : BaseActivity<ActivityFaqactivityBinding>() {
         super.onResume()
         try {
             faqList()
-            observer()
-        }catch (e:Exception){
-            Log.e("CatchException", "${this::class.java.simpleName} "+e.message)
+//            observer()
+        } catch (e: Exception) {
+            Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
 
         }
     }

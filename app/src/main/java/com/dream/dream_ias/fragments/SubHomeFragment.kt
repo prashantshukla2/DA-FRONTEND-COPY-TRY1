@@ -258,7 +258,8 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 binding.tvTime.text = CommonUtil.formatEpochSeconds(epoch)
                 binding.tvTimeLeft.text = get(position).testData?.conteststartTime ?: ""
                 // Info bar
-                binding.textView80.text = "MEGA ₹ ${formatAmount(get(position).conData?.prizeAmount?.toIntOrNull() ?: 0)}"
+                binding.textView80.text =
+                    "MEGA ₹ ${formatAmount(get(position).conData?.prizeAmount?.toIntOrNull() ?: 0)}"
                 binding.tvBottomQuestion.text = "${get(position).testData?.questions ?: 0} MCQs"
                 // Info icon click can be set here if needed
                 // Start Test button logic
@@ -305,7 +306,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                     val currentMillis = System.currentTimeMillis()
                     val conData = get(absoluteAdapterPosition).conData
                     val testId = get(absoluteAdapterPosition).testId
-                    
+
                     it.context.startActivity(
                         Intent(
                             it.context,
@@ -317,7 +318,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                             .putExtra("videoAvailabe", conData?.liveStreaming ?: "")
                             .putExtra("finalTime", contestStartTime ?: "")
                     )
-                    
+
                     println("========${get(absoluteAdapterPosition).contestId ?: ""}")
                     App.app.prefManager.contestId = get(absoluteAdapterPosition).contestId ?: ""
                     App.app.prefManager.testId = get(absoluteAdapterPosition).testId ?: ""
@@ -330,6 +331,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 timer?.cancel()
                 timer = object : CountDownTimer(time, 1000) {
                     override fun onTick(millisUntilFinished: Long) {
+                        Log.e("timer", "${millisUntilFinished.div(1000)}")
                         val f: NumberFormat = DecimalFormat("00")
                         val hours = millisUntilFinished / 3600000
                         val min = millisUntilFinished / 60000 % 60
@@ -362,15 +364,20 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
 
                             // Show button from 3 minutes before to 2 minutes after test starts
                             val currentTime = System.currentTimeMillis()
-                            val contestStartTime = get(absoluteAdapterPosition).testData?.conteststartTime
+                            val contestStartTime =
+                                get(absoluteAdapterPosition).testData?.conteststartTime
                             val startMillis = contestStartTime?.toLongOrNull() ?: 0L
                             val testStartTime = startMillis
-                            val bufferEndTime = testStartTime + (2 * 60 * 1000) // 2 minutes after test start
-                            
-                            val isBeforeTestStart = millisUntilFinished <= 180000 && millisUntilFinished > 0 // Within 3 minutes before start
-                            val isDuringBuffer = currentTime >= testStartTime && currentTime <= bufferEndTime
-                            
-                            if (isBeforeTestStart || isDuringBuffer) {
+                            val time = get(absoluteAdapterPosition).conData?.liveStreamingTime
+                            val bufferEndTime =
+                                (time ?: "0 sec").replace(" sec", "").trim().toLong()
+                            val isBeforeTestStart =
+                                millisUntilFinished <= 180000 && millisUntilFinished > 0 // Within 3 minutes before start
+                            val isDuringBuffer =
+                                currentTime >= testStartTime && currentTime <= bufferEndTime
+                            Log.e("timer", "BufferTimer$bufferEndTime")
+
+                            if (isBeforeTestStart) {
                                 binding.btnStartQuiz.visibility = View.VISIBLE
                             } else {
                                 binding.btnStartQuiz.visibility = View.GONE
@@ -391,27 +398,40 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                             // Show "Live" when timer finishes (contest has started)
                             binding.tvTimeLeft.post {
                                 binding.tvTimeLeft.text = "Live"
-                                binding.tvTimeLeft.setTextColor(ContextCompat.getColor(binding.root.context, android.R.color.white))
+                                binding.tvTimeLeft.setTextColor(
+                                    ContextCompat.getColor(
+                                        binding.root.context,
+                                        android.R.color.white
+                                    )
+                                )
                             }
-                            
+
                             // Start a new timer to hide the button after buffer period
-                            val contestStartTime = get(absoluteAdapterPosition).testData?.conteststartTime
+                            val contestStartTime =
+                                get(absoluteAdapterPosition).testData?.conteststartTime
                             val startMillis = contestStartTime?.toLongOrNull() ?: 0L
-                            val bufferTime = 2 * 60 * 1000 // 2 minutes
+                            val time = get(absoluteAdapterPosition).conData?.liveStreamingTime
+                            val bufferTime = if (get(absoluteAdapterPosition)?.conData?.liveStreamingTime.isNullOrEmpty()) {
+                                2 * 60 * 1000L // 2 minutes in milliseconds
+                            } else {
+                                (time ?: "0 sec").replace(" sec", "").trim().toLong() * 1000L
+                            }
                             val bufferEndTime = startMillis + bufferTime
                             val remainingBufferTime = bufferEndTime - System.currentTimeMillis()
-                            
+                            Log.e("timer", "remainingBufferTime$remainingBufferTime")
+
                             if (remainingBufferTime > 0) {
                                 // Keep button visible during buffer period
                                 binding.btnStartQuiz.visibility = View.VISIBLE
-                                
+
                                 // Start timer to hide button after buffer period
                                 object : CountDownTimer(remainingBufferTime, 1000) {
                                     override fun onTick(millisUntilFinished: Long) {
+                                        Log.e("timer", "bufferTimee${millisUntilFinished.div(1000)}")
                                         // Keep showing "Live" and button visible during buffer period
                                         binding.btnStartQuiz.visibility = View.VISIBLE
                                     }
-                                    
+
                                     override fun onFinish() {
                                         // Hide button when buffer period ends
                                         binding.btnStartQuiz.visibility = View.GONE
@@ -533,7 +553,10 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                         ).putExtra(
                             "id", get(absoluteAdapterPosition)._id ?: ""
                         ).putExtra("list_size", if (position == 0) position + 1 else position)
-                            .putExtra("examId", get(absoluteAdapterPosition).contestData?.get(0)?.examId ?: "")
+                            .putExtra(
+                                "examId",
+                                get(absoluteAdapterPosition).contestData?.get(0)?.examId ?: ""
+                            )
                             .putExtra(
                                 "time_value",
                                 get(absoluteAdapterPosition).conteststartTime ?: ""
