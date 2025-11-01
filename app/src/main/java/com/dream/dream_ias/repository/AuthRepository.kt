@@ -62,13 +62,13 @@ object AuthRepository : BaseRepository() {
     suspend fun getCompletedTest(
         token: String,
         examcategoryId: String
-    ) = RestClient().getApi().getCompletedTest(token,  examcategoryId).intoSafe()
+    ) = RestClient().getApi().getCompletedTest(token, examcategoryId).intoSafe()
 
     suspend fun getCompletedTestResult(
         token: String,
         contestId: String,
         testId: String
-    ) = RestClient().getApi().getCompletedTestResult(token,  contestId, testId).intoSafe().also {
+    ) = RestClient().getApi().getCompletedTestResult(token, contestId, testId).intoSafe().also {
         Log.d("API_DEBUG", "=== Repository: getCompletedTestResult called ===")
         Log.d("API_DEBUG", "Token: ${token.take(10)}...")
         Log.d("API_DEBUG", "ContestId: $contestId")
@@ -85,7 +85,7 @@ object AuthRepository : BaseRepository() {
     suspend fun getCompletedTestoContestResult(
         token: String,
         testId: String
-    ) = RestClient().getApi().getCompletedContestResultList(token,  testId).intoSafe()
+    ) = RestClient().getApi().getCompletedContestResultList(token, testId).intoSafe()
 
 
     suspend fun getLogOut(token: String) = RestClient().getApi().logOut(token).intoSafe()
@@ -110,6 +110,7 @@ object AuthRepository : BaseRepository() {
             Resource.Failure(e)
         }
     }
+
     suspend fun detailsQuestion(token: String, contestId: String) =
         RestClient().getApi().detailsQuestion(token, contestId).intoSafe()
 
@@ -179,10 +180,14 @@ object AuthRepository : BaseRepository() {
     suspend fun createOrder(authorization: String, totalAmount: Int) =
         RestClient().getApi().createOrder(authorization, totalAmount).intoSafe()
 
-    suspend fun verifyPan(body: PanVerificationRequest)=
+    suspend fun createRazorpayXAccount(authorization: String, dataMap: HashMap<String, Any>) =
+        RestClient().getApi().createRazorpayXAccount(authorization, dataMap).intoSafe()
+
+
+    suspend fun verifyPan(body: PanVerificationRequest) =
         RestClientForKyc().getPanApi().verifyPan(body).intoSafe()
 
-    suspend fun verifyBankAccount(body: BanAccountVerificationRequest)=
+    suspend fun verifyBankAccount(body: BanAccountVerificationRequest) =
         RestClientForKyc().getPanApi().verifyBankAccount(body).intoSafe()
 
 

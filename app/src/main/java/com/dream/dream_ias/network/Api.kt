@@ -19,6 +19,7 @@ import com.dream.dream_ias.model.ContestData
 import com.dream.dream_ias.model.CreateOrderModel
 import com.dream.dream_ias.model.kycModel.BankVerifyResponse
 import com.dream.dream_ias.model.kycModel.PanVerificationResponse
+import com.dream.dream_ias.model.razorpayxModel.AddRazorpayXAccount
 import com.dream.dream_ias.util.Constants
 import retrofit2.Response
 import retrofit2.http.*
@@ -295,6 +296,11 @@ interface Api {
         @Body request: BanAccountVerificationRequest): Response<BankVerifyResponse>
 
 
+    @POST(Constants.CREATE_RAZORPAYX_ACCOUNT)
+    suspend fun createRazorpayXAccount(
+        @Header("Authorization") Authorization: String,
+        data: HashMap<String, Any>
+    ): Response<AddRazorpayXAccount?>
 
 
 

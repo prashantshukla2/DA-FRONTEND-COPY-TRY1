@@ -23,6 +23,7 @@ import com.dream.dream_ias.model.ContestData
 import com.dream.dream_ias.model.CreateOrderModel
 import com.dream.dream_ias.model.kycModel.BankVerifyResponse
 import com.dream.dream_ias.model.kycModel.PanVerificationResponse
+import com.dream.dream_ias.model.razorpayxModel.AddRazorpayXAccount
 import com.dream.dream_ias.repository.AuthRepository
 import com.dream.dream_ias.util.Resource
 import com.dream.dream_ias.util.WalletManager
@@ -312,9 +313,9 @@ class AuthViewModel : ViewModel() {
                 Log.d("WalletAPI", "Making wallet API call...")
                 val result = AuthRepository.getAmount(token)
                 _getAmount.value = result
-                
+
                 Log.d("WalletAPI", "Wallet API call completed with result: ${result::class.simpleName}")
-                
+
                 // Update WalletManager with the result
                 if (result is Resource.Success) {
                     WalletManager.updateWalletData(result.value)
@@ -651,9 +652,25 @@ class AuthViewModel : ViewModel() {
         }
     }
 
-    private val _verifyPan : MutableLiveData<Resource<PanVerificationResponse?>?> = MutableLiveData()
-    val verifyPan : MutableLiveData<Resource<PanVerificationResponse?>?> get() = _verifyPan
-    fun verifyPan(body : PanVerificationRequest){
+    private val _createRazorpayXAccount: MutableLiveData<Resource<AddRazorpayXAccount?>?> =
+        MutableLiveData()
+    val createRazorpayXAccount: MutableLiveData<Resource<AddRazorpayXAccount?>?> get() = _createRazorpayXAccount
+    fun createRazorpayXAccount(authorization: String, dataMap: HashMap<String, Any>) {
+        viewModelScope.launch {
+            _createRazorpayXAccount.value = Resource.Loading
+            try {
+                _createRazorpayXAccount.value =
+                    AuthRepository.createRazorpayXAccount(authorization, dataMap)
+            } catch (e: Exception) {
+                Log.e("error", "$e")
+            }
+        }
+    }
+
+
+    private val _verifyPan: MutableLiveData<Resource<PanVerificationResponse?>?> = MutableLiveData()
+    val verifyPan: MutableLiveData<Resource<PanVerificationResponse?>?> get() = _verifyPan
+    fun verifyPan(body: PanVerificationRequest) {
         viewModelScope.launch {
             _verifyPan.value = Resource.Loading
             try {
