@@ -49,6 +49,8 @@ import com.dream.dream_ias.model.DrawerModel
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.util.CommonUtil.shortToast
 import com.dream.dream_ias.util.ErrorUtil.getError
+import com.dream.dream_ias.util.WalletManager.currentWalletAmount
+import com.dream.dream_ias.util.WalletManager.currentWinningAmount
 import com.dream.dream_ias.viewModel.AuthViewModel
 import com.google.android.gms.tasks.Task
 import com.google.android.play.core.appupdate.AppUpdateInfo
@@ -202,10 +204,10 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
                 ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     super.onPageSelected(position)
-                    
+
                     // Update header title based on current fragment
                     updateHeaderTitle(position)
-                    
+
                     if (position == 4) {
                         binding.ivWallet.visibility = View.INVISIBLE
                         binding.ivNotification.visibility = View.INVISIBLE
@@ -437,6 +439,70 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
                 }
             }
         }
+        viewModel._getAmountLiveData.observe(this) {
+            when (it) {
+                is Resource.Loading -> {
+                    Loaders.show(this)
+                    Log.d("WalletActivity", "Loading wallet data...")
+                }
+
+                is Resource.Success -> {
+                    Loaders.hide()
+                    Log.d("WalletActivity", "Wallet API success: ${it.value?.status}")
+                    if (it.value?.status == 200) {
+                        // Log the raw response data for debugging
+                        Log.d("WalletActivity", "Raw API response: ${it.value?.data}")
+                        Log.d("WalletActivity", "TotalAmount: ${it.value?.data?.totalAmount}")
+                        Log.d("WalletActivity", "WinningAmount: ${it.value?.data?.winningAmount}")
+                        Log.d("WalletActivity", "DepositAmount: ${it.value?.data?.depositAmount}")
+
+                        it.value.data?.let {
+                            val walletData = it
+
+                            // Get deposit amount from totalAmount[0] (addedAmount) or use depositAmount field
+                            val depositAmount =
+                                walletData.totalAmount?.getOrNull(0)?.amount?.toInt()
+                                    ?: walletData.depositAmount?.toInt() ?: 0
+
+                            // Get winning amount from totalAmount[1] (WinningAmount) or use winningAmount field
+                            val winningAmount =
+                                walletData.totalAmount?.getOrNull(1)?.amount?.toInt()
+                                    ?: walletData.winningAmount?.toInt() ?: 0
+
+                            // Calculate total balance as sum of deposit and winnings
+                            val totalBalance = depositAmount + winningAmount
+
+                            // Update current amounts
+                            currentWalletAmount = depositAmount
+                            currentWinningAmount = winningAmount
+
+                            // Update shared preferences with total balance
+                            App.app.prefManager.wallect_amt = totalBalance
+                        }
+
+                    } else {
+                        Log.e("WalletActivity", "Wallet API returned error: ${it.value?.message}")
+                        CommonUtil.showSnackBar(
+                            binding.root.context,
+                            it.value?.message ?: "Failed to load wallet data",
+                            android.R.color.holo_red_light
+                        )
+                    }
+                }
+
+                is Resource.Failure -> {
+                    Loaders.hide()
+                    Log.e("WalletActivity", "Wallet API failure: ${it.throwable?.message}")
+                    ErrorUtil.handlerGeneralError(binding.root, it.throwable)
+                }
+
+                else -> {
+                    Loaders.hide()
+                    Log.e("WalletActivity", "Wallet API unknown state")
+                    shortToast("Something Went Wrong")
+                }
+            }
+        }
     }
 
     private fun subscriptionPopup() {
@@ -475,7 +541,7 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
             }
         }
     }
-    
+
     private fun updateHeaderTitle(position: Int) {
         val title = when (position) {
             0 -> "Dream Aspirant"
