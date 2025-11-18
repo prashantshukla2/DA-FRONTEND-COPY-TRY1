@@ -21,35 +21,37 @@
         android:id="@+id/ll_column_headers"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:layout_marginTop="8dp"
         android:background="@color/white"
+        android:orientation="horizontal"
         android:paddingHorizontal="16dp"
         android:paddingVertical="12dp"
-        android:layout_marginTop="8dp"
         android:visibility="visible"
-        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
 
         <TextView
             android:id="@+id/tv_header_you"
             style="@style/normaltxt_12sp_Medium"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginLeft="10dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
             android:text="You"
-            android:textColor="@color/textBlackSecondary"
-            android:textAlignment="textStart" />
+            android:textAlignment="textStart"
+            android:textColor="@color/textBlackSecondary" />
 
         <TextView
             android:id="@+id/tv_header_score"
             style="@style/normaltxt_12sp_Medium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="235dp"
+            android:ellipsize="end"
             android:text="Score"
-            android:textColor="@color/textBlackSecondary"
-            android:textAlignment="center" />
+            android:textAlignment="center"
+            android:textColor="@color/textBlackSecondary" />
 
         <TextView
             android:id="@+id/tv_header_rank"
@@ -57,9 +59,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginLeft="20dp"
+            android:ellipsize="end"
             android:text="Rank"
-            android:textColor="@color/textBlackSecondary"
-            android:textAlignment="textEnd" />
+            android:textAlignment="textEnd"
+            android:textColor="@color/textBlackSecondary" />
 
     </LinearLayout>
 

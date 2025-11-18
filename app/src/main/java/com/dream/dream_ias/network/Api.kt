@@ -13,6 +13,7 @@ import com.dream.dream_ias.apiResponse.plan.SideSubscriptionRes
 import com.dream.dream_ias.apiResponse.practiceTest.*
 import com.dream.dream_ias.apiResponse.razorpay.RazorPayPostModel
 import com.dream.dream_ias.apiResponse.razorpay.RazorPayValidationRes
+import com.dream.dream_ias.apiResponse.razorpay.RazorpayPayoutModel
 import com.dream.dream_ias.apiResponse.results.ResultsListRes
 import com.dream.dream_ias.model.CompletedTestData
 import com.dream.dream_ias.model.ContestData
@@ -82,7 +83,7 @@ interface Api {
     @POST(Constants.CONTEST_ENTRY)
     suspend fun getContestEntryList(
         @Header("Authorization") auth: String,
-        @Body data: HashMap<String, String>
+        @Body data: HashMap<String, Any>
     ): Response<CommonRes?>
 
     @GET(Constants.LOGOUT)
@@ -299,8 +300,14 @@ interface Api {
     @POST(Constants.CREATE_RAZORPAYX_ACCOUNT)
     suspend fun createRazorpayXAccount(
         @Header("Authorization") Authorization: String,
-        data: HashMap<String, Any>
+        @Body data: HashMap<String, Any>
     ): Response<AddRazorpayXAccount?>
+
+    @POST(Constants.RAZORPAY_PAYOUT)
+    suspend fun razorpayPayout(
+        @Header("Authorization") Authorization: String,
+        @Body data: HashMap<String, Any>
+    ): Response<RazorpayPayoutModel?>
 
 
 

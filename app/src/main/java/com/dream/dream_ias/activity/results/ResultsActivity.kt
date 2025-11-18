@@ -439,9 +439,10 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             hasWonAnyContest = false
                             updateOverallPerformanceCard(hasWonAnyContest, 0.0)
 
-                            // Note: solutionData not available in current API response
-                            pdf = ""
-                            solLink = ""
+                            pdf =
+                                contests?.get(0)?.solutionData?.pdf ?: ""
+                            solLink =
+                                contests?.get(0)?.solutionData?.link ?: ""
 
                             Log.d("API_DEBUG", "=== ResultsActivity: Contest list received ===")
                             Log.d("API_DEBUG", "Number of contests: ${contests.size}")
@@ -561,7 +562,7 @@ class ResultsActivity : BaseActivity<ActivityResultsBinding>() {
                             (it.value?.data?.result!!.get(0)?.totalScore?.toString() ?: "0")
                         binding.negativeTv.text =
                             (it.value?.data?.negativeMarking?.toString()
-                                ?: "0") + " questions"
+                                ?: "0")
                         binding.textView60.text =
                             "${it.value.data?.ranking ?: 0} out of ${it.value.data?.totalParticipants ?: 0} participants"
                     } else {

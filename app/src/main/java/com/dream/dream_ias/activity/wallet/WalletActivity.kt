@@ -40,12 +40,12 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
-            initView()
+//            initView()
             listener()
             observer()
             
             // Fetch wallet data when activity starts
-            getAmountAPI()
+//            getAmountAPI()
         } catch (e: Exception) {
             Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
         }
@@ -171,7 +171,7 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
     override fun onResume() {
         super.onResume()
         try {
-
+            initView()
         } catch (e: Exception) {
             Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
         }

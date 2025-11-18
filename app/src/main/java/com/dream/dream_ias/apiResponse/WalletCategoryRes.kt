@@ -9,9 +9,9 @@ data class WalletCategoryRes(
 ) {
     data class Data(
         val category: String,
-        val total: Int,
+        val total: Double,
         val transactions: List<TransactionItem>,
-        val totalBalance: Int
+        val totalBalance: Double
     )
     
     data class TransactionItem(

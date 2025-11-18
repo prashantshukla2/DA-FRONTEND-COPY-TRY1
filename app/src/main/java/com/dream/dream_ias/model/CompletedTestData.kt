@@ -90,7 +90,8 @@ data class Contestt(
     val testDate: String? = null,
     val prizeType: String? = null,
     val sumOfAllPrizeAmount: Int? = null,
-    val startTime: String? = null
+    val startTime: String? = null,
+    val solutionData: SolutionData?
 )
 
 

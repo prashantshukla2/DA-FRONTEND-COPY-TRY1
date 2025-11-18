@@ -7,11 +7,9 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
+import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import android.widget.TextView
@@ -21,6 +19,7 @@ import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.BaseActivity
 import com.dream.dream_ias.activity.login.LoginActivity
 import com.dream.dream_ias.databinding.ActivityNotificationBinding
+import com.dream.dream_ias.databinding.DialogInsufficientFundsBinding
 import com.dream.dream_ias.util.App
 import com.dream.dream_ias.util.CommonUtil
 import com.dream.dream_ias.util.CommonUtil.shortToast
@@ -28,7 +27,6 @@ import com.dream.dream_ias.util.Constants
 import com.dream.dream_ias.util.ErrorUtil
 import com.dream.dream_ias.util.ErrorUtil.getError
 import com.dream.dream_ias.util.Loaders
-import com.dream.dream_ias.util.PrefManager
 import com.dream.dream_ias.util.Resource
 import com.dream.dream_ias.viewModel.AuthViewModel
 import java.lang.Exception
@@ -46,14 +44,14 @@ class NotificationActivity : BaseActivity<ActivityNotificationBinding>() {
         try {
             initView()
             listener()
-        }catch (e:Exception){
-            Log.e("CatchException", "${this::class.java.simpleName} "+e.message)
+        } catch (e: Exception) {
+            Log.e("CatchException", "${this::class.java.simpleName} " + e.message)
         }
     }
 
     private fun initView() {
         binding.toolbar.tvTittle.text = "Settings"
-        Log.e(TAG, "initView: "+App.app.prefManager.alarmChoice )
+        Log.e(TAG, "initView: " + App.app.prefManager.alarmChoice)
     }
 
     private fun listener() {
@@ -111,7 +109,7 @@ class NotificationActivity : BaseActivity<ActivityNotificationBinding>() {
             finish()
         }
         binding.llDeleteAccount.setOnClickListener {
-            viewModel.deleteAccount(App.app.prefManager.loginData?.jwtToken.toString())
+            showInsufficientFundsDialog("Do you want to delete your account?")
         }
 
         binding.alarmSettingsTv.setOnClickListener {
@@ -131,8 +129,8 @@ class NotificationActivity : BaseActivity<ActivityNotificationBinding>() {
         val soundTv: TextView = dialog.findViewById(R.id.soundTv)
         val beepTv: TextView = dialog.findViewById(R.id.beepTv)
         val vibrationTv: TextView = dialog.findViewById(R.id.vibrationTv)
-        val saveBtn :TextView = dialog.findViewById(R.id.saveBtn)
-        val cancelBtn :TextView = dialog.findViewById(R.id.cancelBtn)
+        val saveBtn: TextView = dialog.findViewById(R.id.saveBtn)
+        val cancelBtn: TextView = dialog.findViewById(R.id.cancelBtn)
 
         val defaultBackgroundTint = ContextCompat.getColorStateList(this, android.R.color.white)
         val selectedBackgroundTint = ColorStateList.valueOf(Color.parseColor("#FFF5E8"))
@@ -142,9 +140,11 @@ class NotificationActivity : BaseActivity<ActivityNotificationBinding>() {
             soundTv.text.toString() -> {
                 soundTv.backgroundTintList = selectedBackgroundTint
             }
+
             beepTv.text.toString() -> {
                 beepTv.backgroundTintList = selectedBackgroundTint
             }
+
             vibrationTv.text.toString() -> {
                 vibrationTv.backgroundTintList = selectedBackgroundTint
             }
@@ -188,6 +188,27 @@ class NotificationActivity : BaseActivity<ActivityNotificationBinding>() {
         dialog.window?.setLayout(
             WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT
         )
+    }
+
+    private fun showInsufficientFundsDialog(desc: String) {
+        val dialog = Dialog(this)
+        val dialogBinding = DialogInsufficientFundsBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        dialog.setCancelable(true)
+        dialog.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialogBinding.tvMessage.text = desc
+
+        dialogBinding.btnAddMoney.text = "Okay"
+        dialogBinding.btnAddMoney.setOnClickListener {
+            viewModel.deleteAccount(App.app.prefManager.loginData?.jwtToken.toString())
+            dialog.dismiss()
+        }
+
+        dialog.show()
     }
 
 

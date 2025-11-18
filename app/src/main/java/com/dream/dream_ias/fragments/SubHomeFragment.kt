@@ -209,10 +209,10 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
     inner class MyContestsAdapter : BaseAdapter<MyTestListRes.Data.Mycontest>() {
         override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
             super.onViewAttachedToWindow(holder)
-            println("-------MyContestTimer${get(holder.absoluteAdapterPosition).testData?.conteststartTime ?: ""}")
+            println("-------MyContestTimer${get(holder.absoluteAdapterPosition)?.testData?.conteststartTime ?: ""}")
 
             val time = CommonUtil.epochSecondsToMillis(
-                get(holder.absoluteAdapterPosition).testData?.conteststartTime ?: ""
+                (get(holder.absoluteAdapterPosition)?.testData?.conteststartTime ?: 0L).toString()
             ) - System.currentTimeMillis()
             println("-------MyContestTimer$time")
             if (time > 0) {
@@ -259,11 +259,11 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 binding.tvTimeLeft.text = get(position).testData?.conteststartTime ?: ""
                 // Info bar
                 binding.textView80.text =
-                    "MEGA ₹ ${formatAmount(get(position).conData?.prizeAmount?.toIntOrNull() ?: 0)}"
+                    "MEGA ₹ ${formatAmount(get(position).sumofallprize ?: 0)}"
                 binding.tvBottomQuestion.text = "${get(position).testData?.questions ?: 0} MCQs"
                 // Info icon click can be set here if needed
                 // Start Test button logic
-                val contestStartTime = get(position).testData?.conteststartTime
+                val contestStartTime = (get(position)?.testData?.finalTime ?: 0L).toString()
                 val currentMillis = System.currentTimeMillis()
                 val startMillis = CommonUtil.epochSecondsToMillis(contestStartTime)
                 val timeLeft = startMillis - currentMillis
@@ -298,6 +298,33 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                             .putExtra("examId", get(absoluteAdapterPosition).testData?.examId)
                     )
 
+                }
+
+                binding.tvInformation.setOnClickListener {
+                    it.context.startActivity(
+                        Intent(
+                            it.context,
+                            InformationActivity::class.java
+                        )
+                            .putExtra(
+                                "id",
+                                get(absoluteAdapterPosition).conData?._id ?: ""
+                            )
+                            .putExtra(
+                                "instruction",
+                                get(absoluteAdapterPosition).testData?.instructions
+                            )
+                            .putExtra(
+                                "test_id",
+                                get(absoluteAdapterPosition)._id ?: ""
+                            )
+                            .putExtra("list_size", if (position == 0) position + 1 else position)
+                            .putExtra("examId", get(absoluteAdapterPosition).examId ?: "")
+                            .putExtra(
+                                "time_value",
+                                get(absoluteAdapterPosition)?.testData?.conteststartTime ?: ""
+                            )
+                    )
                 }
 
                 binding.btnStartQuiz.setOnClickListener {
@@ -411,13 +438,14 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                                 get(absoluteAdapterPosition).testData?.conteststartTime
                             val startMillis = contestStartTime?.toLongOrNull() ?: 0L
                             val time = get(absoluteAdapterPosition).conData?.liveStreamingTime
-                            val bufferTime = if (get(absoluteAdapterPosition)?.conData?.liveStreamingTime.isNullOrEmpty()) {
-                                2 * 60 * 1000L // 2 minutes in milliseconds
-                            } else {
-                                (time ?: "0 sec").replace(" sec", "").trim().toLong() * 1000L
-                            }
-                            val bufferEndTime = startMillis + bufferTime
-                            val remainingBufferTime = bufferEndTime - System.currentTimeMillis()
+                            val bufferTime =
+                                if (get(absoluteAdapterPosition)?.conData?.liveStreamingTime.isNullOrEmpty()) {
+                                    2 * 60 * 1000L // 2 minutes in milliseconds
+                                } else {
+                                    (time ?: "0 sec").replace(" sec", "").trim().toLong() * 1000L
+                                }
+//                            val bufferEndTime = startMillis + bufferTime
+                            val remainingBufferTime = get(absoluteAdapterPosition)?.testData?.finalTime ?: 0L - System.currentTimeMillis()
                             Log.e("timer", "remainingBufferTime$remainingBufferTime")
 
                             if (remainingBufferTime > 0) {
@@ -427,7 +455,10 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                                 // Start timer to hide button after buffer period
                                 object : CountDownTimer(remainingBufferTime, 1000) {
                                     override fun onTick(millisUntilFinished: Long) {
-                                        Log.e("timer", "bufferTimee${millisUntilFinished.div(1000)}")
+                                        Log.e(
+                                            "timer",
+                                            "bufferTimee${millisUntilFinished.div(1000)}"
+                                        )
                                         // Keep showing "Live" and button visible during buffer period
                                         binding.btnStartQuiz.visibility = View.VISIBLE
                                     }
@@ -526,7 +557,7 @@ class SubHomeFragment : BaseFragment<FragmentSubHomeBinding>() {
                 "Contest: ${get(position).testTitle}, Epoch: ${get(position).conteststartTime}"
             )
             (holder as UpcomingContestsAdapter.ContestsViewHolder).apply {
-                val mega = get(position).contestData?.firstOrNull()?.prizeAmount?.toIntOrNull() ?: 0
+                val mega = get(position).sumofallprize ?: 0
                 binding.textView80.text = "MEGA ₹ ${formatAmount(mega)}"
                 binding.tvContestCount.text = "${get(position).addedContest ?: 0} Contests"
                 binding.tvTitle.text = get(position).testTitle ?: ""

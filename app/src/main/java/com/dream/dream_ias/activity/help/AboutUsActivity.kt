@@ -2,6 +2,7 @@ package com.dream.dream_ias.activity.help
 
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.view.WindowManager
 import com.dream.dream_ias.activity.BaseActivity
 import com.dream.dream_ias.databinding.ActivityAboutUsBinding
 

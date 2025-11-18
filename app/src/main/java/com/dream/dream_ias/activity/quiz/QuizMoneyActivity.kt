@@ -90,7 +90,7 @@ class QuizMoneyActivity : BaseActivity<ActivityQuizMoneyBinding>(), SocketCallba
         // questionAdapter = QuestionsAdapter(::answerClicked)
         try {
             contestId = intent.getStringExtra("contestId") ?: ""
-            userId = App.app.prefManager.userId
+            userId = App.app.prefManager.loginData?._id ?: ""
             //testId = App.app.prefManager.testId
             testId = intent.getStringExtra("testId") ?: ""
             if (testId.isNotEmpty()) {

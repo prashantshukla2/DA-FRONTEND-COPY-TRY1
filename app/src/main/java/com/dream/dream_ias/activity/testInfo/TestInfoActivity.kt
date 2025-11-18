@@ -17,6 +17,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import android.widget.Toast
@@ -266,12 +267,19 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
         if (App.app.prefManager.wallect_amt < ((list!!.entryFee?.entryFee
                 ?: 0) - (list!!.entryFee?.discount ?: 0))
         ) {
-            showInsufficientFundsDialog("You dont have enough money\\nin your wallet.\\nPlease Add money to your wallet\\nto proceed.")
+            showInsufficientFundsDialog(
+                "You dont have enough money\\nin your wallet.\\nPlease Add money to your wallet\\nto proceed.",
+                true
+            )
         } else if (System.currentTimeMillis() > (list!!.conteststartTime?.toLongOrNull() ?: 0L)) {
-            showInsufficientFundsDialog("Test Already Started, Please join Other Test")
+            showInsufficientFundsDialog("Test Already Started, Please join Other Test", false)
         } else {
+            /*showInsufficientFundsDialog(
+                "You dont have enough money\\nin your wallet.\\nPlease Add money to your wallet\\nto proceed.",
+                true
+            )*/
             val token = App.app.prefManager.loginData?.jwtToken.toString()
-            val params = HashMap<String, String>()
+            val params = HashMap<String, Any>()
             params["contestId"] = list!!._id ?: ""
             params["examId"] = list!!.examId ?: ""
             params["questionId"] = list!!.quesPaperId ?: ""
@@ -279,11 +287,11 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
                 (list!!.testId ?: "").toString()
 
             params["amount"] =
-                if (list!!.entryFee?.noEntryFee == "no") "0" else ((list!!.entryFee?.entryFee
-                    ?: 0) - (list!!.entryFee?.discount ?: 0)).toString()
+                if (list!!.entryFee?.noEntryFee == "yes") 0 else ((list!!.entryFee?.entryFee
+                    ?: 0) - (list!!.entryFee?.discount ?: 0))
             Log.e(
                 TAG,
-                "onCreate:AmountOfData " + if (list!!.entryFee?.noEntryFee == "no") "0" else ((list!!.entryFee?.entryFee
+                "onCreate:AmountOfData " + if (list!!.entryFee?.noEntryFee == "yes") "0" else ((list!!.entryFee?.entryFee
                     ?: 0) - (list!!.entryFee?.discount ?: 0)).toString()
             )
             startTimer = list!!.testStartTime.toString() ?: ""
@@ -624,19 +632,30 @@ class TestInfoActivity : BaseActivity<ActivityTestInfoBinding>() {
     }
 
 
-    private fun showInsufficientFundsDialog(desc: String) {
+    private fun showInsufficientFundsDialog(desc: String, isInsufficientBal: Boolean) {
         val dialog = Dialog(this)
-        val binding = DialogInsufficientFundsBinding.inflate(layoutInflater)
-        dialog.setContentView(binding.root)
+        val dialogBinding = DialogInsufficientFundsBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
         dialog.setCancelable(true)
+        dialog.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        binding.tvMessage.text = desc
-        binding.btnAddMoney.setOnClickListener {
-            // Navigate to WalletActivity
-            val intent =
-                Intent(this, com.dream.dream_ias.activity.wallet.WalletActivity::class.java)
-            startActivity(intent)
-            dialog.dismiss()
+        dialogBinding.tvMessage.text = desc
+        if (isInsufficientBal) {
+            dialogBinding.btnAddMoney.setOnClickListener {
+                // Navigate to WalletActivity
+                val intent =
+                    Intent(this, com.dream.dream_ias.activity.wallet.WalletActivity::class.java)
+                startActivity(intent)
+                dialog.dismiss()
+            }
+        } else {
+            dialogBinding.btnAddMoney.text = "Okay"
+            dialogBinding.btnAddMoney.setOnClickListener {
+                dialog.dismiss()
+            }
         }
 
         dialog.show()

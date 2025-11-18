@@ -40,6 +40,7 @@ import com.dream.dream_ias.activity.wallet.WalletActivity
 import com.dream.dream_ias.adapter.DrawerAdapter
 import com.dream.dream_ias.alarmutil.AlarmReceiverNew
 import com.dream.dream_ias.databinding.ActivityHomeBinding
+import com.dream.dream_ias.databinding.DialogInsufficientFundsBinding
 import com.dream.dream_ias.fragments.HomeFragment
 import com.dream.dream_ias.fragments.ProfileFragment
 import com.dream.dream_ias.fragments.myTests.MyTestsFragment
@@ -49,8 +50,6 @@ import com.dream.dream_ias.model.DrawerModel
 import com.dream.dream_ias.util.*
 import com.dream.dream_ias.util.CommonUtil.shortToast
 import com.dream.dream_ias.util.ErrorUtil.getError
-import com.dream.dream_ias.util.WalletManager.currentWalletAmount
-import com.dream.dream_ias.util.WalletManager.currentWinningAmount
 import com.dream.dream_ias.viewModel.AuthViewModel
 import com.google.android.gms.tasks.Task
 import com.google.android.play.core.appupdate.AppUpdateInfo
@@ -129,6 +128,11 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
                 "",
                 "1232"
             )*/
+
+            Log.e(
+                "userId",
+                "${App.app.prefManager.loginData?.razorpay_contact_id ?: ""}  ${App.app.prefManager.loginData?._id ?: ""}"
+            )
 
 
             checkForAppUpdate()
@@ -471,10 +475,6 @@ class HomeActivity : BaseActivity<ActivityHomeBinding>(), DrawerAdapter.Click,
 
                             // Calculate total balance as sum of deposit and winnings
                             val totalBalance = depositAmount + winningAmount
-
-                            // Update current amounts
-                            currentWalletAmount = depositAmount
-                            currentWinningAmount = winningAmount
 
                             // Update shared preferences with total balance
                             App.app.prefManager.wallect_amt = totalBalance

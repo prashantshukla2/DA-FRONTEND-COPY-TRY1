@@ -1,14 +1,17 @@
 package com.dream.dream_ias.fragments.practiceTests
 
+import android.app.Dialog
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.dream.dream_ias.R
 import com.dream.dream_ias.apiResponse.ExamNameListRes
+import com.dream.dream_ias.databinding.DialogInsufficientFundsBinding
 import com.dream.dream_ias.databinding.FragmentPracticeTestBinding
 import com.dream.dream_ias.fragments.BaseFragment
 import com.dream.dream_ias.util.*
@@ -145,9 +148,9 @@ class PracticeTestFragment : BaseFragment<FragmentPracticeTestBinding>() {
         super.onViewCreated(view, savedInstanceState)
         try {
             binding.viewPager.isUserInputEnabled = false
-            examCategoryList()
+            /*examCategoryList()
             myTestList()
-            observer()
+            observer()*/
             /*binding.viewPager.adapter = ViewPagerAdapter()*/
             /*binding.viewPager.isUserInputEnabled = false
         binding.viewPager.offscreenPageLimit = 1*/
@@ -165,6 +168,25 @@ class PracticeTestFragment : BaseFragment<FragmentPracticeTestBinding>() {
         }catch (e:Exception){
             Log.e("CatchException", "CurrentFragment+${this::class.java.simpleName} "+e.message)
         }
+    }
+
+    private fun showInsufficientFundsDialog(desc: String) {
+        val dialog = Dialog(requireContext())
+        val dialogBinding = DialogInsufficientFundsBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        dialog.setCancelable(true)
+        dialog.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialogBinding.tvMessage.text = desc
+        dialogBinding.btnAddMoney.text = "Okay"
+        dialogBinding.btnAddMoney.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.show()
     }
 
     inner class ViewPagerAdapter : FragmentStateAdapter(requireActivity()) {
@@ -188,6 +210,7 @@ class PracticeTestFragment : BaseFragment<FragmentPracticeTestBinding>() {
         super.onResume()
         /*examCategoryList()
         myTestList()*/
+        showInsufficientFundsDialog("Coming Soon!")
         val selectedTabPosition = App.app.prefManager.selectedTab
         binding.viewPager.post {
             binding.viewPager.setCurrentItem(selectedTabPosition, false)

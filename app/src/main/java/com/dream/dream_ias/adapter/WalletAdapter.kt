@@ -62,18 +62,45 @@ class WalletAdapter(val con : Context, private val category: String = "all") : B
                         binding.tvTitle.text = "Winning"
                     }
                     "deposit" -> {
-                        // Deposits - Green with plus icon
-                        binding.tvAmount.text = "+₹$formattedAmount"
-                        binding.ivIcon.setImageResource(R.drawable.baseline_add_24)
-                        binding.ivIcon.backgroundTintList = ContextCompat.getColorStateList(con, R.color.text_green)
-                        binding.tvTitle.text = "Deposit"
+                        if (it.type.equals("success")) {
+                            // Deposits - Green with plus icon
+                            binding.tvAmount.text = "+₹$formattedAmount"
+                            binding.ivIcon.setImageResource(R.drawable.baseline_add_24)
+                            binding.ivIcon.backgroundTintList =
+                                ContextCompat.getColorStateList(con, R.color.text_green)
+                            binding.tvTitle.text = "Deposit"
+                        } else {
+                            // Deposits - Red with minus icon
+                            binding.tvAmount.text = "-₹$formattedAmount"
+                            binding.ivIcon.setImageResource(R.drawable.baseline_horizontal_rule_24)
+                            binding.ivIcon.backgroundTintList =
+                                ContextCompat.getColorStateList(con, R.color.red)
+                            binding.tvTitle.text = "Deposit"
+                        }
                     }
                     "withdrawal" -> {
-                        // Withdrawals - Red with minus icon
-                        binding.tvAmount.text = "-₹$formattedAmount"
-                        binding.ivIcon.setImageResource(R.drawable.baseline_horizontal_rule_24)
-                        binding.ivIcon.backgroundTintList = ContextCompat.getColorStateList(con, R.color.red)
-                        binding.tvTitle.text = "Withdrawal"
+                        if (it.type.equals("SUCCESS")) {
+                            // Withdrawals - Red with minus icon
+                            binding.tvAmount.text = "-₹$formattedAmount"
+                            binding.ivIcon.setImageResource(R.drawable.baseline_horizontal_rule_24)
+                            binding.ivIcon.backgroundTintList =
+                                ContextCompat.getColorStateList(con, R.color.text_green)
+                            binding.tvTitle.text = "Withdrawal Success"
+                        } else if (it.type.equals("PROCESSING") || it.type.equals("PENDING") || it.type.equals("processing")) {
+                            // Withdrawals - Red with minus icon
+                            binding.tvAmount.text = "-₹$formattedAmount"
+                            binding.ivIcon.setImageResource(R.drawable.baseline_horizontal_rule_24)
+                            binding.ivIcon.backgroundTintList =
+                                ContextCompat.getColorStateList(con, R.color.gold)
+                            binding.tvTitle.text = "Withdrawal Pending"
+                        } else {
+                            // Withdrawals - Red with minus icon
+                            binding.tvAmount.text = "+₹$formattedAmount"
+                            binding.ivIcon.setImageResource(R.drawable.baseline_horizontal_rule_24)
+                            binding.ivIcon.backgroundTintList =
+                                ContextCompat.getColorStateList(con, R.color.red)
+                            binding.tvTitle.text = "Withdrawal Failed"
+                        }
                     }
                     else -> {
                         // Default case - fallback to transaction type logic

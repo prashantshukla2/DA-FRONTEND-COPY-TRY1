@@ -99,35 +99,44 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
                         Log.d("LEADERBOARD_DEBUG", "Response received: ${it.value}")
                         Log.d("LEADERBOARD_DEBUG", "Data: $data")
                         Log.d("LEADERBOARD_DEBUG", "Leaderboard size: ${data?.leaderboard?.size}")
-                        Log.d("LEADERBOARD_DEBUG", "Dream candidates size: ${data?.dreamCandidates?.size}")
+                        Log.d(
+                            "LEADERBOARD_DEBUG",
+                            "Dream candidates size: ${data?.dreamCandidates?.size}"
+                        )
                         Log.d("LEADERBOARD_DEBUG", "Absentees size: ${data?.absentees?.size}")
-                        
+
                         list?.clear()
                         dreamlist?.clear()
                         absenteelist?.clear()
-                        data?.leaderboard?.let { l -> 
+                        data?.leaderboard?.let { l ->
                             list?.addAll(l)
                             Log.d("LEADERBOARD_DEBUG", "Added ${l.size} items to leaderboard list")
                         }
-                        data?.dreamCandidates?.let { d -> 
+                        data?.dreamCandidates?.let { d ->
                             dreamlist?.addAll(d)
-                            Log.d("LEADERBOARD_DEBUG", "Added ${d.size} items to dream candidates list")
+                            Log.d(
+                                "LEADERBOARD_DEBUG",
+                                "Added ${d.size} items to dream candidates list"
+                            )
                         }
-                        data?.absentees?.let { a -> 
+                        data?.absentees?.let { a ->
                             absenteelist?.addAll(a)
                             Log.d("LEADERBOARD_DEBUG", "Added ${a.size} items to absentees list")
                         }
-                        
+
                         // Update toolbar title with contest name
                         val contestName = data?.leaderboard?.firstOrNull()?.contestName
                         if (!contestName.isNullOrEmpty()) {
                             binding.toolbar.tvTittle.text = "Leaderboard - $contestName"
-                            Log.d("LEADERBOARD_DEBUG", "Updated toolbar title with contest name: $contestName")
+                            Log.d(
+                                "LEADERBOARD_DEBUG",
+                                "Updated toolbar title with contest name: $contestName"
+                            )
                         } else {
                             binding.toolbar.tvTittle.text = "Leaderboard"
                             Log.d("LEADERBOARD_DEBUG", "No contest name found, using default title")
                         }
-                        
+
                         val userId = App.app.prefManager.userDetail?._id ?: ""
                         data?.leaderboard?.find { it.userId == userId }?.let { user ->
                             binding.itserfRankCl.wonAmountTv.text =
@@ -163,25 +172,34 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
                         Log.d("LEADERBOARD_DEBUG", "Filtered list size: ${filteredList?.size}")
                         Log.d("LEADERBOARD_DEBUG", "Current user ID: $userId")
                         Log.d("LEADERBOARD_DEBUG", "Original list size: ${list?.size}")
-                        
+
+                        allMembersAdapter =
+                            LeaderBoardAdapter(this, ArrayList(filteredList ?: emptyList()), false)
+                        binding.rcy.layoutManager = LinearLayoutManager(this)
+                        binding.rcy.adapter = allMembersAdapter
                         if (filteredList.isNullOrEmpty()) {
                             Log.d("LEADERBOARD_DEBUG", "No leaderboard data to display")
                             // Show empty state
                             binding.rcy.visibility = View.GONE
                             // You might want to show a "No data" message here
                         } else {
-                            Log.d("LEADERBOARD_DEBUG", "Displaying ${filteredList.size} leaderboard items")
+                            Log.d(
+                                "LEADERBOARD_DEBUG",
+                                "Displaying ${filteredList.size} leaderboard items"
+                            )
                             binding.rcy.visibility = View.VISIBLE
-                            allMembersAdapter =
-                                LeaderBoardAdapter(this, ArrayList(filteredList), false)
-                            binding.rcy.layoutManager = LinearLayoutManager(this)
-                            binding.rcy.adapter = allMembersAdapter
-                            Log.d("LEADERBOARD_DEBUG", "Adapter set with ${filteredList.size} items")
+                            Log.d(
+                                "LEADERBOARD_DEBUG",
+                                "Adapter set with ${filteredList.size} items"
+                            )
                             setLeaderboardList(true)
                         }
                     } else {
                         Loaders.hide()
-                        Log.d("LEADERBOARD_DEBUG", "API Response Status is not SUCCESS: ${it.value?.status}")
+                        Log.d(
+                            "LEADERBOARD_DEBUG",
+                            "API Response Status is not SUCCESS: ${it.value?.status}"
+                        )
                         Log.d("LEADERBOARD_DEBUG", "API Response Message: ${it.value?.message}")
                         CommonUtil.showSnackBar(
                             this,
@@ -376,11 +394,11 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
             allMembersAdapter.updateList(ArrayList(filteredList), false)
             binding.allMemberTv.setTextColor(getColor(R.color.text_green))
             binding.absenteesTv.setTextColor(Color.parseColor("#B3B3B3"))
-            
+
             // Show All Members tab content
             binding.rcy.visibility = View.VISIBLE
             binding.rcyAbsentees.visibility = View.GONE
-            
+
             Log.d("LEADERBOARD_DEBUG", "Adapter updated with ${filteredList?.size ?: 0} items")
         } else {
             Log.d("LEADERBOARD_DEBUG", "setLeaderboardList - Absentees selected")
@@ -388,11 +406,11 @@ class LeaderBoardActivity : BaseActivity<ActivityLeaderBoardBinding>() {
             allMembersAdapter.updateList(ArrayList(absenteelist), true)
             binding.absenteesTv.setTextColor(getColor(R.color.text_green))
             binding.allMemberTv.setTextColor(Color.parseColor("#B3B3B3"))
-            
+
             // Show Absent Members tab content
-            binding.rcy.visibility = View.GONE
-            binding.rcyAbsentees.visibility = View.VISIBLE
-            
+            binding.rcy.visibility = View.VISIBLE
+            binding.rcyAbsentees.visibility = View.GONE
+
             Log.d("LEADERBOARD_DEBUG", "Adapter updated with ${absenteelist?.size ?: 0} items")
         }
     }

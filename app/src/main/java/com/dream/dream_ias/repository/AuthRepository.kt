@@ -49,7 +49,7 @@ object AuthRepository : BaseRepository() {
     suspend fun myTestContestList(token: String, testId: String) =
         RestClient().getApi().getTestConyesyList(token, testId).intoSafe()
 
-    suspend fun getContestEntry(token: String, params: HashMap<String, String>) =
+    suspend fun getContestEntry(token: String, params: HashMap<String, Any>) =
         RestClient().getApi().getContestEntryList(token, params).intoSafe()
 
     suspend fun getMyContest(
@@ -189,6 +189,9 @@ object AuthRepository : BaseRepository() {
 
     suspend fun verifyBankAccount(body: BanAccountVerificationRequest) =
         RestClientForKyc().getPanApi().verifyBankAccount(body).intoSafe()
+
+    suspend fun razorpayPayout(authorization: String, dataMap: HashMap<String, Any>) =
+        RestClient().getApi().razorpayPayout(authorization, dataMap).intoSafe()
 
 
 }

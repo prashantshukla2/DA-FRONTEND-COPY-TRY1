@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.util.Base64
 import android.util.Log
 import android.view.View
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import com.bumptech.glide.Glide
@@ -41,6 +42,9 @@ class VerifyBankAccountActivity : BaseActivity<ActivityVerifyBankAccountBinding>
         ViewModelProvider(this)[AuthViewModel::class.java]
     }
 
+    var transformedData: HashMap<String, Any?> = HashMap()
+    private var token: String = ""
+
     override fun getLayout(): ActivityVerifyBankAccountBinding {
         return ActivityVerifyBankAccountBinding.inflate(layoutInflater)
     }
@@ -50,6 +54,11 @@ class VerifyBankAccountActivity : BaseActivity<ActivityVerifyBankAccountBinding>
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
+            token = App.app.prefManager.loginData?.jwtToken.toString()
+            window.setFlags(
+                WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE
+            )
             initView()
             listener()
             observer()
@@ -74,38 +83,23 @@ class VerifyBankAccountActivity : BaseActivity<ActivityVerifyBankAccountBinding>
                             "observerDataPanVerification: " + it.value.toString()
                         )
                         Log.e(ContentValues.TAG, "observerDataPanVerification: " + it.value?.result)
-                        val token = App.app.prefManager.loginData?.jwtToken.toString()
 
-
-                        // Prepare the transformed data
-                        val transformedData = mapOf(
-                            "request_id" to it.value?.request_id,
-                            "task_id" to it.value?.task_id,
-                            "group_id" to it.value?.group_id,
-                            "success" to it.value?.success,
-                            "response_code" to it.value?.response_code,
-                            "response_message" to it.value?.response_message,
-                            "metadata" to mapOf(
-                                "billable" to it.value?.metadata?.billable,
-                                "reason_code" to it.value?.metadata?.reason_code,
-                                "reason_message" to it.value?.metadata?.reason_message
-                            ),
-                            "result" to mapOf(
-                                "beneficiary_name" to it.value?.result?.beneficiary_name,
-                                "transaction_remark" to it.value?.result?.transaction_remark,
-                                "verification_status" to it.value?.result?.verification_status,
-                                "is_penny_drop" to it.value?.result?.is_penny_drop,
-                                "name_match_score" to it.value?.result?.name_match_score,
-                                "ifscDetails" to it.value?.result?.ifscDetails
-                            ),
-                            "request_timestamp" to it.value?.request_timestamp,
-                            "response_timestamp" to it.value?.response_timestamp
+                        transformedData["accountHolderName"] =
+                            it.value?.result?.beneficiary_name ?: ""
+                        transformedData["account_number"] =
+                            binding.editText?.text?.trim().toString()
+                        transformedData["ifsc"] = it.value?.result?.ifscDetails?.ifsc
+                        var dataMap: HashMap<String, Any> = HashMap()
+                        dataMap["contact_id"] =
+                            App.app.prefManager.loginData?.razorpay_contact_id ?: ""
+                        dataMap["account_type"] = "bank_account"
+                        dataMap["account_holder_name"] = bankData?.name_to_match ?: ""
+                        dataMap["ifsc"] = bankData?.ifsc ?: ""
+                        dataMap["account_number"] = bankData?.account_number ?: ""
+                        viewModel.createRazorpayXAccount(
+                            App.app.prefManager.loginData?.jwtToken.toString(),
+                            dataMap
                         )
-
-                        val params = HashMap<String, Any>()
-                        params["paymentDetails"] = transformedData // Pass as an object
-                        params["isbankVerify"] = true
-                        viewModel.updateUserDetail(token, params)
                     } else {
                         Loaders.hide()
                         Toast.makeText(
@@ -119,7 +113,11 @@ class VerifyBankAccountActivity : BaseActivity<ActivityVerifyBankAccountBinding>
                 is Resource.Error -> {
                     Log.d(ContentValues.TAG, "observer: Error")
                     Loaders.hide()
-                    it.throwable?.getError(this)?.message.toString().show(
+                    /*it.throwable?.getError(this)?.message.toString().show(
+                        binding,
+                        com.dream.dream_ias.R.color.red
+                    )*/
+                    "Bank server down, please try again later or contact support".show(
                         binding,
                         com.dream.dream_ias.R.color.red
                     )
@@ -156,16 +154,6 @@ class VerifyBankAccountActivity : BaseActivity<ActivityVerifyBankAccountBinding>
                         )
 
                     }
-                    var dataMap: HashMap<String, Any> = HashMap()
-                    dataMap["contact_id"] = App.app.prefManager.loginData?.razorpay_contact_id ?: ""
-                    dataMap["account_type"] = "bank_account"
-                    dataMap["account_holder_name"] = bankData?.name_to_match ?: ""
-                    dataMap["ifsc"] = bankData?.ifsc ?: ""
-                    dataMap["account_number"] = bankData?.account_number ?: ""
-                    /*viewModel.createRazorpayXAccount(
-                        App.app.prefManager.loginData?.jwtToken.toString(),
-                        dataMap
-                    )*/
                     onBackPressed()
                 }
 
@@ -195,7 +183,11 @@ class VerifyBankAccountActivity : BaseActivity<ActivityVerifyBankAccountBinding>
                 is Resource.Success -> {
                     Loaders.hide()
                     if (it.value?.ok == true) {
-
+                        val params = HashMap<String, Any>()
+                        params["paymentDetails"] = transformedData // Pass as an object
+                        params["fund_account_id"] = it.value.fund?.id ?: ""
+                        params["isbankVerify"] = true
+                        viewModel.updateUserDetail(token, params)
                     }
                     onBackPressed()
                 }

@@ -19,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.widget.AppCompatButton
+import com.dream.dream_ias.BuildConfig
 import com.dream.dream_ias.R
 import com.dream.dream_ias.activity.BaseActivity
 import com.dream.dream_ias.databinding.ActivityTopUpBinding
@@ -101,11 +102,17 @@ class TopUpActivity : BaseActivity<ActivityTopUpBinding>(), PaymentResultListene
     private fun withDrowAmountAPI(from: String) {
         val amount = binding.editText.text.trim().toString()
         val token = App.app.prefManager.loginData?.jwtToken.toString()
+        val dataMap: HashMap<String, Any> = HashMap()
+        dataMap["userId"] = App.app.prefManager.loginData?._id ?: ""
         if (from.equals("policy")) {
             var updatedAmt = amount.toInt() - 100
-            viewModel.withDrowAmount(token, updatedAmt, binding.editUPI.text.trim().toString())
+            dataMap["amountINR"] = updatedAmt
+            viewModel.razorpayPayout(token, dataMap)
+//            viewModel.withDrowAmount(token, updatedAmt, binding.editUPI.text.trim().toString())
         } else {
-            viewModel.withDrowAmount(token, amount.toInt(), binding.editUPI.text.trim().toString())
+            dataMap["amountINR"] = amount.toInt()
+            viewModel.razorpayPayout(token, dataMap)
+//            viewModel.withDrowAmount(token, amount.toInt(), binding.editUPI.text.trim().toString())
         }
         /*if (amount.toInt() <= wallet_amt - 50) {
             viewModel.withDrowAmount(token, amount.toInt(), binding.editUPI.text.trim().toString())
@@ -349,6 +356,48 @@ class TopUpActivity : BaseActivity<ActivityTopUpBinding>(), PaymentResultListene
             }
         }
 
+        viewModel.razorpayPayout.observe(this) {
+            when (it) {
+                is Resource.Loading -> {
+                    Loaders.show(this)
+                    Log.d("TAG", "observer: Loading")
+                }
+
+                is Resource.Success -> {
+                    Loaders.hide()
+                    if (it.value?.code == Constants.SUCCESS) {
+                        if (it.value.message.equals("Payout Success")) {
+                            addPaymentPopup()
+                        }
+                    } else {
+                        Loaders.hide()
+                        CommonUtil.showSnackBar(
+                            binding.root.context, it.value?.message, android.R.color.holo_red_light
+                        )
+                    }
+                }
+
+                is Resource.Failure -> {
+                    Loaders.hide()
+                    ErrorUtil.handlerGeneralError(binding.root, it.throwable)
+                }
+
+                is Resource.Error -> {
+                    Loaders.hide()
+                    CommonUtil.showSnackBar(
+                        binding.root.context,
+                        it.throwable?.getError(this)?.message.toString(),
+                        android.R.color.holo_red_light
+                    )
+                }
+
+                else -> {
+                    Loaders.hide()
+                    shortToast("Something Went Wrong")
+                }
+            }
+        }
+
         viewModel.createOrder.observe(this) {
             when (it) {
                 is Resource.Loading -> {
@@ -491,7 +540,7 @@ class TopUpActivity : BaseActivity<ActivityTopUpBinding>(), PaymentResultListene
     private fun initiateRazorpayPayment(data: CreateOrderModel) {
         val amount = binding.editText.text.trim().toString()
         val checkout = Checkout()
-        checkout.setKeyID("rzp_live_h1ymmrDyImTdm0")
+        checkout.setKeyID(BuildConfig.RZP_LIVE)
         try {
             Log.e("razorpaydata", "Amount: ${data.amount} RazorpayId: ${data.razorpayOrderId}")
             val options = JSONObject()

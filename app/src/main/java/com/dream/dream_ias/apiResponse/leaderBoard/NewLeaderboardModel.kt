@@ -197,7 +197,7 @@ data class Leaderboard(
     @SerializedName("__v")
     val v: Int?,
     @SerializedName("winningAmount")
-    val winningAmount: Int?
+    val winningAmount: Double?
 )
 
 @Keep

@@ -17,6 +17,7 @@ import com.dream.dream_ias.apiResponse.plan.SideSubscriptionRes
 import com.dream.dream_ias.apiResponse.practiceTest.*
 import com.dream.dream_ias.apiResponse.razorpay.RazorPayPostModel
 import com.dream.dream_ias.apiResponse.razorpay.RazorPayValidationRes
+import com.dream.dream_ias.apiResponse.razorpay.RazorpayPayoutModel
 import com.dream.dream_ias.apiResponse.results.ResultsListRes
 import com.dream.dream_ias.model.CompletedTestData
 import com.dream.dream_ias.model.ContestData
@@ -155,7 +156,7 @@ class AuthViewModel : ViewModel() {
 
     private val _getContestEntryList: MutableLiveData<Resource<CommonRes?>?> = MutableLiveData()
     val _getContestEntryLiveData: MutableLiveData<Resource<CommonRes?>?> get() = _getContestEntryList
-    fun _getContestEntry(token: String, params: HashMap<String, String>) {
+    fun _getContestEntry(token: String, params: HashMap<String, Any>) {
         viewModelScope.launch {
             _getContestEntryList.value = Resource.Loading
             try {
@@ -189,7 +190,7 @@ class AuthViewModel : ViewModel() {
             _getMyContestCompletedList.value = Resource.Loading
             try {
                 _getMyContestCompletedList.value =
-                    AuthRepository.getCompletedTest(token,  examcategoryId)
+                    AuthRepository.getCompletedTest(token, examcategoryId)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }
@@ -204,7 +205,7 @@ class AuthViewModel : ViewModel() {
             _getMyContestCompletedResultList.value = Resource.Loading
             try {
                 _getMyContestCompletedResultList.value =
-                    AuthRepository.getCompletedTestResult(token,  contestId, testId)
+                    AuthRepository.getCompletedTestResult(token, contestId, testId)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }
@@ -219,7 +220,7 @@ class AuthViewModel : ViewModel() {
             _getMyContestCompletedContestResultList.value = Resource.Loading
             try {
                 _getMyContestCompletedContestResultList.value =
-                    AuthRepository.getCompletedTestoContestResult(token,  testID)
+                    AuthRepository.getCompletedTestoContestResult(token, testID)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }
@@ -286,7 +287,7 @@ class AuthViewModel : ViewModel() {
     private val _getAmount: MutableLiveData<Resource<GetAmountRes?>?> =
         MutableLiveData()
     val _getAmountLiveData: MutableLiveData<Resource<GetAmountRes?>?> get() = _getAmount
-    
+
     private val _getWalletByCategory: MutableLiveData<Resource<WalletCategoryRes?>?> =
         MutableLiveData()
     val _getWalletByCategoryLiveData: MutableLiveData<Resource<WalletCategoryRes?>?> get() = _getWalletByCategory
@@ -296,17 +297,17 @@ class AuthViewModel : ViewModel() {
             Log.d("WalletAPI", "Wallet API call already in progress, skipping...")
             return
         }
-        
+
         // Check cooldown period
         val currentTime = System.currentTimeMillis()
         if (currentTime - lastWalletApiCallTime < WALLET_API_COOLDOWN) {
             Log.d("WalletAPI", "Wallet API call within cooldown period, skipping...")
             return
         }
-        
+
         isWalletApiCallInProgress = true
         lastWalletApiCallTime = currentTime
-        
+
         viewModelScope.launch {
             _getAmount.value = Resource.Loading
             try {
@@ -314,7 +315,10 @@ class AuthViewModel : ViewModel() {
                 val result = AuthRepository.getAmount(token)
                 _getAmount.value = result
 
-                Log.d("WalletAPI", "Wallet API call completed with result: ${result::class.simpleName}")
+                Log.d(
+                    "WalletAPI",
+                    "Wallet API call completed with result: ${result::class.simpleName}"
+                )
 
                 // Update WalletManager with the result
                 if (result is Resource.Success) {
@@ -328,7 +332,7 @@ class AuthViewModel : ViewModel() {
             }
         }
     }
-    
+
     fun _getWalletByCategory(token: String, category: String) {
         viewModelScope.launch {
             _getWalletByCategory.value = Resource.Loading
@@ -336,9 +340,15 @@ class AuthViewModel : ViewModel() {
                 Log.d("WalletAPI", "Making wallet by category API call for: $category")
                 val result = AuthRepository.getWalletByCategory(token, category)
                 _getWalletByCategory.value = result
-                Log.d("WalletAPI", "Wallet by category API call completed for $category: ${result::class.simpleName}")
+                Log.d(
+                    "WalletAPI",
+                    "Wallet by category API call completed for $category: ${result::class.simpleName}"
+                )
             } catch (e: Exception) {
-                Log.e("WalletAPI", "Error in wallet by category API call for $category: ${e.message}")
+                Log.e(
+                    "WalletAPI",
+                    "Error in wallet by category API call for $category: ${e.message}"
+                )
                 _getWalletByCategory.value = Resource.Failure(e)
             }
         }
@@ -495,7 +505,8 @@ class AuthViewModel : ViewModel() {
         viewModelScope.launch {
             _contestLeaderBoardList.value = Resource.Loading
             try {
-                _contestLeaderBoardList.value = AuthRepository.contestLeaderBoard(token, contestId, testId)
+                _contestLeaderBoardList.value =
+                    AuthRepository.contestLeaderBoard(token, contestId, testId)
             } catch (e: Exception) {
                 Log.e("error", "$e")
             }
@@ -674,23 +685,38 @@ class AuthViewModel : ViewModel() {
         viewModelScope.launch {
             _verifyPan.value = Resource.Loading
             try {
-                _verifyPan.value=
+                _verifyPan.value =
                     AuthRepository.verifyPan(body)
-            }catch (e:Exception){
+            } catch (e: Exception) {
                 Log.e("error", "$e")
             }
         }
     }
 
-    private val _verifyBank : MutableLiveData<Resource<BankVerifyResponse?>?> = MutableLiveData()
-    val verifyBank : MutableLiveData<Resource<BankVerifyResponse?>?> get() = _verifyBank
-    fun verifyBankAccount(body : BanAccountVerificationRequest){
+    private val _verifyBank: MutableLiveData<Resource<BankVerifyResponse?>?> = MutableLiveData()
+    val verifyBank: MutableLiveData<Resource<BankVerifyResponse?>?> get() = _verifyBank
+    fun verifyBankAccount(body: BanAccountVerificationRequest) {
         viewModelScope.launch {
             _verifyBank.value = Resource.Loading
             try {
-                _verifyBank.value=
+                _verifyBank.value =
                     AuthRepository.verifyBankAccount(body)
-            }catch (e:Exception){
+            } catch (e: Exception) {
+                Log.e("error", "$e")
+            }
+        }
+    }
+
+    private val _razorpayPayout: MutableLiveData<Resource<RazorpayPayoutModel?>?> =
+        MutableLiveData()
+    val razorpayPayout: MutableLiveData<Resource<RazorpayPayoutModel?>?> get() = _razorpayPayout
+    fun razorpayPayout(authorization: String, dataMap: HashMap<String, Any>) {
+        viewModelScope.launch {
+            _razorpayPayout.value = Resource.Loading
+            try {
+                _razorpayPayout.value =
+                    AuthRepository.razorpayPayout(authorization, dataMap)
+            } catch (e: Exception) {
                 Log.e("error", "$e")
             }
         }
